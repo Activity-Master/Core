@@ -1,0 +1,13 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.SCDEntity",
+      "methods": [
+        {
+          "name": "onPersist",
+          "parameterTypes": []
+        }
+      ]
+    }
+  ]
+}
