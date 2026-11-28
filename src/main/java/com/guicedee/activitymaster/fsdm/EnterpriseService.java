@@ -1,6 +1,7 @@
 package com.guicedee.activitymaster.fsdm;
 
 import com.guicedee.client.utils.ClassLoading;
+import com.guicedee.client.utils.Discovery;
 
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.IEnterpriseService;
@@ -281,23 +282,7 @@ public class EnterpriseService
         // First, synchronously collect all available updates
         return Uni
                 .createFrom()
-                .item(() -> {
-                    Map<Integer, Class<? extends ISystemUpdate>> availableUpdates = new TreeMap<>();
-                    for (ClassInfo classInfo : GuiceContext
-                            .instance()
-                            .getScanResult()
-                            .getClassesWithAnnotation(SortedUpdate.class.getCanonicalName())) {
-                        if (classInfo.isAbstract() || classInfo.isInterface()) {
-                            continue;
-                        }
-
-                        @SuppressWarnings("unchecked")
-                        Class<? extends ISystemUpdate> clazz = (Class<? extends ISystemUpdate>) ClassLoading.loadClass(classInfo);
-                        SortedUpdate du = clazz.getAnnotation(SortedUpdate.class);
-                        availableUpdates.put(du.sortOrder(), clazz);
-                    }
-                    return availableUpdates;
-                })
+                .item(this::discoverUpdates)
                 // Then chain with getting enterprise applied updates
                 .chain(availableUpdates -> {
                     return getEnterpriseAppliedUpdates(session, enterprise)
@@ -325,7 +310,22 @@ public class EnterpriseService
     @Override
     public Map<Integer, Class<? extends ISystemUpdate>> getAllUpdates()
     {
+        return discoverUpdates();
+    }
+
+    private Map<Integer, Class<? extends ISystemUpdate>> discoverUpdates()
+    {
         Map<Integer, Class<? extends ISystemUpdate>> availableUpdates = new TreeMap<>();
+        if (Discovery.isSpiOnly()) {
+            ServiceLoader.load(ISystemUpdate.class).stream()
+                    .map(ServiceLoader.Provider::type)
+                    .filter(Discovery::isConcrete)
+                    .filter(type -> type.isAnnotationPresent(SortedUpdate.class))
+                    // Match ClassGraph's class-name order so repeated sort orders keep the same last class.
+                    .sorted(Comparator.comparing(Class::getName))
+                    .forEach(type -> availableUpdates.put(type.getAnnotation(SortedUpdate.class).sortOrder(), type));
+            return availableUpdates;
+        }
         for (ClassInfo classInfo : GuiceContext
                 .instance()
                 .getScanResult()
@@ -339,13 +339,7 @@ public class EnterpriseService
             SortedUpdate du = clazz.getAnnotation(SortedUpdate.class);
             availableUpdates.put(du.sortOrder(), clazz);
         }
-        Map<Integer, Class<? extends ISystemUpdate>> applicableUpdates = new TreeMap<>();
-        for (Map.Entry<Integer, Class<? extends ISystemUpdate>> entry : availableUpdates.entrySet()) {
-            Integer key = entry.getKey();
-            Class<? extends ISystemUpdate> value = entry.getValue();
-            applicableUpdates.put(key, value);
-        }
-        return applicableUpdates;
+        return availableUpdates;
     }
 
 

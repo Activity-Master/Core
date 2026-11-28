@@ -1,0 +1,8 @@
+{
+  "resources": [
+    {
+      "module": "com.guicedee.activitymaster.fsdm",
+      "glob": "META-INF/persistence.xml"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import com.guicedee.client.services.lifecycle.IGuicePostStartup;
 import com.guicedee.client.services.config.IGuiceScanModuleInclusions;
 
 module com.guicedee.activitymaster.fsdm {
+    requires static com.guicedee.nativeimage;
     requires com.guicedee.jsonrepresentation;
     requires static com.azure.core;
     requires static com.azure.identity;
@@ -117,6 +118,7 @@ module com.guicedee.activitymaster.fsdm {
 
 
     uses IOnSystemUpdate;
+    uses com.guicedee.activitymaster.fsdm.client.services.systems.ISystemUpdate;
     uses IOnSystemInstall;
 
 
@@ -132,7 +134,15 @@ module com.guicedee.activitymaster.fsdm {
             with com.guicedee.activitymaster.fsdm.plugins.PluginInstall,
                  com.guicedee.activitymaster.fsdm.plugins.BuiltInPluginsInstall,
                  com.guicedee.activitymaster.fsdm.plugins.PluginArchitectureInstall,
-                 com.guicedee.activitymaster.fsdm.plugins.PluginAgeRatingInstall;
+                 com.guicedee.activitymaster.fsdm.plugins.PluginAgeRatingInstall,
+                 com.guicedee.activitymaster.fsdm.injections.updates.AddressBaseSetup,
+                 com.guicedee.activitymaster.fsdm.injections.updates.ArrangementsBaseSetup,
+                 com.guicedee.activitymaster.fsdm.injections.updates.ClassificationBaseSetup,
+                 com.guicedee.activitymaster.fsdm.injections.updates.EventsBaseSetup,
+                 com.guicedee.activitymaster.fsdm.injections.updates.ProductsBaseSetup,
+                 com.guicedee.activitymaster.fsdm.injections.updates.ResourceItemsBaseSetup,
+                 com.guicedee.activitymaster.fsdm.injections.updates.TimeServiceSetup,
+                 com.guicedee.activitymaster.fsdm.injections.updates.UnknownResourceItemTypeSetup;
     uses com.guicedee.activitymaster.fsdm.plugins.IAgeProfileProvider;
     opens com.guicedee.activitymaster.fsdm.transactions to com.google.guice, org.hibernate.orm.core, org.hibernate.reactive, com.entityassist, net.bytebuddy;
 
@@ -296,4 +306,7 @@ module com.guicedee.activitymaster.fsdm {
     opens com.guicedee.activitymaster.fsdm.rest to com.google.guice, tools.jackson.databind, com.guicedee.rest;
 
     opens db;
+    provides com.guicedee.nativeimage.GuiceNativeConfiguration
+            with com.guicedee.activitymaster.fsdm.nativeimage.ActivityMasterNativeInterception;
+
 }

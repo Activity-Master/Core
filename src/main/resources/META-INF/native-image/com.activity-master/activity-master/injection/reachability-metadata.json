@@ -1,0 +1,379 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ActiveFlagService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ActivityMasterService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "enterpriseService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.AddressService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "classificationServiceProvider"
+        },
+        {
+          "name": "partyPhones"
+        },
+        {
+          "name": "structuredAddresses"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ArrangementsService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "activeFlagService"
+        },
+        {
+          "name": "classificationService"
+        },
+        {
+          "name": "vertx"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ClassificationService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "dataConceptService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ClassificationsDataConceptService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "activeFlagService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.EnterpriseService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "sessionFactory"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.EventsService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "classificationService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.InvolvedPartyService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "classificationService"
+        },
+        {
+          "name": "systemsService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.PartyPhoneService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "activeFlags"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "parties"
+        },
+        {
+          "name": "security"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.PasswordsService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "authBridge"
+        },
+        {
+          "name": "involvedPartyService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ProductService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "classificationService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ResourceItemJsonStore",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.ResourceItemService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "classificationService"
+        },
+        {
+          "name": "jsonStore"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.RulesService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "classificationService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.SecurityTokenService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "classificationService"
+        },
+        {
+          "name": "sessionFactory"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.StructuredPartyAddressService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "activeFlags"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "concepts"
+        },
+        {
+          "name": "parties"
+        },
+        {
+          "name": "security"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.SystemsService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "activeFlagService"
+        },
+        {
+          "name": "classificationService"
+        },
+        {
+          "name": "securityTokenService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.TimeService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.auth.ActivityMasterAuthBridge",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.implementations.IEventProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.plugins.AgeRestrictionService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.plugins.PluginService",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "ages"
+        },
+        {
+          "name": "arrangements"
+        },
+        {
+          "name": "classes"
+        },
+        {
+          "name": "events"
+        },
+        {
+          "name": "flags"
+        },
+        {
+          "name": "security"
+        },
+        {
+          "name": "systems"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.ActivityMasterPostStartup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "vertx"
+        }
+      ]
+    }
+  ]
+}

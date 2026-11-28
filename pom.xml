@@ -8,6 +8,12 @@
         <version>3.0.0-SNAPSHOT</version>
     </parent>
 
+    <scm>
+        <url>https://github.com/Activity-Master/Core</url>
+        <connection>scm:git:https://github.com/Activity-Master/Core.git</connection>
+        <developerConnection>scm:git:https://github.com/Activity-Master/Core.git</developerConnection>
+    </scm>
+
     <properties>
         <project.scm.nameUrl>/Activity-Master/Core</project.scm.nameUrl>
     </properties>
@@ -20,6 +26,11 @@
     <version>3.0.0-SNAPSHOT</version>
 
     <dependencies>
+        <dependency>
+            <groupId>com.guicedee</groupId>
+            <artifactId>native-image</artifactId>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>com.guicedee.modules.representations</groupId>
             <artifactId>json-representation</artifactId>
@@ -239,6 +250,10 @@
                             <compilerArgs combine.children="append">
                                 <arg>--add-exports</arg>
                                 <arg>org.hibernate.orm.core/org.hibernate.mapping=activity.master.test</arg>
+                                <arg>--add-exports</arg>
+                                <arg>org.hibernate.orm.core/org.hibernate.property.access.spi=activity.master.test</arg>
+                                <arg>--add-exports</arg>
+                                <arg>org.hibernate.orm.core/org.hibernate.engine.jdbc.mutation.internal=activity.master.test</arg>
                             </compilerArgs>
                         </configuration>
                     </execution>
@@ -264,8 +279,10 @@
                 <configuration>
                     <argLine>
                         --add-reads org.jboss.logging=org.hibernate.reactive
-                        --add-reads org.hibernate.orm.core=com.guicedee.activitymaster.fsdm
+                        --add-reads org.hibernate.orm.core=com.guicedee.activitymaster.fsdm,com.entityassist
                         --add-exports org.hibernate.orm.core/org.hibernate.mapping=activity.master.test
+                        --add-exports org.hibernate.orm.core/org.hibernate.property.access.spi=activity.master.test
+                        --add-exports org.hibernate.orm.core/org.hibernate.engine.jdbc.mutation.internal=activity.master.test
                     </argLine>
                 </configuration>
             </plugin>

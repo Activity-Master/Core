@@ -110,6 +110,23 @@ mvn -B clean verify -DskipITs
 
 CI via `.github/workflows/maven-verify.yml` installs Java 25, sets the required secrets, and executes `mvn -B verify`.
 
+### Native persistence metadata
+
+ActivityMaster Core packages exact field registrations for the entities declared
+in `META-INF/persistence.xml`, their mapped ancestors and embeddables, and their
+generated JPA static metamodels. The parity test builds the Hibernate model
+offline and compares both resource files byte for byte. It opens no database
+connection.
+
+After changing that model, regenerate the resources from the ActivityMaster Core
+directory with Maven 4 and JDK 25, then run the parity check.
+
+```bash
+mvn -Dtest=ActivityMasterNativeMetadataTest \
+    -Dactivitymaster.native.metadata.dir=src/main/resources test
+mvn -Dtest=ActivityMasterNativeMetadataTest test
+```
+
 ## 🧰 Troubleshooting & Best Practices
 
 - Verify `.env` is present for local runs and matches the required variables

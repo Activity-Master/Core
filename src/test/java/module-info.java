@@ -11,6 +11,7 @@ open module activity.master.test {
     requires org.mockito;
     requires junit;
 
+    requires java.xml;
     requires jakarta.xml.bind;
     requires jakarta.persistence;
 

@@ -1,0 +1,3808 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.SCDEntity",
+      "fields": [
+        {
+          "name": "effectiveFromDate"
+        },
+        {
+          "name": "effectiveToDate"
+        },
+        {
+          "name": "warehouseCreatedTimestamp"
+        },
+        {
+          "name": "warehouseLastUpdatedTimestamp"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseBaseTable",
+      "fields": [
+        {
+          "name": "warehouseFromDate"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseClassificationRelationshipTable",
+      "fields": [
+        {
+          "name": "classificationID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseRelationshipTable",
+      "fields": [
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSCDTable",
+      "fields": [
+        {
+          "name": "activeFlagID"
+        },
+        {
+          "name": "systemID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable",
+      "fields": [
+        {
+          "name": "createAllowed"
+        },
+        {
+          "name": "deleteAllowed"
+        },
+        {
+          "name": "readAllowed"
+        },
+        {
+          "name": "securityTokenID"
+        },
+        {
+          "name": "updateAllowed"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseTable",
+      "fields": [
+        {
+          "name": "enterpriseID"
+        },
+        {
+          "name": "originalSourceSystemID"
+        },
+        {
+          "name": "originalSourceSystemUniqueID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.activeflag.ActiveFlag",
+      "fields": [
+        {
+          "name": "allowAccess"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "enterpriseID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.activeflag.ActiveFlagSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.activeflag.ActiveFlagXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.activeflag.ActiveFlagXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.Address",
+      "fields": [
+        {
+          "name": "addressTypeID"
+        },
+        {
+          "name": "addresses"
+        },
+        {
+          "name": "classificationID"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "events"
+        },
+        {
+          "name": "geographies"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressType",
+      "fields": [
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXAddress",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "componentAddressID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXAddressSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXClassification",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXGeography",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "geographyID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXGeographySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXResourceItem",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.address.AddressXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.Arrangement",
+      "fields": [
+        {
+          "name": "arrangementXArrangementList"
+        },
+        {
+          "name": "arrangementXArrangementList1"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "events"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parties"
+        },
+        {
+          "name": "products"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "ruleTypes"
+        },
+        {
+          "name": "rules"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "types"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType",
+      "fields": [
+        {
+          "name": "arrangementsList"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementTypeXClassification",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementTypeXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXArrangement",
+      "fields": [
+        {
+          "name": "childArrangementID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentArrangementID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXArrangementSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXArrangementType",
+      "fields": [
+        {
+          "name": "arrangement"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "type"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXArrangementTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXClassification",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXInvolvedParty",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXInvolvedPartySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXProduct",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXProductSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXResourceItem",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "arrangementXResourceItemSecurityTokenList"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXRules",
+      "fields": [
+        {
+          "name": "arrangement"
+        },
+        {
+          "name": "arrangementXRulesSecurityTokenList"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXRulesSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXRulesType",
+      "fields": [
+        {
+          "name": "arrangement"
+        },
+        {
+          "name": "arrangementXRulesSecurityTokenList"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementXRulesTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.Classification",
+      "fields": [
+        {
+          "name": "classificationSequenceNumber"
+        },
+        {
+          "name": "concept"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationDataConcept",
+      "fields": [
+        {
+          "name": "classificationDataConceptXResourceItemList"
+        },
+        {
+          "name": "classificationList"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationDataConceptSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationDataConceptXClassification",
+      "fields": [
+        {
+          "name": "classificationDataConceptID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationDataConceptXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationDataConceptXResourceItem",
+      "fields": [
+        {
+          "name": "classificationDataConceptID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationDataConceptXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationXClassification",
+      "fields": [
+        {
+          "name": "childClassificationID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentClassificationID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationXResourceItem",
+      "fields": [
+        {
+          "name": "classificationID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.classifications.ClassificationXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.enterprise.Enterprise",
+      "fields": [
+        {
+          "name": "activeFlags"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.enterprise.EnterpriseSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.enterprise.EnterpriseXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.enterprise.EnterpriseXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.Event",
+      "fields": [
+        {
+          "name": "addresses"
+        },
+        {
+          "name": "arrangements"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "dayID"
+        },
+        {
+          "name": "eventTypes"
+        },
+        {
+          "name": "geographies"
+        },
+        {
+          "name": "hourID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "minuteID"
+        },
+        {
+          "name": "parties"
+        },
+        {
+          "name": "products"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "rules"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventType",
+      "fields": [
+        {
+          "name": "description"
+        },
+        {
+          "name": "eventXEventTypeList"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventTypesSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXAddress",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXAddressSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXArrangement",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXArrangementsSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXClassification",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXEvent",
+      "fields": [
+        {
+          "name": "childEventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentEventID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXEventSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXEventType",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "eventTypeID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXEventTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXGeography",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "geographyID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXGeographySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXInvolvedParty",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXInvolvedPartySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXProduct",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXProductSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXResourceItem",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXRules",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.events.EventXRulesSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.Geography",
+      "fields": [
+        {
+          "name": "addresses"
+        },
+        {
+          "name": "classificationID"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "geographyXGeographyList"
+        },
+        {
+          "name": "geographyXGeographyList1"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.GeographySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.GeographyXClassification",
+      "fields": [
+        {
+          "name": "geographyID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.GeographyXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.GeographyXGeography",
+      "fields": [
+        {
+          "name": "childGeographyID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentGeographyID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.GeographyXGeographySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.GeographyXResourceItem",
+      "fields": [
+        {
+          "name": "geographyID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.geography.GeographyXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedParty",
+      "fields": [
+        {
+          "name": "addresses"
+        },
+        {
+          "name": "arrangements"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "events"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "identities"
+        },
+        {
+          "name": "involvedPartyXInvolvedPartyList"
+        },
+        {
+          "name": "involvedPartyXInvolvedPartyList1"
+        },
+        {
+          "name": "names"
+        },
+        {
+          "name": "products"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "types"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyIdentificationType",
+      "fields": [
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyXInvolvedPartyIdentificationTypeList"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyIdentificationTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyNameType",
+      "fields": [
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyXInvolvedPartyNameTypeList"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyNameTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyNonOrganic",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedParty"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyNonOrganicSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyOrganic",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedParty"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyOrganicSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyOrganicType",
+      "fields": [
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyOrganicTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyType",
+      "fields": [
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyXInvolvedPartyTypeList"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXAddress",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXAddressSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedParty",
+      "fields": [
+        {
+          "name": "childInvolvedPartyID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentInvolvedPartyID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyIdentificationType",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "addressTypeID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "involvedPartyIdentificationTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyNameType",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "involvedPartyNameTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyNameTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyType",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "involvedPartyTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXProduct",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "involvedPartyXProduct"
+        },
+        {
+          "name": "involvedPartyXProduct1"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXProductSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXProductType",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "involvedPartyTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXProductTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXResourceItem",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXRules",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "involvedPartyXRules"
+        },
+        {
+          "name": "involvedPartyXRules1"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXRulesSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.Product",
+      "fields": [
+        {
+          "name": "arrangements"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "events"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "parties"
+        },
+        {
+          "name": "productCode"
+        },
+        {
+          "name": "productXProductList"
+        },
+        {
+          "name": "productXProductList1"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductType",
+      "fields": [
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "productXProductTypeList"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductTypeXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "productTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductTypeXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXProduct",
+      "fields": [
+        {
+          "name": "childProductID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentProductID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXProductSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXProductType",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "productTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXProductTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXResourceItem",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.product.ProductXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItem",
+      "fields": [
+        {
+          "name": "addresses"
+        },
+        {
+          "name": "arrangements"
+        },
+        {
+          "name": "classificationXResourceItemList"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "concept"
+        },
+        {
+          "name": "data"
+        },
+        {
+          "name": "events"
+        },
+        {
+          "name": "geographies"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parties"
+        },
+        {
+          "name": "products"
+        },
+        {
+          "name": "resourceItemDataType"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "types"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemData",
+      "fields": [
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "dataValue"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resource"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemDataSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemDataValue",
+      "fields": [
+        {
+          "name": "data"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemData"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemDataXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemDataID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemDataXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemType",
+      "fields": [
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyXResourceItemTypeList"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemXResourceItem",
+      "fields": [
+        {
+          "name": "childResourceItemID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentResourceItemID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemXResourceItemType",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "resourceItemTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemXResourceItemTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.Rules",
+      "fields": [
+        {
+          "name": "arrangements"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "parties"
+        },
+        {
+          "name": "products"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "rulesXRulesList"
+        },
+        {
+          "name": "rulesXRulesList1"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType",
+      "fields": [
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "resources"
+        },
+        {
+          "name": "rulesXRulesTypeList"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesTypeXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesTypeXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesTypeXResourceItem",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "rulesTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesTypeXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXArrangement",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXArrangementsSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXInvolvedParty",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXInvolvedPartySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXProduct",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXProductSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXResourceItem",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXRules",
+      "fields": [
+        {
+          "name": "childRulesID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentRulesID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXRulesSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXRulesType",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "rulesTypeID"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.rules.RulesXRulesTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.security.SecurityToken",
+      "fields": [
+        {
+          "name": "activeFlagSecurityTokens"
+        },
+        {
+          "name": "classifications"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "securityToken"
+        },
+        {
+          "name": "securityTokenClassificationID"
+        },
+        {
+          "name": "securityTokenXSecurityTokenChildList"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.security.SecurityTokenXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "securityTokenID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.security.SecurityTokenXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.security.SecurityTokenXSecurityToken",
+      "fields": [
+        {
+          "name": "childSecurityTokenID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "parentSecurityTokenID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.security.SecurityTokenXSecurityTokenSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.security.SecurityTokensSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.systems.Systems",
+      "fields": [
+        {
+          "name": "activeFlagID"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "enterpriseID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "systemHistoryName"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.systems.SystemsSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.systems.SystemsXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.systems.SystemsXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.DayNames",
+      "fields": [
+        {
+          "name": "DaysList"
+        },
+        {
+          "name": "dayAbbreviation"
+        },
+        {
+          "name": "dayBusinessDayClassification"
+        },
+        {
+          "name": "dayIsBusinessDay"
+        },
+        {
+          "name": "dayLongAbbreviation"
+        },
+        {
+          "name": "dayName"
+        },
+        {
+          "name": "dayShortName"
+        },
+        {
+          "name": "daySortOrder"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.DayParts",
+      "fields": [
+        {
+          "name": "dayPartDescription"
+        },
+        {
+          "name": "dayPartName"
+        },
+        {
+          "name": "dayPartSortOrder"
+        },
+        {
+          "name": "halfHourDayPartsSet"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.Days",
+      "fields": [
+        {
+          "name": "dayDDMMYYYYDescription"
+        },
+        {
+          "name": "dayDDMMYYYYHyphenDescription"
+        },
+        {
+          "name": "dayDDMMYYYYSlashDescription"
+        },
+        {
+          "name": "dayDate"
+        },
+        {
+          "name": "dayDateTime"
+        },
+        {
+          "name": "dayFullDescription"
+        },
+        {
+          "name": "dayInMonth"
+        },
+        {
+          "name": "dayInYear"
+        },
+        {
+          "name": "dayIsPublicHoliday"
+        },
+        {
+          "name": "dayLongDescription"
+        },
+        {
+          "name": "dayMMQQDescription"
+        },
+        {
+          "name": "dayMonthDescription"
+        },
+        {
+          "name": "dayNameID"
+        },
+        {
+          "name": "dayYYYYMMDescription"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "lastDayID"
+        },
+        {
+          "name": "lastMonthID"
+        },
+        {
+          "name": "lastQuarterID"
+        },
+        {
+          "name": "lastYearID"
+        },
+        {
+          "name": "monthID"
+        },
+        {
+          "name": "quarterID"
+        },
+        {
+          "name": "weekID"
+        },
+        {
+          "name": "yearID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.HalfHourDayParts",
+      "fields": [
+        {
+          "name": "dayPartID"
+        },
+        {
+          "name": "hourID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "minuteID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.HalfHours",
+      "fields": [
+        {
+          "name": "Hours"
+        },
+        {
+          "name": "amPmDesc"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "previousHalfHourMinuteID"
+        },
+        {
+          "name": "previousHourID"
+        },
+        {
+          "name": "twelveHourClockDesc"
+        },
+        {
+          "name": "twentyFourHourClockDesc"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.Hours",
+      "fields": [
+        {
+          "name": "TimeList"
+        },
+        {
+          "name": "amPmDesc"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "lUHalfHoursList"
+        },
+        {
+          "name": "previousHourID"
+        },
+        {
+          "name": "twelveHour"
+        },
+        {
+          "name": "twentyFourHour"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.MonthOfYear",
+      "fields": [
+        {
+          "name": "MonthOfYearAbbreviation"
+        },
+        {
+          "name": "MonthOfYearName"
+        },
+        {
+          "name": "MonthOfYearShortName"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "lUMonthsList"
+        },
+        {
+          "name": "monthInYearNumber"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.Months",
+      "fields": [
+        {
+          "name": "DaysList"
+        },
+        {
+          "name": "MonthOfYearID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "lastMonthID"
+        },
+        {
+          "name": "lastQuarterID"
+        },
+        {
+          "name": "lastYearID"
+        },
+        {
+          "name": "monthDayDuration"
+        },
+        {
+          "name": "monthDescription"
+        },
+        {
+          "name": "monthMMMYYDescription"
+        },
+        {
+          "name": "monthMMYYYYDescription"
+        },
+        {
+          "name": "monthNameYYYYDescription"
+        },
+        {
+          "name": "monthShortDescription"
+        },
+        {
+          "name": "monthYYDescription"
+        },
+        {
+          "name": "quarterID"
+        },
+        {
+          "name": "yearID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.PublicHolidays",
+      "fields": [
+        {
+          "name": "dayID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "publicHolidayName"
+        },
+        {
+          "name": "publicHolidayType"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.Quarters",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "lUMonthsList"
+        },
+        {
+          "name": "lastQuarterID"
+        },
+        {
+          "name": "lastYearID"
+        },
+        {
+          "name": "quarterDescription"
+        },
+        {
+          "name": "quarterGraphDescription"
+        },
+        {
+          "name": "quarterGridDescription"
+        },
+        {
+          "name": "quarterInYear"
+        },
+        {
+          "name": "quarterQQMMDescription"
+        },
+        {
+          "name": "quarterSmallDescription"
+        },
+        {
+          "name": "quarterYYMMDescription"
+        },
+        {
+          "name": "quarterYearDescription"
+        },
+        {
+          "name": "yearID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.Time",
+      "fields": [
+        {
+          "name": "Hours"
+        },
+        {
+          "name": "amPmDesc"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "previousHourID"
+        },
+        {
+          "name": "previousMinuteID"
+        },
+        {
+          "name": "twelveHoursDesc"
+        },
+        {
+          "name": "twentyFourHoursDesc"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TimePK",
+      "fields": [
+        {
+          "name": "hourID"
+        },
+        {
+          "name": "minuteID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransFiscal",
+      "fields": [
+        {
+          "name": "fiscalDayID"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransMtd",
+      "fields": [
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransMtdPK",
+      "fields": [
+        {
+          "name": "dayID"
+        },
+        {
+          "name": "mtdDayID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransQtd",
+      "fields": [
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransQtdPK",
+      "fields": [
+        {
+          "name": "dayID"
+        },
+        {
+          "name": "qtdDayID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransQtm",
+      "fields": [
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransQtmPK",
+      "fields": [
+        {
+          "name": "monthID"
+        },
+        {
+          "name": "qTMMonthID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransYtd",
+      "fields": [
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.TransYtdPK",
+      "fields": [
+        {
+          "name": "dayID"
+        },
+        {
+          "name": "ytdDayID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.Weeks",
+      "fields": [
+        {
+          "name": "DaysList"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "monthID"
+        },
+        {
+          "name": "quarterID"
+        },
+        {
+          "name": "weekDescription"
+        },
+        {
+          "name": "weekOfMonth"
+        },
+        {
+          "name": "weekOfYear"
+        },
+        {
+          "name": "weekShortDescription"
+        },
+        {
+          "name": "yearID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.db.entities.time.Years",
+      "fields": [
+        {
+          "name": "QuartersList"
+        },
+        {
+          "name": "century"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "lastYearID"
+        },
+        {
+          "name": "leapYearFlag"
+        },
+        {
+          "name": "yYName"
+        },
+        {
+          "name": "yYYName"
+        },
+        {
+          "name": "yearFullName"
+        },
+        {
+          "name": "yearName"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.Transaction",
+      "fields": [
+        {
+          "name": "addressRelationships"
+        },
+        {
+          "name": "amount"
+        },
+        {
+          "name": "arrangement"
+        },
+        {
+          "name": "arrangementId"
+        },
+        {
+          "name": "arrangementRelationships"
+        },
+        {
+          "name": "classificationRelationships"
+        },
+        {
+          "name": "direction"
+        },
+        {
+          "name": "event"
+        },
+        {
+          "name": "eventId"
+        },
+        {
+          "name": "eventRelationships"
+        },
+        {
+          "name": "geographyRelationships"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyRelationships"
+        },
+        {
+          "name": "lineNumber"
+        },
+        {
+          "name": "operationKey"
+        },
+        {
+          "name": "productRelationships"
+        },
+        {
+          "name": "resourceItemRelationships"
+        },
+        {
+          "name": "rulesRelationships"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transactionRelationships"
+        },
+        {
+          "name": "transactionTypeId"
+        },
+        {
+          "name": "types"
+        },
+        {
+          "name": "unit"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionType",
+      "fields": [
+        {
+          "name": "active"
+        },
+        {
+          "name": "code"
+        },
+        {
+          "name": "description"
+        },
+        {
+          "name": "direction"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transactions"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXAddress",
+      "fields": [
+        {
+          "name": "addressID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXAddressSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXArrangement",
+      "fields": [
+        {
+          "name": "arrangementID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXArrangementSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXClassification",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXClassificationSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXEvent",
+      "fields": [
+        {
+          "name": "eventID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXEventSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXGeography",
+      "fields": [
+        {
+          "name": "geographyID"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXGeographySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXInvolvedParty",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "involvedPartyID"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXInvolvedPartySecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXProduct",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "productID"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXProductSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXResourceItem",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "resourceItemID"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXResourceItemSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXRules",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "rulesID"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXRulesSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXTransaction",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        },
+        {
+          "name": "transactionID"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXTransactionSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXTransactionType",
+      "fields": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "securities"
+        },
+        {
+          "name": "transaction"
+        },
+        {
+          "name": "type"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.transactions.TransactionXTransactionTypeSecurityToken",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "id"
+        }
+      ]
+    }
+  ]
+}
