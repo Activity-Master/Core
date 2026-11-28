@@ -118,6 +118,10 @@ registers only the provider constructors and injected members verified by
 `ActivityMasterNativeUpdateInjectionTest`, without widening the update package
 or changing which updates run.
 
+The native system identity writer also registers `SystemsSystem` and its exact
+declared `systemsService` injection member. The similarly named inherited field
+is not a substitute; identity creation and its security checks are unchanged.
+
 ActivityMaster Core packages exact field registrations for the entities declared
 in `META-INF/persistence.xml`, their mapped ancestors and embeddables, and their
 generated JPA static metamodels. The parity test builds the Hibernate model

@@ -1,0 +1,18 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.fsdm.systems.SystemsSystem",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "systemsService"
+        }
+      ]
+    }
+  ]
+}

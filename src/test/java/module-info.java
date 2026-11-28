@@ -32,6 +32,7 @@ open module activity.master.test {
 
     uses com.guicedee.vertx.graphql.services.IGraphQLSchemaProvider;
     uses com.guicedee.activitymaster.fsdm.client.services.systems.ISystemUpdate;
+    uses com.guicedee.activitymaster.fsdm.client.services.systems.IMasterSystem;
 
     provides IGuiceModule with PostgreSQLTestDBModule, MongoTestDBModule;
 
