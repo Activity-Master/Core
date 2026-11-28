@@ -112,6 +112,12 @@ CI via `.github/workflows/maven-verify.yml` installs Java 25, sets the required 
 
 ### Native persistence metadata
 
+The stateless enterprise update sweep discovers providers through the existing
+`ISystemUpdate` SPI and constructs each selected provider with Guice. Native Image
+registers only the provider constructors and injected members verified by
+`ActivityMasterNativeUpdateInjectionTest`, without widening the update package
+or changing which updates run.
+
 ActivityMaster Core packages exact field registrations for the entities declared
 in `META-INF/persistence.xml`, their mapped ancestors and embeddables, and their
 generated JPA static metamodels. The parity test builds the Hibernate model

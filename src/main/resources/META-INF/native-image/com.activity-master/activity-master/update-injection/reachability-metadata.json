@@ -1,0 +1,125 @@
+{
+  "reflection": [
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.ClassificationBaseSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "service"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.AddressBaseSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "service"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.ArrangementsBaseSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "service"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.UnknownResourceItemTypeSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "resourceItemService"
+        },
+        {
+          "name": "systemsService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.ResourceItemsBaseSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "resourceItemService"
+        },
+        {
+          "name": "service"
+        },
+        {
+          "name": "systemsService"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.EventsBaseSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "service"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.ProductsBaseSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "service"
+        }
+      ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.injections.updates.TimeServiceSetup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "timeSystem"
+        }
+      ]
+    }
+  ]
+}
