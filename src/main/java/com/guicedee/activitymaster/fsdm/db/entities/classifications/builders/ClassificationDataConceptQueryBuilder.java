@@ -8,8 +8,12 @@ import com.guicedee.activitymaster.fsdm.db.entities.classifications.Classificati
 import java.util.UUID;
 
 public class ClassificationDataConceptQueryBuilder
-		extends QueryBuilderSCD<ClassificationDataConceptQueryBuilder, ClassificationDataConcept, UUID,ClassificationDataConceptSecurityTokenQueryBuilder>
-		implements IClassificationDataConceptQueryBuilder<ClassificationDataConceptQueryBuilder, ClassificationDataConcept>,
-		           IQueryBuilderNamesAndDescriptions<ClassificationDataConceptQueryBuilder,ClassificationDataConcept,java.util.UUID>
-{
-}
+        extends QueryBuilderSCD<
+                ClassificationDataConceptQueryBuilder,
+                ClassificationDataConcept,
+                UUID,
+                ClassificationDataConceptSecurityTokenQueryBuilder>
+        implements IClassificationDataConceptQueryBuilder<
+                        ClassificationDataConceptQueryBuilder, ClassificationDataConcept>,
+                IQueryBuilderNamesAndDescriptions<
+                        ClassificationDataConceptQueryBuilder, ClassificationDataConcept, java.util.UUID> {}

@@ -97,4 +97,3 @@ public class ActivityMasterMongoModule<J extends ActivityMasterMongoModule<J>> e
         return 25;
     }
 }
-

@@ -8,18 +8,20 @@ import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.UUID;
 
 public class EventXGeographyQueryBuilder
-		extends QueryBuilderRelationshipClassification<Event, Geography, EventXGeographyQueryBuilder,
-		EventXGeography, UUID,EventXGeographySecurityTokenQueryBuilder>
-{
-	@Override
-	public SingularAttribute<EventXGeography, Event> getPrimaryAttribute()
-	{
-		return EventXGeography_.eventID;
-	}
-	
-	@Override
-	public SingularAttribute<EventXGeography, Geography> getSecondaryAttribute()
-	{
-		return EventXGeography_.geographyID;
-	}
+        extends QueryBuilderRelationshipClassification<
+                Event,
+                Geography,
+                EventXGeographyQueryBuilder,
+                EventXGeography,
+                UUID,
+                EventXGeographySecurityTokenQueryBuilder> {
+    @Override
+    public SingularAttribute<EventXGeography, Event> getPrimaryAttribute() {
+        return EventXGeography_.eventID;
+    }
+
+    @Override
+    public SingularAttribute<EventXGeography, Geography> getSecondaryAttribute() {
+        return EventXGeography_.geographyID;
+    }
 }

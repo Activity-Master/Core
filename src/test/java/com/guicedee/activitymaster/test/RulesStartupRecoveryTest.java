@@ -34,36 +34,53 @@ class RulesStartupRecoveryTest {
     private final RulesSystem startup = spy(new RulesSystem());
     private MockedStatic<IGuiceContext> context;
 
-    @BeforeEach void setup() {
+    @BeforeEach
+    void setup() {
         context = mockStatic(IGuiceContext.class);
         context.when(() -> IGuiceContext.get(CallScoper.class)).thenReturn(mock(CallScoper.class));
         Guice.createInjector(new AbstractModule() {
-            @Override protected void configure() {
-                bind(new TypeLiteral<ISystemsService<?>>() {}).toInstance(systems);
-                bind(new TypeLiteral<IEnterpriseService<?>>() {}).toInstance(mock(IEnterpriseService.class));
-                bind(new TypeLiteral<IClassificationService<?>>() {}).toInstance(mock(IClassificationService.class));
-                bind(Mutiny.SessionFactory.class).toInstance(mock(Mutiny.SessionFactory.class));
-            }
-        }).injectMembers(startup);
+                    @Override
+                    protected void configure() {
+                        bind(new TypeLiteral<ISystemsService<?>>() {}).toInstance(systems);
+                        bind(new TypeLiteral<IEnterpriseService<?>>() {}).toInstance(mock(IEnterpriseService.class));
+                        bind(new TypeLiteral<IClassificationService<?>>() {})
+                                .toInstance(mock(IClassificationService.class));
+                        bind(Mutiny.SessionFactory.class).toInstance(mock(Mutiny.SessionFactory.class));
+                    }
+                })
+                .injectMembers(startup);
         when(enterprise.getName()).thenReturn("RulesRecoveryFixture");
         when(system.getName()).thenReturn(IRulesService.RulesSystemName);
-        doReturn(Uni.createFrom().item(system)).when(systems).findSystem(session, enterprise, IRulesService.RulesSystemName);
+        doReturn(Uni.createFrom().item(system))
+                .when(systems)
+                .findSystem(session, enterprise, IRulesService.RulesSystemName);
         doReturn(Uni.createFrom().item(UUID.randomUUID())).when(systems).getSecurityIdentityToken(session, system);
         doReturn(Uni.createFrom().item(system)).when(startup).registerSystem(session, enterprise);
     }
 
-    @AfterEach void closeContext() { context.close(); }
-    private void start() { startup.postStartup(session, enterprise).await().atMost(Duration.ofSeconds(2)); }
+    @AfterEach
+    void closeContext() {
+        context.close();
+    }
 
-    @Test void existingSystemDoesNotRegister() {
+    private void start() {
+        startup.postStartup(session, enterprise).await().atMost(Duration.ofSeconds(2));
+    }
+
+    @Test
+    void existingSystemDoesNotRegister() {
         start();
         verify(startup, never()).registerSystem(any(), any());
         verify(systems).getSecurityIdentityToken(session, system);
     }
 
-    @Test void missingSystemIsRegisteredReadBackAndVerified() {
-        doReturn(Uni.createFrom().failure(new NoResultException()), Uni.createFrom().item(system))
-                .when(systems).findSystem(session, enterprise, IRulesService.RulesSystemName);
+    @Test
+    void missingSystemIsRegisteredReadBackAndVerified() {
+        doReturn(
+                        Uni.createFrom().failure(new NoResultException()),
+                        Uni.createFrom().item(system))
+                .when(systems)
+                .findSystem(session, enterprise, IRulesService.RulesSystemName);
         start();
         var order = inOrder(startup, systems);
         order.verify(startup).registerSystem(session, enterprise);
@@ -71,23 +88,32 @@ class RulesStartupRecoveryTest {
         order.verify(systems).getSecurityIdentityToken(session, system);
     }
 
-    @Test void databaseFailureDoesNotRegister() {
+    @Test
+    void databaseFailureDoesNotRegister() {
         var failure = new IllegalStateException("database unavailable");
-        doReturn(Uni.createFrom().failure(failure)).when(systems).findSystem(session, enterprise, IRulesService.RulesSystemName);
+        doReturn(Uni.createFrom().failure(failure))
+                .when(systems)
+                .findSystem(session, enterprise, IRulesService.RulesSystemName);
         assertSame(failure, assertThrows(IllegalStateException.class, this::start));
         verify(startup, never()).registerSystem(any(), any());
     }
 
-    @Test void failedRepairOrMissingIdentityStillFails() {
-        doReturn(Uni.createFrom().failure(new NoResultException())).when(systems).findSystem(session, enterprise, IRulesService.RulesSystemName);
+    @Test
+    void failedRepairOrMissingIdentityStillFails() {
+        doReturn(Uni.createFrom().failure(new NoResultException()))
+                .when(systems)
+                .findSystem(session, enterprise, IRulesService.RulesSystemName);
         var failure = new IllegalStateException("registration failed");
         doReturn(Uni.createFrom().failure(failure)).when(startup).registerSystem(session, enterprise);
         assertSame(failure, assertThrows(IllegalStateException.class, this::start));
         verify(systems, never()).getSecurityIdentityToken(any(), any());
     }
 
-    @Test void missingIdentityDoesNotCreateAnotherSystem() {
-        doReturn(Uni.createFrom().failure(new NoResultException("missing identity"))).when(systems).getSecurityIdentityToken(session, system);
+    @Test
+    void missingIdentityDoesNotCreateAnotherSystem() {
+        doReturn(Uni.createFrom().failure(new NoResultException("missing identity")))
+                .when(systems)
+                .getSecurityIdentityToken(session, system);
         assertThrows(NoResultException.class, this::start);
         verify(startup, never()).registerSystem(any(), any());
     }

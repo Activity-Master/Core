@@ -26,71 +26,62 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyOrganic")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyOrganic
-        extends WarehouseSCDTable<InvolvedPartyOrganic, InvolvedPartyOrganicQueryBuilder, UUID, InvolvedPartyOrganicSecurityToken>
+        extends WarehouseSCDTable<
+                InvolvedPartyOrganic, InvolvedPartyOrganicQueryBuilder, UUID, InvolvedPartyOrganicSecurityToken> {
 
-{
     @Serial
     private static final long serialVersionUID = 1L;
-    @Id
-    @Column(nullable = false,
-            name = "InvolvedPartyOrganicID")
-    @JsonValue
 
+    @Id
+    @Column(nullable = false, name = "InvolvedPartyOrganicID")
+    @JsonValue
     private java.util.UUID id;
 
-    @JoinColumn(name = "InvolvedPartyOrganicID",
+    @JoinColumn(
+            name = "InvolvedPartyOrganicID",
             referencedColumnName = "InvolvedPartyID",
             nullable = false,
             insertable = false,
             updatable = false)
-    @OneToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @OneToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedParty involvedParty;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyOrganicSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyOrganicSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyOrganicSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<InvolvedPartyOrganicSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyOrganicSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public InvolvedPartyOrganic setSecurities(List<InvolvedPartyOrganicSecurityToken> securities)
-    {
+    public InvolvedPartyOrganic setSecurities(List<InvolvedPartyOrganicSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         InvolvedPartyOrganic that = (InvolvedPartyOrganic) o;
@@ -98,24 +89,20 @@ public class InvolvedPartyOrganic
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "OrganicParty - " + getId();
     }
 
-    public InvolvedParty getInvolvedParty()
-    {
+    public InvolvedParty getInvolvedParty() {
         return this.involvedParty;
     }
 
-    public InvolvedPartyOrganic setInvolvedParty(InvolvedParty involvedParty)
-    {
+    public InvolvedPartyOrganic setInvolvedParty(InvolvedParty involvedParty) {
         this.involvedParty = involvedParty;
         return this;
     }

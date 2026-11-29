@@ -32,8 +32,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  */
 @SuppressWarnings("unused")
 @Entity
-@Table(name = "Enterprise",
-       schema = "dbo")
+@Table(name = "Enterprise", schema = "dbo")
 @XmlRootElement
 @Cacheable
 @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
@@ -41,181 +40,157 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Enterprise
-		extends WarehouseCoreTable<Enterprise, EnterpriseQueryBuilder, UUID,EnterpriseSecurityToken>
-		implements IEnterprise<Enterprise, EnterpriseQueryBuilder>
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	
-	@Id
-	@Column(nullable = false,
-	        name = "EnterpriseID")
-	@JsonValue
-	//
-	private java.util.UUID id;
-	
-	@Basic(optional = false,
-	       fetch = FetchType.EAGER)
-	@NotNull
-	@Column(nullable = false,
-	        name = "EnterpriseName")
-	private String name;
-	@Basic(optional = false,
-	       fetch = FetchType.EAGER)
-	@NotNull
-	@Column(nullable = false,
-	        name = "EnterpriseDesc")
-	private String description;
+public class Enterprise extends WarehouseCoreTable<Enterprise, EnterpriseQueryBuilder, UUID, EnterpriseSecurityToken>
+        implements IEnterprise<Enterprise, EnterpriseQueryBuilder> {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@OneToMany(
-			mappedBy = "enterpriseID",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<ActiveFlag> activeFlags;
+    @Id
+    @Column(nullable = false, name = "EnterpriseID")
+    @JsonValue
+    //
+    private java.util.UUID id;
 
-	@OneToMany(
-			mappedBy = "enterpriseID",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<EnterpriseSecurityToken> securities;
-	
-@OneToMany(
-			mappedBy = "enterpriseID",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<EnterpriseXClassification> classifications;
-	
+    @Basic(optional = false, fetch = FetchType.EAGER)
+    @NotNull
+    @Column(nullable = false, name = "EnterpriseName")
+    private String name;
 
-	public Enterprise(UUID id, String enterpriseName, String enterpriseDesc)
-	{
-		this.id = id;
-		name = enterpriseName;
-		description = enterpriseDesc;
-	}
-	
-	@Override
-	public String toString()
-	{
-		return getName();
-	}
-	
-	@Override
-	public void configureSecurityEntity(EnterpriseSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @Basic(optional = false, fetch = FetchType.EAGER)
+    @NotNull
+    @Column(nullable = false, name = "EnterpriseDesc")
+    private String description;
 
-	//@Override
-	public void configureForClassification(EnterpriseXClassification classificationLink, ISystems<?, ?> system)
-	{
-		classificationLink.setEnterpriseID(this);
-	}
-	
-	@Override
-	public @NotNull String getName()
-	{
-		return name;
-	}
-	
-	@Override
-	public Enterprise setName(@NotNull String name)
-	{
-		this.name = name;
-		return this;
-	}
-	
-	@Override
-	public @NotNull String getDescription()
-	{
-		return description;
-	}
-	
-	@Override
-	public Enterprise setDescription(@NotNull String description)
-	{
-		this.description = description;
-		return this;
-	}
-	
-	public String name()
-	{
-		return getName();
-	}
-	
-	public String classificationDescription()
-	{
-		return getDescription();
-	}
-	
-	@Override
-	public io.smallrye.mutiny.Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system)
-	{
-		((EnterpriseXClassification) linkTable).setEnterpriseID(this);
-		return io.smallrye.mutiny.Uni.createFrom().voidItem();
-	}
+    @OneToMany(
+            mappedBy = "enterpriseID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ActiveFlag> activeFlags;
 
-	@Override
-	public @NotNull boolean isFake()
-	{
-		return getId() == null;
-	}
-	
-	public List<EnterpriseSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	public Enterprise setSecurities(List<EnterpriseSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	
-	public List<EnterpriseXClassification> getClassifications()
-	{
-		return classifications;
-	}
-	
-	public Enterprise setClassifications(List<EnterpriseXClassification> classifications)
-	{
-		this.classifications = classifications;
-		return this;
-	}
-	
-	public List<ActiveFlag> getActiveFlags()
-	{
-		return activeFlags;
-	}
-	
-	public Enterprise setActiveFlags(List<ActiveFlag> activeFlags)
-	{
-		this.activeFlags = activeFlags;
-		return this;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		Enterprise that = (Enterprise) o;
-		return Objects.equals(getName(), that.getName());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getName());
-	}
+    @OneToMany(
+            mappedBy = "enterpriseID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<EnterpriseSecurityToken> securities;
+
+    @OneToMany(
+            mappedBy = "enterpriseID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<EnterpriseXClassification> classifications;
+
+    public Enterprise(UUID id, String enterpriseName, String enterpriseDesc) {
+        this.id = id;
+        name = enterpriseName;
+        description = enterpriseDesc;
+    }
+
+    @Override
+    public String toString() {
+        return getName();
+    }
+
+    @Override
+    public void configureSecurityEntity(EnterpriseSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    // @Override
+    public void configureForClassification(EnterpriseXClassification classificationLink, ISystems<?, ?> system) {
+        classificationLink.setEnterpriseID(this);
+    }
+
+    @Override
+    public @NotNull String getName() {
+        return name;
+    }
+
+    @Override
+    public Enterprise setName(@NotNull String name) {
+        this.name = name;
+        return this;
+    }
+
+    @Override
+    public @NotNull String getDescription() {
+        return description;
+    }
+
+    @Override
+    public Enterprise setDescription(@NotNull String description) {
+        this.description = description;
+        return this;
+    }
+
+    public String name() {
+        return getName();
+    }
+
+    public String classificationDescription() {
+        return getDescription();
+    }
+
+    @Override
+    public io.smallrye.mutiny.Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
+        ((EnterpriseXClassification) linkTable).setEnterpriseID(this);
+        return io.smallrye.mutiny.Uni.createFrom().voidItem();
+    }
+
+    @Override
+    public @NotNull boolean isFake() {
+        return getId() == null;
+    }
+
+    public List<EnterpriseSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    public Enterprise setSecurities(List<EnterpriseSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    public List<EnterpriseXClassification> getClassifications() {
+        return classifications;
+    }
+
+    public Enterprise setClassifications(List<EnterpriseXClassification> classifications) {
+        this.classifications = classifications;
+        return this;
+    }
+
+    public List<ActiveFlag> getActiveFlags() {
+        return activeFlags;
+    }
+
+    public Enterprise setActiveFlags(List<ActiveFlag> activeFlags) {
+        this.activeFlags = activeFlags;
+        return this;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Enterprise that = (Enterprise) o;
+        return Objects.equals(getName(), that.getName());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getName());
+    }
 }

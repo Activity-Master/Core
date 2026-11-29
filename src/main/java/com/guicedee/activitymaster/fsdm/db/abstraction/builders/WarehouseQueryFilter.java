@@ -18,22 +18,17 @@ import java.util.List;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class WarehouseQueryFilter
-{
+public class WarehouseQueryFilter {
     private String path;
     private Operand operand = Operand.Equals;
     private String value;
     private List<String> values;
 
-    public WarehouseQueryFilter()
-    {
-    }
+    public WarehouseQueryFilter() {}
 
-    public WarehouseQueryFilter(String path, Operand operand, String value)
-    {
+    public WarehouseQueryFilter(String path, Operand operand, String value) {
         this.path = path;
         this.operand = operand;
         this.value = value;
     }
 }
-

@@ -23,18 +23,17 @@ public class ActivityMasterPostStartup implements IGuicePostStartup<ActivityMast
     @Override
     public List<Uni<Boolean>> postLoad() {
         return List.of(Uni.createFrom().item(() -> {
-                    log.trace("Configuration Jackson JSON for types in FSDM");
-                    com.guicedee.modules.services.jsonrepresentation.IJsonRepresentation
-                            .registerModule(new SimpleModule("ActivityMasterJsonModule", Version.unknownVersion())
-                                    .addDeserializer(IEnterprise.class, new EnterpriseDeserializer())
-                                    .addDeserializer(IInvolvedPartyType.class, new InvolvedPartyTypeDeserializer())
-                                    .addDeserializer(IInvolvedPartyNameType.class, new InvolvedPartyNameTypeDeserializer())
-                                    .addDeserializer(IInvolvedPartyIdentificationType.class, new InvolvedPartyIdentificationTypeDeserializer())
-                                    .addDeserializer(IInvolvedParty.class, new InvolvedPartyDeserializer())
-                            );
-                    return true;
-                })
-        );
+            log.trace("Configuration Jackson JSON for types in FSDM");
+            com.guicedee.modules.services.jsonrepresentation.IJsonRepresentation.registerModule(new SimpleModule(
+                            "ActivityMasterJsonModule", Version.unknownVersion())
+                    .addDeserializer(IEnterprise.class, new EnterpriseDeserializer())
+                    .addDeserializer(IInvolvedPartyType.class, new InvolvedPartyTypeDeserializer())
+                    .addDeserializer(IInvolvedPartyNameType.class, new InvolvedPartyNameTypeDeserializer())
+                    .addDeserializer(
+                            IInvolvedPartyIdentificationType.class, new InvolvedPartyIdentificationTypeDeserializer())
+                    .addDeserializer(IInvolvedParty.class, new InvolvedPartyDeserializer()));
+            return true;
+        }));
     }
 
     @Override

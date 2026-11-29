@@ -6,13 +6,14 @@ import com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyO
 import java.util.UUID;
 
 public class InvolvedPartyOrganicQueryBuilder
-		extends QueryBuilderSCD<InvolvedPartyOrganicQueryBuilder, InvolvedPartyOrganic, UUID,
-				InvolvedPartyOrganicSecurityTokenQueryBuilder>
-{
-	
-	@Override
-	public boolean isIdGenerated()
-	{
-		return false;
-	}
+        extends QueryBuilderSCD<
+                InvolvedPartyOrganicQueryBuilder,
+                InvolvedPartyOrganic,
+                UUID,
+                InvolvedPartyOrganicSecurityTokenQueryBuilder> {
+
+    @Override
+    public boolean isIdGenerated() {
+        return false;
+    }
 }

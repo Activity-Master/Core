@@ -27,87 +27,71 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Product", name = "ProductTypeXClassification")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductTypeXClassification
-        extends WarehouseClassificationRelationshipTable<ProductType,
-                                Classification,
-                                ProductTypeXClassification,
-                                ProductTypeXClassificationQueryBuilder,
-                                UUID,
-                                ProductTypeXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                ProductType,
+                Classification,
+                ProductTypeXClassification,
+                ProductTypeXClassificationQueryBuilder,
+                UUID,
+                ProductTypeXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ProductTypeXClassificationID")
-
+    @Column(nullable = false, name = "ProductTypeXClassificationID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ProductTypeID",
-            referencedColumnName = "ProductTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ProductTypeID", referencedColumnName = "ProductTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ProductType productTypeID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductTypeXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(ProductTypeXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ProductTypeXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public ProductType getProductTypeID()
-    {
+    public ProductType getProductTypeID() {
         return this.productTypeID;
     }
 
-    public ProductTypeXClassification setProductTypeID(ProductType productTypeID)
-    {
+    public ProductTypeXClassification setProductTypeID(ProductType productTypeID) {
         this.productTypeID = productTypeID;
         return this;
     }
 
-    public List<ProductTypeXClassificationSecurityToken> getSecurities()
-    {
+    public List<ProductTypeXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public ProductTypeXClassification setSecurities(List<ProductTypeXClassificationSecurityToken> securities)
-    {
+    public ProductTypeXClassification setSecurities(List<ProductTypeXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ProductTypeXClassification that = (ProductTypeXClassification) o;
@@ -115,20 +99,17 @@ public class ProductTypeXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public ProductType getPrimary()
-    {
+    public ProductType getPrimary() {
         return getProductTypeID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getSecondary();
     }
 }

@@ -23,106 +23,84 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Resource",
-        name = "ResourceItemXResourceItemType")
+@Table(schema = "Resource", name = "ResourceItemXResourceItemType")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResourceItemXResourceItemType
-        extends WarehouseClassificationRelationshipTypesTable<ResourceItem,
-                                ResourceItemType,
-                                ResourceItemXResourceItemType,
-                                ResourceItemXResourceItemTypeQueryBuilder,
-                                UUID,
-                                ResourceItemXResourceItemTypeSecurityToken
-                                >
-{
+        extends WarehouseClassificationRelationshipTypesTable<
+                ResourceItem,
+                ResourceItemType,
+                ResourceItemXResourceItemType,
+                ResourceItemXResourceItemTypeQueryBuilder,
+                UUID,
+                ResourceItemXResourceItemTypeSecurityToken> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ResourceItemXResourceItemTypeID")
-
+    @Column(nullable = false, name = "ResourceItemXResourceItemTypeID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ResourceItemID",
-            referencedColumnName = "ResourceItemID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ResourceItemID", referencedColumnName = "ResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItem resourceItemID;
-    @JoinColumn(name = "ResourceItemTypeID",
-            referencedColumnName = "ResourceItemTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-    private ResourceItemType resourceItemTypeID;
 
+    @JoinColumn(name = "ResourceItemTypeID", referencedColumnName = "ResourceItemTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ResourceItemType resourceItemTypeID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ResourceItemXResourceItemTypeSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(ResourceItemXResourceItemTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ResourceItemXResourceItemTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public ResourceItem getResourceItemID()
-    {
+    public ResourceItem getResourceItemID() {
         return this.resourceItemID;
     }
 
-    public ResourceItemXResourceItemType setResourceItemID(ResourceItem resourceItemID)
-    {
+    public ResourceItemXResourceItemType setResourceItemID(ResourceItem resourceItemID) {
         this.resourceItemID = resourceItemID;
         return this;
     }
 
-    public ResourceItemType getResourceItemTypeID()
-    {
+    public ResourceItemType getResourceItemTypeID() {
         return this.resourceItemTypeID;
     }
 
-    public ResourceItemXResourceItemType setResourceItemTypeID(ResourceItemType resourceItemTypeID)
-    {
+    public ResourceItemXResourceItemType setResourceItemTypeID(ResourceItemType resourceItemTypeID) {
         this.resourceItemTypeID = resourceItemTypeID;
         return this;
     }
 
-    public List<ResourceItemXResourceItemTypeSecurityToken> getSecurities()
-    {
+    public List<ResourceItemXResourceItemTypeSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public ResourceItemXResourceItemType setSecurities(List<ResourceItemXResourceItemTypeSecurityToken> securities)
-    {
+    public ResourceItemXResourceItemType setSecurities(List<ResourceItemXResourceItemTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ResourceItemXResourceItemType that = (ResourceItemXResourceItemType) o;
@@ -130,20 +108,17 @@ public class ResourceItemXResourceItemType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public ResourceItem getPrimary()
-    {
+    public ResourceItem getPrimary() {
         return getResourceItemID();
     }
 
     @Override
-    public ResourceItemType getSecondary()
-    {
+    public ResourceItemType getSecondary() {
         return getResourceItemTypeID();
     }
 }

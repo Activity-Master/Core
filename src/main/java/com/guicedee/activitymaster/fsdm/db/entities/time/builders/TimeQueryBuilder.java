@@ -11,8 +11,4 @@ import org.hibernate.reactive.mutiny.Mutiny;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 
-public class TimeQueryBuilder
-		extends DefaultTimeQueryBuilder<TimeQueryBuilder, Time, TimePK>
-{
-
-}
+public class TimeQueryBuilder extends DefaultTimeQueryBuilder<TimeQueryBuilder, Time, TimePK> {}

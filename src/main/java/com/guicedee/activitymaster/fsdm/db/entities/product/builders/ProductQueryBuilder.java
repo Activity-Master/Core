@@ -8,9 +8,6 @@ import com.guicedee.activitymaster.fsdm.db.entities.product.Product;
 import java.util.UUID;
 
 public class ProductQueryBuilder
-		extends QueryBuilderSCD<ProductQueryBuilder, Product, UUID, ProductSecurityTokenQueryBuilder>
-		implements IProductQueryBuilder<ProductQueryBuilder, Product>,
-		           IQueryBuilderNamesAndDescriptions<ProductQueryBuilder, Product, UUID>
-{
-
-}
+        extends QueryBuilderSCD<ProductQueryBuilder, Product, UUID, ProductSecurityTokenQueryBuilder>
+        implements IProductQueryBuilder<ProductQueryBuilder, Product>,
+                IQueryBuilderNamesAndDescriptions<ProductQueryBuilder, Product, UUID> {}

@@ -20,8 +20,7 @@ import java.util.function.Consumer;
  * Custom manager to copy data from one EntityManager to another
  */
 @Log4j2
-public class FSDMMigrate
-{
+public class FSDMMigrate {
 
     // Factory for destination EntityManager
     private static final EntityManagerFactory destinationFactory = buildEntityManagerFactory();
@@ -35,10 +34,15 @@ public class FSDMMigrate
     private static EntityManagerFactory buildEntityManagerFactory() {
         // PostgreSQL (Postgres) connection properties
         final Properties postgresProperties = new Properties();
-        postgresProperties.setProperty("jakarta.persistence.jdbc.url",
-                "jdbc:postgresql://" + Environment.getSystemPropertyOrEnvironment("FSDM_DBSERVER_2", "localhost:5432") + "/" + Environment.getSystemPropertyOrEnvironment("FSDM_DBNAME_2", "fsdm"));
-        postgresProperties.setProperty("jakarta.persistence.jdbc.user", Environment.getSystemPropertyOrEnvironment("FSDM_USER_2", "fsdm"));
-        postgresProperties.setProperty("jakarta.persistence.jdbc.password", Environment.getSystemPropertyOrEnvironment("PG_PASSWORD_2", "nopassword"));
+        postgresProperties.setProperty(
+                "jakarta.persistence.jdbc.url",
+                "jdbc:postgresql://" + Environment.getSystemPropertyOrEnvironment("FSDM_DBSERVER_2", "localhost:5432")
+                        + "/" + Environment.getSystemPropertyOrEnvironment("FSDM_DBNAME_2", "fsdm"));
+        postgresProperties.setProperty(
+                "jakarta.persistence.jdbc.user", Environment.getSystemPropertyOrEnvironment("FSDM_USER_2", "fsdm"));
+        postgresProperties.setProperty(
+                "jakarta.persistence.jdbc.password",
+                Environment.getSystemPropertyOrEnvironment("PG_PASSWORD_2", "nopassword"));
         postgresProperties.setProperty("jakarta.persistence.jdbc.driver", "org.postgresql.Driver");
 
         // Hibernate-specific properties for better configuration
@@ -47,15 +51,19 @@ public class FSDMMigrate
         postgresProperties.setProperty("hibernate.show_sql", "true");
         postgresProperties.setProperty("hibernate.format_sql", "false");
         postgresProperties.setProperty("jakarta.persistence.transactionType", "RESOURCE_LOCAL");
-        postgresProperties.setProperty("hibernate.transaction.coordinator_class", "jdbc"); // Force Hibernate to use direct JDBC transactions (not JTA)
-        postgresProperties.setProperty("hibernate.transaction.factory_class", "org.hibernate.transaction.JDBCTransactionFactory"); // Older Hibernate versions
+        postgresProperties.setProperty(
+                "hibernate.transaction.coordinator_class",
+                "jdbc"); // Force Hibernate to use direct JDBC transactions (not JTA)
+        postgresProperties.setProperty(
+                "hibernate.transaction.factory_class",
+                "org.hibernate.transaction.JDBCTransactionFactory"); // Older Hibernate versions
 
         postgresProperties.setProperty("hibernate.use_sql_comments", "false");
 
         postgresProperties.setProperty("hibernate.cache.use_second_level_cache", "false");
         postgresProperties.setProperty("hibernate.cache.use_query_cache", "false");
-        postgresProperties.setProperty("hibernate.cache.region.factory_class", "org.hibernate.cache.internal.NoCachingRegionFactory");
-
+        postgresProperties.setProperty(
+                "hibernate.cache.region.factory_class", "org.hibernate.cache.internal.NoCachingRegionFactory");
 
         // Create and return the EntityManagerFactory for the target database
         return new HibernatePersistenceProvider().createEntityManagerFactory("ActivityMaster", postgresProperties);
@@ -98,8 +106,11 @@ public class FSDMMigrate
      * @param entityClass              The current entity class being processed
      * @param logProgress              Consumer to log progress messages
      */
-    private static void processEntityRecursively(EntityManager sourceEntityManager, EntityManager destinationEntityManager,
-                                                 Class<?> entityClass, Consumer<String> logProgress) {
+    private static void processEntityRecursively(
+            EntityManager sourceEntityManager,
+            EntityManager destinationEntityManager,
+            Class<?> entityClass,
+            Consumer<String> logProgress) {
         if (completedEntityRegistry.contains(entityClass.getName())) {
             logProgress.accept("Skipping already processed entity: " + entityClass.getName());
             return;
@@ -115,26 +126,25 @@ public class FSDMMigrate
 
         // Stream entities from the source EntityManager
         List<Object> batch = new ArrayList<>();
-        var entityStream = sourceEntityManager.createQuery("SELECT e FROM " + entityClass.getSimpleName() + " e", entityClass).getResultList();
+        var entityStream = sourceEntityManager
+                .createQuery("SELECT e FROM " + entityClass.getSimpleName() + " e", entityClass)
+                .getResultList();
         {
-
             AtomicInteger count = new AtomicInteger(0);
-            for (Object entity : entityStream)
-            {
+            for (Object entity : entityStream) {
                 batch.add(entity);
                 count.getAndIncrement();
 
                 // Copy the current entity and persist it
                 Optional<Object> copiedEntity = copyAndAssignUUID(entity);
-                if (copiedEntity.isPresent())
-                {
+                if (copiedEntity.isPresent()) {
                     persistEntity(destinationSession, copiedEntity.get());
                 }
 
                 // Periodically clear cache to prevent memory issues
-                if (count.get() % CACHE_CLEAR_BATCH_SIZE == 0)
-                {
-                    logProgress.accept("Processed " + count + " entities of type " + entityClass.getName() + ". Clearing cache...");
+                if (count.get() % CACHE_CLEAR_BATCH_SIZE == 0) {
+                    logProgress.accept("Processed " + count + " entities of type " + entityClass.getName()
+                            + ". Clearing cache...");
                     clearEntityManagerCache(sourceEntityManager, destinationEntityManager);
                     destinationSession.flush();
                     destinationSession.clear();
@@ -151,13 +161,11 @@ public class FSDMMigrate
         }
         destinationEntityManager.getTransaction().commit();
         logProgress.accept("Finished migrating entity: " + entityClass.getName());
-        for (Object o : entityStream)
-        {
+        for (Object o : entityStream) {
             // Check for and process related entities
             logProgress.accept("Traversing Children: " + entityClass.getName());
             traverseAndCopyRelatedEntities(sourceEntityManager, destinationSession, o, logProgress);
         }
-
     }
 
     /**
@@ -168,8 +176,11 @@ public class FSDMMigrate
      * @param entity              The current entity being processed
      * @param logProgress         Consumer to log progress messages
      */
-    private static void traverseAndCopyRelatedEntities(EntityManager sourceEntityManager, Session destinationSession,
-                                                       Object entity, Consumer<String> logProgress) {
+    private static void traverseAndCopyRelatedEntities(
+            EntityManager sourceEntityManager,
+            Session destinationSession,
+            Object entity,
+            Consumer<String> logProgress) {
         // Use reflection to find child entities
         for (Field field : entity.getClass().getDeclaredFields()) {
             field.setAccessible(true); // Allow access to private fields
@@ -181,15 +192,16 @@ public class FSDMMigrate
                         continue;
                     }
 
-                    logProgress.accept("Found related collection: " + field.getName() + " for entity: " + entity.getClass().getName());
+                    logProgress.accept("Found related collection: " + field.getName() + " for entity: "
+                            + entity.getClass().getName());
                     for (Object childEntity : relatedEntities) {
                         // Copy child entity to destination
                         Optional<Object> copiedChild = copyAndAssignUUID(childEntity);
-                        if(copiedChild.isPresent())
-                        persistEntity(destinationSession, copiedChild.get());
+                        if (copiedChild.isPresent()) persistEntity(destinationSession, copiedChild.get());
 
                         // Recursively process child entities
-                        //traverseAndCopyRelatedEntities(sourceEntityManager, destinationSession, childEntity, logProgress);
+                        // traverseAndCopyRelatedEntities(sourceEntityManager, destinationSession, childEntity,
+                        // logProgress);
                     }
                 } catch (Exception ex) {
                     logProgress.accept("Error while traversing field: " + field.getName() + " - " + ex.getMessage());
@@ -204,7 +216,8 @@ public class FSDMMigrate
      * @param sourceEntityManager      Source EntityManager
      * @param destinationEntityManager Destination EntityManager
      */
-    private static void clearEntityManagerCache(EntityManager sourceEntityManager, EntityManager destinationEntityManager) {
+    private static void clearEntityManagerCache(
+            EntityManager sourceEntityManager, EntityManager destinationEntityManager) {
         sourceEntityManager.clear();
         destinationEntityManager.clear();
         if (sourceEntityManager.getEntityManagerFactory().getCache() != null) {
@@ -230,7 +243,6 @@ public class FSDMMigrate
         return null;
     }
 
-
     private static Optional<Object> copyAndAssignUUID(Object sourceEntity) {
         if (sourceEntity == null) {
             return Optional.empty(); // Base case for null entities
@@ -245,10 +257,9 @@ public class FSDMMigrate
             for (Field field : entityClass.getDeclaredFields()) {
                 // Skip fields that are final or static, as they cannot be modified
                 int modifiers = field.getModifiers();
-                if (
-                        Modifier.isFinal(modifiers) || Modifier.isStatic(modifiers) ||
-                        field.getName().startsWith("$$_")
-                ) {
+                if (Modifier.isFinal(modifiers)
+                        || Modifier.isStatic(modifiers)
+                        || field.getName().startsWith("$$_")) {
                     continue; // Skip processing this field
                 }
 
@@ -256,7 +267,7 @@ public class FSDMMigrate
 
                 Object fieldValue = field.get(sourceEntity);
                 // Handle UUID field specifically, assign a new UUID
-               if (Collection.class.isAssignableFrom(field.getType())) {
+                if (Collection.class.isAssignableFrom(field.getType())) {
                     /*Collection<?> sourceCollection = (Collection<?>) fieldValue;
                     if (sourceCollection != null) {
                         Collection<Object> newCollection = createNewCollectionInstance(field.getType());
@@ -269,7 +280,7 @@ public class FSDMMigrate
                 }
                 // Handle Maps
                 else if (Map.class.isAssignableFrom(field.getType())) {
-                   /* Map<?, ?> sourceMap = (Map<?, ?>) fieldValue;
+                    /* Map<?, ?> sourceMap = (Map<?, ?>) fieldValue;
                     if (sourceMap != null) {
                         Map<Object, Object> newMap = createNewMapInstance(field.getType());
                         for (Map.Entry<?, ?> entry : sourceMap.entrySet()) {
@@ -282,11 +293,15 @@ public class FSDMMigrate
                     }*/
                 }
                 // Check for nested child entities (non-primitive, non-final classes)
-                else if (!field.getType().isPrimitive() && !isWrapperType(field.getType()) && !field.getType().equals(String.class) && !field.getType().equals(UUID.class)  && !field.getType().equals(OffsetDateTime.class) && !field.getType().equals(LocalDate.class)) {
+                else if (!field.getType().isPrimitive()
+                        && !isWrapperType(field.getType())
+                        && !field.getType().equals(String.class)
+                        && !field.getType().equals(UUID.class)
+                        && !field.getType().equals(OffsetDateTime.class)
+                        && !field.getType().equals(LocalDate.class)) {
                     // Recursively copy related entity
-                   Optional<Object> o = copyAndAssignUUID(fieldValue);
-                   if(o.isPresent())
-                    field.set(newEntity,o.get());
+                    Optional<Object> o = copyAndAssignUUID(fieldValue);
+                    if (o.isPresent()) field.set(newEntity, o.get());
                 } else {
                     // Copy primitive or immutable fields directly
                     field.set(newEntity, fieldValue);
@@ -295,8 +310,9 @@ public class FSDMMigrate
             return Optional.of(newEntity);
         } catch (Exception e) {
             log.error("Error copying entity: " + sourceEntity.getClass().getSimpleName(), e);
-            if(logProgress != null)
-                logProgress.accept("Error copying entity: " + sourceEntity.getClass().getSimpleName() + " - " + e.getMessage());
+            if (logProgress != null)
+                logProgress.accept(
+                        "Error copying entity: " + sourceEntity.getClass().getSimpleName() + " - " + e.getMessage());
             return Optional.empty();
         }
     }
@@ -321,10 +337,14 @@ public class FSDMMigrate
 
     // Helper method to check for wrappers of primitive types
     private static boolean isWrapperType(Class<?> type) {
-        return type.equals(Boolean.class) || type.equals(Integer.class) ||
-                type.equals(Character.class) || type.equals(Byte.class) ||
-                type.equals(Short.class) || type.equals(Double.class) ||
-                type.equals(Long.class) || type.equals(Float.class);
+        return type.equals(Boolean.class)
+                || type.equals(Integer.class)
+                || type.equals(Character.class)
+                || type.equals(Byte.class)
+                || type.equals(Short.class)
+                || type.equals(Double.class)
+                || type.equals(Long.class)
+                || type.equals(Float.class);
     }
 
     /**
@@ -344,30 +364,24 @@ public class FSDMMigrate
      * @param destinationSession  Destination persistence context
      * @param entity              The current entity being processed
      */
-    private static void traverseAndCopyRelatedEntities(EntityManager sourceEntityManager, Session destinationSession, Object entity)
-    {
+    private static void traverseAndCopyRelatedEntities(
+            EntityManager sourceEntityManager, Session destinationSession, Object entity) {
         Class<?> entityClass = entity.getClass();
 
-        for (Field field : entityClass.getDeclaredFields())
-        {
+        for (Field field : entityClass.getDeclaredFields()) {
             field.setAccessible(true);
 
-            try
-            {
+            try {
                 // Check if the field is a collection of entities
-                if (List.class.isAssignableFrom(field.getType()))
-                {
+                if (List.class.isAssignableFrom(field.getType())) {
                     @SuppressWarnings("unchecked")
                     List<Object> relatedEntities = (List<Object>) field.get(entity);
 
-                    if (relatedEntities != null)
-                    {
-                        for (Object relatedEntity : relatedEntities)
-                        {
+                    if (relatedEntities != null) {
+                        for (Object relatedEntity : relatedEntities) {
                             // Check if related entity is already registered
                             String relatedEntityKey = generateEntityKey(relatedEntity);
-                            if (completedEntityRegistry.contains(relatedEntityKey))
-                            {
+                            if (completedEntityRegistry.contains(relatedEntityKey)) {
                                 continue; // Skip already processed related entities
                             }
 
@@ -383,9 +397,7 @@ public class FSDMMigrate
                         }
                     }
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 throw new RuntimeException("Error processing related entities for " + entityClass.getSimpleName(), e);
             }
         }
@@ -397,19 +409,16 @@ public class FSDMMigrate
      * @param entity The entity
      * @return A string representing the entity's unique key
      */
-    private static String generateEntityKey(Object entity)
-    {
-        try
-        {
+    private static String generateEntityKey(Object entity) {
+        try {
             Field idField = entity.getClass().getDeclaredField("id");
             idField.setAccessible(true);
             UUID idValue = (UUID) idField.get(entity);
 
             return entity.getClass().getSimpleName() + "-" + idValue;
-        }
-        catch (Exception e)
-        {
-            throw new RuntimeException("Unable to generate key for entity: " + entity.getClass().getSimpleName(), e);
+        } catch (Exception e) {
+            throw new RuntimeException(
+                    "Unable to generate key for entity: " + entity.getClass().getSimpleName(), e);
         }
     }
 }

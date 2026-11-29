@@ -59,8 +59,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
-public class TestInvolvedPartyIdentificationValueEncryption
-{
+public class TestInvolvedPartyIdentificationValueEncryption {
     private static final String SYSTEM = ISystemsService.ActivityMasterSystemName;
 
     /** The identification type UWE registers farms under. */
@@ -84,26 +83,20 @@ public class TestInvolvedPartyIdentificationValueEncryption
     // ──────────────────────────────────────────────────────────────────────────
 
     @BeforeEach
-    public void captureEncryptProperty()
-    {
+    public void captureEncryptProperty() {
         originalEncrypt = System.getProperty("encrypt");
     }
 
     @AfterEach
-    public void restoreEncryptProperty()
-    {
-        if (originalEncrypt == null)
-        {
+    public void restoreEncryptProperty() {
+        if (originalEncrypt == null) {
             System.clearProperty("encrypt");
-        }
-        else
-        {
+        } else {
             System.setProperty("encrypt", originalEncrypt);
         }
     }
 
-    private static InvolvedPartyXInvolvedPartyIdentificationType link()
-    {
+    private static InvolvedPartyXInvolvedPartyIdentificationType link() {
         return new InvolvedPartyXInvolvedPartyIdentificationType();
     }
 
@@ -114,22 +107,15 @@ public class TestInvolvedPartyIdentificationValueEncryption
      * so flipping the gate after the write exposes the stored representation without needing reflection
      * into the (non-open) mapped superclass.
      */
-    private static String persistedColumnValue(InvolvedPartyXInvolvedPartyIdentificationType link)
-    {
+    private static String persistedColumnValue(InvolvedPartyXInvolvedPartyIdentificationType link) {
         String previous = System.getProperty("encrypt");
         System.setProperty("encrypt", "false");
-        try
-        {
+        try {
             return link.getValue();
-        }
-        finally
-        {
-            if (previous == null)
-            {
+        } finally {
+            if (previous == null) {
                 System.clearProperty("encrypt");
-            }
-            else
-            {
+            } else {
                 System.setProperty("encrypt", previous);
             }
         }
@@ -141,29 +127,32 @@ public class TestInvolvedPartyIdentificationValueEncryption
 
     @Test
     @Order(1)
-    public void entityValueRoundTripsThroughTheCipher()
-    {
+    public void entityValueRoundTripsThroughTheCipher() {
         System.setProperty("encrypt", "true");
 
         // Pin the frozen cipher itself so an ascii.offset / algorithm change fails here first.
-        assertEquals(FARM_CIPHER, new Passwords().integerEncrypt(FARM_NAME.getBytes()),
+        assertEquals(
+                FARM_CIPHER,
+                new Passwords().integerEncrypt(FARM_NAME.getBytes()),
                 "The frozen cipher must still encode '" + FARM_NAME + "' as '" + FARM_CIPHER + "'");
 
         InvolvedPartyXInvolvedPartyIdentificationType link = link();
         link.setValue(FARM_NAME);
 
-        assertEquals(FARM_NAME, link.getValue(),
+        assertEquals(
+                FARM_NAME,
+                link.getValue(),
                 "getValue() must return the PLAINTEXT that setValue() was given - this is the defect that shipped ciphertext to callers");
-        assertEquals(FARM_CIPHER, persistedColumnValue(link),
+        assertEquals(
+                FARM_CIPHER,
+                persistedColumnValue(link),
                 "the persisted Value column must still hold the ciphertext (the write path is unchanged)");
-        assertNotEquals(FARM_CIPHER, link.getValue(),
-                "getValue() must never return the pipe form");
+        assertNotEquals(FARM_CIPHER, link.getValue(), "getValue() must never return the pipe form");
     }
 
     @Test
     @Order(2)
-    public void entityRoundTripSurvivesRepeatedWrites()
-    {
+    public void entityRoundTripSurvivesRepeatedWrites() {
         System.setProperty("encrypt", "true");
 
         InvolvedPartyXInvolvedPartyIdentificationType link = link();
@@ -181,8 +170,7 @@ public class TestInvolvedPartyIdentificationValueEncryption
 
     @Test
     @Order(3)
-    public void legacyPlaintextRowReadsBackVerbatim()
-    {
+    public void legacyPlaintextRowReadsBackVerbatim() {
         // Simulate a row written before the setValue() encryption existed (or with -Dencrypt=false,
         // or repaired by hand): the column holds plaintext.
         System.setProperty("encrypt", "false");
@@ -192,24 +180,26 @@ public class TestInvolvedPartyIdentificationValueEncryption
 
         // Now read it back with encryption ON, exactly as a mixed-vintage database would be read.
         System.setProperty("encrypt", "true");
-        assertDoesNotThrow(link::getValue,
+        assertDoesNotThrow(
+                link::getValue,
                 "a legacy plaintext row must not blow up in Passwords.integerDecrypt / Integer.parseInt");
-        assertEquals(FARM_NAME, link.getValue(),
+        assertEquals(
+                FARM_NAME,
+                link.getValue(),
                 "a legacy plaintext row must read back verbatim - never decrypted, never blanked");
     }
 
     @Test
     @Order(4)
-    public void legacyPlaintextVariantsAreAllTolerated()
-    {
+    public void legacyPlaintextVariantsAreAllTolerated() {
         System.setProperty("encrypt", "false");
 
         InvolvedPartyXInvolvedPartyIdentificationType digits = link();
-        digits.setValue("8001015009087");           // a legacy national identification number
+        digits.setValue("8001015009087"); // a legacy national identification number
         InvolvedPartyXInvolvedPartyIdentificationType email = link();
-        email.setValue("user@example.com");         // a legacy email identification
+        email.setValue("user@example.com"); // a legacy email identification
         InvolvedPartyXInvolvedPartyIdentificationType piped = link();
-        piped.setValue("Farm|North");               // pipes, but not the cipher shape
+        piped.setValue("Farm|North"); // pipes, but not the cipher shape
         InvolvedPartyXInvolvedPartyIdentificationType empty = link();
         empty.setValue("");
 
@@ -227,8 +217,7 @@ public class TestInvolvedPartyIdentificationValueEncryption
 
     @Test
     @Order(5)
-    public void encryptDisabledIsAPlaintextPassthroughOnBothAccessors()
-    {
+    public void encryptDisabledIsAPlaintextPassthroughOnBothAccessors() {
         System.setProperty("encrypt", "false");
 
         InvolvedPartyXInvolvedPartyIdentificationType link = link();
@@ -240,16 +229,15 @@ public class TestInvolvedPartyIdentificationValueEncryption
 
     @Test
     @Order(6)
-    public void encryptDisabledLeavesCiphertextRowsUntouched()
-    {
+    public void encryptDisabledLeavesCiphertextRowsUntouched() {
         // A row written while encryption was on, read with the escape hatch: raw passthrough, as Address does.
         System.setProperty("encrypt", "true");
         InvolvedPartyXInvolvedPartyIdentificationType link = link();
         link.setValue(FARM_NAME);
 
         System.setProperty("encrypt", "false");
-        assertEquals(FARM_CIPHER, link.getValue(),
-                "-Dencrypt=false must not attempt to decrypt - it is a pure passthrough");
+        assertEquals(
+                FARM_CIPHER, link.getValue(), "-Dencrypt=false must not attempt to decrypt - it is a pure passthrough");
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -257,53 +245,53 @@ public class TestInvolvedPartyIdentificationValueEncryption
     // ──────────────────────────────────────────────────────────────────────────
 
     @BeforeAll
-    public void setup()
-    {
-        ActivityMasterConfiguration.get()
-                                   .setApplicationEnterpriseName(TestEnterprise.name());
+    public void setup() {
+        ActivityMasterConfiguration.get().setApplicationEnterpriseName(TestEnterprise.name());
         IGuiceContext.instance();
         sessionFactory = IGuiceContext.get(Key.get(Mutiny.SessionFactory.class, Names.named("ActivityMaster-Test")));
         assertNotNull(sessionFactory, "SessionFactory should not be null");
 
         // Provision the enterprise on the stateless pipeline. Idempotent: create only when absent, always start.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.openStatelessSession()
-                      .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                                                    .onFailure()
-                                                    .recoverWithUni(t -> {
-                                                        var ent = enterpriseService.get();
-                                                        ent.setName(TestEnterprise.name());
-                                                        ent.setDescription("Enterprise for identification-value encryption tests");
-                                                        return enterpriseService.createNewEnterprise(ss, ent);
-                                                    })
-                                                    .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "adminadmin!@"))
-                                                    .onFailure()
-                                                    .recoverWithItem(e -> null)
-                                                    .eventually(ss::close))
-                      .await()
-                      .atMost(Duration.ofMinutes(3));
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
+                            var ent = enterpriseService.get();
+                            ent.setName(TestEnterprise.name());
+                            ent.setDescription("Enterprise for identification-value encryption tests");
+                            return enterpriseService.createNewEnterprise(ss, ent);
+                        })
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
+                        .eventually(ss::close))
+                .await()
+                .atMost(Duration.ofMinutes(3));
 
         // Register the 'Farm' identification type (the one UWE registers farms under).
         IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                              .chain(sys -> partyService.createIdentificationType(session, sys, FARM_TYPE, "Farm registration")))
-                      .await()
-                      .atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys ->
+                                partyService.createIdentificationType(session, sys, FARM_TYPE, "Farm registration")))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
-    private Uni<ISystems<?, ?>> activityMaster(Mutiny.StatelessSession session)
-    {
+    private Uni<ISystems<?, ?>> activityMaster(Mutiny.StatelessSession session) {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         return es.getEnterprise(session, TestEnterprise.name())
-                 .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                 .map(sys -> (ISystems<?, ?>) sys);
+                .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
+                .map(sys -> (ISystems<?, ?>) sys);
     }
 
-    private static <T> T await(Uni<T> uni)
-    {
-        return uni.await()
-                  .atMost(Duration.ofMinutes(2));
+    private static <T> T await(Uni<T> uni) {
+        return uni.await().atMost(Duration.ofMinutes(2));
     }
 
     /**
@@ -314,8 +302,7 @@ public class TestInvolvedPartyIdentificationValueEncryption
      */
     @Test
     @Order(10)
-    public void restIdentificationSearchReturnsPlaintextValue()
-    {
+    public void restIdentificationSearchReturnsPlaintextValue() {
         System.setProperty("encrypt", "true");
         PartyRestService rest = IGuiceContext.get(PartyRestService.class);
         assertNotNull(rest, "PartyRestService should be injectable");
@@ -339,24 +326,23 @@ public class TestInvolvedPartyIdentificationValueEncryption
         assertFalse(results.isEmpty(), "search/identification should find the farm party that was just created");
 
         boolean sawPlaintext = false;
-        for (PartyDTO dto : results)
-        {
+        for (PartyDTO dto : results) {
             Map<String, String> identificationTypes = dto.identificationTypes;
             assertNotNull(identificationTypes, "the IdentificationTypes include must be hydrated");
-            for (Map.Entry<String, String> entry : identificationTypes.entrySet())
-            {
-                assertFalse(CIPHER_SHAPE.matcher(entry.getValue())
-                                        .matches(),
+            for (Map.Entry<String, String> entry : identificationTypes.entrySet()) {
+                assertFalse(
+                        CIPHER_SHAPE.matcher(entry.getValue()).matches(),
                         "the REST DTO must never surface the ciphertext pipe form - got '" + entry.getValue()
                                 + "' for classification '" + entry.getKey() + "'");
-                if (FARM_NAME.equals(entry.getValue()))
-                {
+                if (FARM_NAME.equals(entry.getValue())) {
                     sawPlaintext = true;
                 }
             }
         }
-        assertTrue(sawPlaintext,
-                "the identificationTypes map must contain the plaintext '" + FARM_NAME + "', not '" + FARM_CIPHER + "'");
+        assertTrue(
+                sawPlaintext,
+                "the identificationTypes map must contain the plaintext '" + FARM_NAME + "', not '" + FARM_CIPHER
+                        + "'");
     }
 
     /**
@@ -365,25 +351,22 @@ public class TestInvolvedPartyIdentificationValueEncryption
      */
     @Test
     @Order(11)
-    public void searchByValueStillMatchesAndHydratesPlaintext()
-    {
+    public void searchByValueStillMatchesAndHydratesPlaintext() {
         System.setProperty("encrypt", "true");
         IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
 
-        List<?> found = await(sessionFactory.withStatelessTransaction(session ->
-                partyService.findAllByIdentificationType(session, FARM_TYPE, FARM_NAME)
-                            .map(list -> (List<?>) list)));
+        List<?> found = await(sessionFactory.withStatelessTransaction(session -> partyService
+                .findAllByIdentificationType(session, FARM_TYPE, FARM_NAME)
+                .map(list -> (List<?>) list)));
 
         assertNotNull(found, "findAllByIdentificationType should not return null");
-        assertFalse(found.isEmpty(),
+        assertFalse(
+                found.isEmpty(),
                 "findAllByIdentificationType must still match on the encrypted column (the query builder encrypts the search term)");
 
-        for (Object row : found)
-        {
+        for (Object row : found) {
             InvolvedPartyXInvolvedPartyIdentificationType link = (InvolvedPartyXInvolvedPartyIdentificationType) row;
-            assertEquals(FARM_NAME, link.getValue(),
-                    "the hydrated link must read back as plaintext");
+            assertEquals(FARM_NAME, link.getValue(), "the hydrated link must read back as plaintext");
         }
     }
 }
-

@@ -14,78 +14,65 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "ActiveFlagXClassificationSecurityToken",
-       schema = "dbo")
+@Table(name = "ActiveFlagXClassificationSecurityToken", schema = "dbo")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ActiveFlagXClassificationSecurityToken
-		extends WarehouseSecurityTable<ActiveFlagXClassificationSecurityToken, ActiveFlagXClassificationSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ActiveFlagXClassificationSecurityTokenID")
+        extends WarehouseSecurityTable<
+                ActiveFlagXClassificationSecurityToken, ActiveFlagXClassificationSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ActiveFlagXClassificationID",
-	            referencedColumnName = "ActiveFlagXClassificationID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	private ActiveFlagXClassification base;
-	
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "ActiveFlagXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "ActiveFlagXClassificationSecurityTokenID")
+    private java.util.UUID id;
 
-	public ActiveFlagXClassificationSecurityToken setBase(ActiveFlagXClassification base)
-	{
-		this.base = base;
-		return this;
-	}
+    @JoinColumn(
+            name = "ActiveFlagXClassificationID",
+            referencedColumnName = "ActiveFlagXClassificationID",
+            nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ActiveFlagXClassification base;
 
-	public ActiveFlagXClassification getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ActiveFlagXClassificationSecurityToken that = (ActiveFlagXClassificationSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    public String toString() {
+        return "ActiveFlagXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ActiveFlagXClassificationSecurityToken setBase(ActiveFlagXClassification base) {
+        this.base = base;
+        return this;
+    }
+
+    public ActiveFlagXClassification getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ActiveFlagXClassificationSecurityToken that = (ActiveFlagXClassificationSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

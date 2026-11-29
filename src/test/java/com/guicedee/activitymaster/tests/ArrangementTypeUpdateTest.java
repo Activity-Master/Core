@@ -31,17 +31,27 @@ class ArrangementTypeUpdateTest {
         var token = UUID.randomUUID();
         when(service.findArrangementType(session, "PackingSession", system, token))
                 .thenReturn(Uni.createFrom().item(type));
-        when(arrangement.addOrUpdateArrangementType(session, "NoClassification", type, null,
-                "Evening session", system, token)).thenReturn(Uni.createFrom().nullItem());
+        when(arrangement.addOrUpdateArrangementType(
+                        session, "NoClassification", type, null, "Evening session", system, token))
+                .thenReturn(Uni.createFrom().nullItem());
 
-        var method = ArrangementRestService.class.getDeclaredMethod("updateArrangementTypeValue",
-                Mutiny.StatelessSession.class, IArrangement.class, String.class, String.class, ISystems.class, UUID[].class);
+        var method = ArrangementRestService.class.getDeclaredMethod(
+                "updateArrangementTypeValue",
+                Mutiny.StatelessSession.class,
+                IArrangement.class,
+                String.class,
+                String.class,
+                ISystems.class,
+                UUID[].class);
         method.setAccessible(true);
-        ((Uni<?>) method.invoke(endpoint, session, arrangement, "PackingSession", "Evening session", system,
-                new UUID[]{token})).await().atMost(Duration.ofSeconds(5));
+        ((Uni<?>) method.invoke(
+                        endpoint, session, arrangement, "PackingSession", "Evening session", system, new UUID[] {token
+                        }))
+                .await()
+                .atMost(Duration.ofSeconds(5));
 
-        verify(arrangement).addOrUpdateArrangementType(session, "NoClassification", type, null,
-                "Evening session", system, token);
+        verify(arrangement)
+                .addOrUpdateArrangementType(session, "NoClassification", type, null, "Evening session", system, token);
         verifyNoMoreInteractions(arrangement);
     }
 }

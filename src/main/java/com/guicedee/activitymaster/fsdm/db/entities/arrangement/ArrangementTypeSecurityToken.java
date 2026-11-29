@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.arrangement;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -15,7 +14,6 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -30,62 +28,47 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementTypeSecurityToken
-		extends WarehouseSecurityTable<ArrangementTypeSecurityToken, ArrangementTypeSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementTypeSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ArrangementTypeID",
-	            referencedColumnName = "ArrangementTypeID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private ArrangementType base;
+        extends WarehouseSecurityTable<ArrangementTypeSecurityToken, ArrangementTypeSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public String toString()
-	{
-		return "ArrangementTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	
-	public ArrangementTypeSecurityToken setBase(ArrangementType base)
-	{
-		this.base = base;
-		return this;
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementTypeSecurityTokenID")
+    private java.util.UUID id;
 
-	public ArrangementType getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementTypeSecurityToken that = (ArrangementTypeSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "ArrangementTypeID", referencedColumnName = "ArrangementTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ArrangementType base;
+
+    public String toString() {
+        return "ArrangementTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ArrangementTypeSecurityToken setBase(ArrangementType base) {
+        this.base = base;
+        return this;
+    }
+
+    public ArrangementType getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementTypeSecurityToken that = (ArrangementTypeSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

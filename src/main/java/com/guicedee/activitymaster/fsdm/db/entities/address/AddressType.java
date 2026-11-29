@@ -29,8 +29,7 @@ import static jakarta.persistence.FetchType.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "AddressType",
-        schema = "Address")
+@Table(name = "AddressType", schema = "Address")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Cacheable
@@ -38,84 +37,66 @@ import static jakarta.persistence.FetchType.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class AddressType
-        extends WarehouseSCDTable<AddressType, AddressTypeQueryBuilder, UUID, AddressTypeSecurityToken>
+public class AddressType extends WarehouseSCDTable<AddressType, AddressTypeQueryBuilder, UUID, AddressTypeSecurityToken>
         implements IAddressType<AddressType, AddressTypeQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<AddressType, AddressTypeQueryBuilder, UUID>
-{
+                IWarehouseNameAndDescriptionTable<AddressType, AddressTypeQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "AddressTypeID")
+    @Column(nullable = false, name = "AddressTypeID")
     @JsonValue
-
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 100)
-    @Column(nullable = false,
-            length = 100,
-            name = "AddressTypeName")
+    @Size(min = 1, max = 100)
+    @Column(nullable = false, length = 100, name = "AddressTypeName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Column(nullable = false,
-            name = "AddressTypeDesc")
+    @Column(nullable = false, name = "AddressTypeDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<AddressTypeSecurityToken> securities;
 
-
-
-    public AddressType(UUID addressTypeID, String addressTypeName, String addressTypeDesc)
-    {
+    public AddressType(UUID addressTypeID, String addressTypeName, String addressTypeDesc) {
         id = addressTypeID;
         name = addressTypeName;
         description = addressTypeDesc;
     }
 
     @Override
-    public void configureSecurityEntity(AddressTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(AddressTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<AddressTypeSecurityToken> getSecurities()
-    {
+    public List<AddressTypeSecurityToken> getSecurities() {
         return securities;
     }
 
-    public AddressType setSecurities(List<AddressTypeSecurityToken> securities)
-    {
+    public AddressType setSecurities(List<AddressTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         AddressType that = (AddressType) o;
@@ -123,39 +104,33 @@ public class AddressType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
     @Override
-    public AddressType setName(String name)
-    {
+    public AddressType setName(String name) {
         this.name = name;
         return this;
     }
 
     @Override
-    public @NotNull String getDescription()
-    {
+    public @NotNull String getDescription() {
         return description;
     }
 
     @Override
-    public AddressType setDescription(@NotNull String description)
-    {
+    public AddressType setDescription(@NotNull String description) {
         this.description = description;
         return this;
     }

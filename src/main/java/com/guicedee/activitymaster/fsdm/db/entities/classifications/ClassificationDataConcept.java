@@ -36,8 +36,7 @@ import static jakarta.persistence.FetchType.*;
  */
 @SuppressWarnings({"unused", "rawtypes"})
 @Entity
-@Table(schema = "Classification",
-        name = "ClassificationDataConcept")
+@Table(schema = "Classification", name = "ClassificationDataConcept")
 @XmlRootElement
 @Cacheable
 @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
@@ -45,146 +44,132 @@ import static jakarta.persistence.FetchType.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClassificationDataConcept
-        extends WarehouseSCDTable<ClassificationDataConcept, ClassificationDataConceptQueryBuilder, UUID, ClassificationDataConceptSecurityToken>
-        implements IClassificationDataConcept<ClassificationDataConcept, ClassificationDataConceptQueryBuilder>
-{
+        extends WarehouseSCDTable<
+                ClassificationDataConcept,
+                ClassificationDataConceptQueryBuilder,
+                UUID,
+                ClassificationDataConceptSecurityToken>
+        implements IClassificationDataConcept<ClassificationDataConcept, ClassificationDataConceptQueryBuilder> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ClassificationDataConceptID")
+    @Column(nullable = false, name = "ClassificationDataConceptID")
     @JsonValue
-
     private java.util.UUID id;
 
-    @Basic(optional = false,
-            fetch = EAGER)
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 100)
-    @Column(nullable = false,
-            length = 100,
-            name = "classificationDataConceptName")
+    @Size(min = 1, max = 100)
+    @Column(nullable = false, length = 100, name = "classificationDataConceptName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 1500)
-    @Column(nullable = false,
-            length = 1500,
-            name = "ClassificationDataConceptDesc")
+    @Size(min = 1, max = 1500)
+    @Column(nullable = false, length = 1500, name = "ClassificationDataConceptDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "concept",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<Classification> classificationList;
 
     @OneToMany(
             mappedBy = "classificationDataConceptID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ClassificationDataConceptXClassification> classifications;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ClassificationDataConceptSecurityToken> securities;
 
     @OneToMany(
             mappedBy = "classificationDataConceptID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ClassificationDataConceptXResourceItem> classificationDataConceptXResourceItemList;
 
-    public ClassificationDataConcept(UUID classificationDataConceptID, String classificationDataConceptName, String classificationDataConceptDesc, String originalSourceSystemUniqueID)
-    {
+    public ClassificationDataConcept(
+            UUID classificationDataConceptID,
+            String classificationDataConceptName,
+            String classificationDataConceptDesc,
+            String originalSourceSystemUniqueID) {
         id = classificationDataConceptID;
         name = classificationDataConceptName;
         description = classificationDataConceptDesc;
-
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
     @Override
-    public void configureSecurityEntity(ClassificationDataConceptSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ClassificationDataConceptSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public void configureForClassification(ClassificationDataConceptXClassification classificationLink, ISystems<?, ?> system)
-    {
+    public void configureForClassification(
+            ClassificationDataConceptXClassification classificationLink, ISystems<?, ?> system) {
         classificationLink.setClassificationDataConceptID(this);
     }
 
-    public List<Classification> getClassificationList()
-    {
+    public List<Classification> getClassificationList() {
         return classificationList;
     }
 
-    public ClassificationDataConcept setClassificationList(List<Classification> classificationList)
-    {
+    public ClassificationDataConcept setClassificationList(List<Classification> classificationList) {
         this.classificationList = classificationList;
         return this;
     }
 
-    public List<ClassificationDataConceptXClassification> getClassifications()
-    {
+    public List<ClassificationDataConceptXClassification> getClassifications() {
         return classifications;
     }
 
-    public ClassificationDataConcept setClassifications(List<ClassificationDataConceptXClassification> classifications)
-    {
+    public ClassificationDataConcept setClassifications(
+            List<ClassificationDataConceptXClassification> classifications) {
         this.classifications = classifications;
         return this;
     }
 
-    public List<ClassificationDataConceptSecurityToken> getSecurities()
-    {
+    public List<ClassificationDataConceptSecurityToken> getSecurities() {
         return securities;
     }
 
-    public ClassificationDataConcept setSecurities(List<ClassificationDataConceptSecurityToken> securities)
-    {
+    public ClassificationDataConcept setSecurities(List<ClassificationDataConceptSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public List<ClassificationDataConceptXResourceItem> getClassificationDataConceptXResourceItemList()
-    {
+    public List<ClassificationDataConceptXResourceItem> getClassificationDataConceptXResourceItemList() {
         return classificationDataConceptXResourceItemList;
     }
 
-    public ClassificationDataConcept setClassificationDataConceptXResourceItemList(List<ClassificationDataConceptXResourceItem> classificationDataConceptXResourceItemList)
-    {
+    public ClassificationDataConcept setClassificationDataConceptXResourceItemList(
+            List<ClassificationDataConceptXResourceItem> classificationDataConceptXResourceItemList) {
         this.classificationDataConceptXResourceItemList = classificationDataConceptXResourceItemList;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ClassificationDataConcept that = (ClassificationDataConcept) o;
@@ -192,38 +177,36 @@ public class ClassificationDataConcept
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
-    public ClassificationDataConcept setName(String name)
-    {
+    public ClassificationDataConcept setName(String name) {
         this.name = name;
         return this;
     }
 
-    public @NotNull @Size(min = 1,
-            max = 1500) String getDescription()
-    {
+    public @NotNull @Size(min = 1, max = 1500) String getDescription() {
         return description;
     }
 
-    public ClassificationDataConcept setDescription(@NotNull @Size(min = 1,
-            max = 1500) String description)
-    {
+    public ClassificationDataConcept setDescription(@NotNull @Size(min = 1, max = 1500) String description) {
         this.description = description;
         return this;
     }
 
     @Override
-    public void configureResourceItemAddable(IWarehouseRelationshipTable linkTable, ClassificationDataConcept primary, IResourceItem<?, ?> secondary, IClassification<?, ?> classificationValue, String value, IEnterprise<?,?> enterprise)
-    {
+    public void configureResourceItemAddable(
+            IWarehouseRelationshipTable linkTable,
+            ClassificationDataConcept primary,
+            IResourceItem<?, ?> secondary,
+            IClassification<?, ?> classificationValue,
+            String value,
+            IEnterprise<?, ?> enterprise) {
         ClassificationDataConceptXResourceItem cdc = (ClassificationDataConceptXResourceItem) linkTable;
         cdc.setClassificationDataConceptID(primary);
         cdc.setResourceItemID((ResourceItem) secondary);

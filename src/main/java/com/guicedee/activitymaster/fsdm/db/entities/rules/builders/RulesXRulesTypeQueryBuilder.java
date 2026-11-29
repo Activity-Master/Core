@@ -7,27 +7,26 @@ import jakarta.persistence.metamodel.SingularAttribute;
 
 import java.util.UUID;
 
-
 public class RulesXRulesTypeQueryBuilder
-        extends QueryBuilderRelationshipClassification<Rules, RulesType, RulesXRulesTypeQueryBuilder,
-        RulesXRulesType, UUID, RulesXRulesTypeSecurityTokenQueryBuilder>
-{
+        extends QueryBuilderRelationshipClassification<
+                Rules,
+                RulesType,
+                RulesXRulesTypeQueryBuilder,
+                RulesXRulesType,
+                UUID,
+                RulesXRulesTypeSecurityTokenQueryBuilder> {
     @Override
-    public SingularAttribute<RulesXRulesType, Rules> getPrimaryAttribute()
-    {
+    public SingularAttribute<RulesXRulesType, Rules> getPrimaryAttribute() {
         return RulesXRulesType_.rulesID;
     }
 
     @Override
-    public SingularAttribute<RulesXRulesType, RulesType> getSecondaryAttribute()
-    {
+    public SingularAttribute<RulesXRulesType, RulesType> getSecondaryAttribute() {
         return RulesXRulesType_.rulesTypeID;
     }
 
-
-    
-    public RulesXRulesTypeQueryBuilder withClassification(String classification, String value, ISystems<?, ?> system, java.util.UUID... identityToken)
-    {
+    public RulesXRulesTypeQueryBuilder withClassification(
+            String classification, String value, ISystems<?, ?> system, java.util.UUID... identityToken) {
         if (isStateless()) {
             // Use stateless entity manager
             withClassification(classification, system);

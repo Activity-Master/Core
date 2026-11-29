@@ -19,8 +19,7 @@ import java.util.List;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class WarehouseQuerySpec
-{
+public class WarehouseQuerySpec {
     /** Enterprise scope applied via {@code withEnterprise(...)}. */
     private IEnterprise<?, ?> enterprise;
 
@@ -45,11 +44,8 @@ public class WarehouseQuerySpec
     /** Maximum number of rows to return (nullable). */
     private Integer max;
 
-    public WarehouseQuerySpec addFilter(WarehouseQueryFilter filter)
-    {
+    public WarehouseQuerySpec addFilter(WarehouseQueryFilter filter) {
         this.filters.add(filter);
         return this;
     }
 }
-
-

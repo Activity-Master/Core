@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.geography;
 
 import com.fasterxml.jackson.annotation.*;
@@ -28,104 +27,84 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Geography", name = "GeographyXResourceItem")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class GeographyXResourceItem
-        extends WarehouseClassificationRelationshipTable<Geography,
-                                ResourceItem,
-                                GeographyXResourceItem,
-                                GeographyXResourceItemQueryBuilder,
-                                UUID,
-                                GeographyXResourceItemSecurityToken
-                                >
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                Geography,
+                ResourceItem,
+                GeographyXResourceItem,
+                GeographyXResourceItemQueryBuilder,
+                UUID,
+                GeographyXResourceItemSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "GeographyXResourceItemID")
-
+    @Column(nullable = false, name = "GeographyXResourceItemID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<GeographyXResourceItemSecurityToken> securities;
 
-    @JoinColumn(name = "GeographyID",
-            referencedColumnName = "GeographyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "GeographyID", referencedColumnName = "GeographyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Geography geographyID;
-    @JoinColumn(name = "ResourceItemID",
-            referencedColumnName = "ResourceItemID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "ResourceItemID", referencedColumnName = "ResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItem resourceItemID;
 
     @Override
-    public void configureSecurityEntity(GeographyXResourceItemSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(GeographyXResourceItemSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<GeographyXResourceItemSecurityToken> getSecurities()
-    {
+    public List<GeographyXResourceItemSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public GeographyXResourceItem setSecurities(List<GeographyXResourceItemSecurityToken> securities)
-    {
+    public GeographyXResourceItem setSecurities(List<GeographyXResourceItemSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Geography getGeographyID()
-    {
+    public Geography getGeographyID() {
         return this.geographyID;
     }
 
-    public GeographyXResourceItem setGeographyID(Geography geographyID)
-    {
+    public GeographyXResourceItem setGeographyID(Geography geographyID) {
         this.geographyID = geographyID;
         return this;
     }
 
-    public ResourceItem getResourceItemID()
-    {
+    public ResourceItem getResourceItemID() {
         return this.resourceItemID;
     }
 
-    public GeographyXResourceItem setResourceItemID(ResourceItem resourceItemID)
-    {
+    public GeographyXResourceItem setResourceItemID(ResourceItem resourceItemID) {
         this.resourceItemID = resourceItemID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         GeographyXResourceItem that = (GeographyXResourceItem) o;
@@ -133,20 +112,17 @@ public class GeographyXResourceItem
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Geography getPrimary()
-    {
+    public Geography getPrimary() {
         return getGeographyID();
     }
 
     @Override
-    public ResourceItem getSecondary()
-    {
+    public ResourceItem getSecondary() {
         return getResourceItemID();
     }
 }

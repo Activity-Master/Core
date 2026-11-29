@@ -19,8 +19,7 @@ import java.util.UUID;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "ActiveFlagSecurityToken",
-       schema = "dbo")
+@Table(name = "ActiveFlagSecurityToken", schema = "dbo")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Getter
@@ -28,36 +27,26 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ActiveFlagSecurityToken
-		extends WarehouseSecurityTable<ActiveFlagSecurityToken, ActiveFlagSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ActiveFlagSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "SecurityTokenActiveFlagID",
-	            referencedColumnName = "ActiveFlagID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY,
-	           cascade = CascadeType.ALL)
-	
-	private ActiveFlag base;
+        extends WarehouseSecurityTable<ActiveFlagSecurityToken, ActiveFlagSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public ActiveFlag getBase()
-	{
-		return base;
-	}
-	
-	public ActiveFlagSecurityToken setBase(ActiveFlag base)
-	{
-		this.base = base;
-		return this;
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @Column(nullable = false, name = "ActiveFlagSecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(name = "SecurityTokenActiveFlagID", referencedColumnName = "ActiveFlagID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private ActiveFlag base;
+
+    public ActiveFlag getBase() {
+        return base;
+    }
+
+    public ActiveFlagSecurityToken setBase(ActiveFlag base) {
+        this.base = base;
+        return this;
+    }
 }

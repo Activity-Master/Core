@@ -1,5 +1,3 @@
-
-
 package com.guicedee.activitymaster.fsdm.db.entities.time;
 
 import com.entityassist.BaseEntity;
@@ -15,60 +13,47 @@ import java.util.Objects;
  * @author mmagon
  */
 @Entity
-@Table(name = "Trans_Qtm",
-       schema = "Time")
+@Table(name = "Trans_Qtm", schema = "Time")
 @XmlRootElement
-public class TransQtm
-		extends BaseEntity<TransQtm, TransQtmQueryBuilder, TransQtmPK>
-		implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@EmbeddedId
-	protected TransQtmPK id;
-	
-	public TransQtm()
-	{
-	}
-	
-	@Override
-	public TransQtmPK getId()
-	{
-		return id;
-	}
-	
-	@Override
-	public TransQtm setId(TransQtmPK id)
-	{
-		this.id = id;
-		return this;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		TransQtm transQtm = (TransQtm) o;
-		return getId().equals(transQtm.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hash(getId());
-	}
-	
-	@Override
-	public String toString()
-	{
-		return "" + id;
-	}
-	
+public class TransQtm extends BaseEntity<TransQtm, TransQtmQueryBuilder, TransQtmPK> implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @EmbeddedId
+    protected TransQtmPK id;
+
+    public TransQtm() {}
+
+    @Override
+    public TransQtmPK getId() {
+        return id;
+    }
+
+    @Override
+    public TransQtm setId(TransQtmPK id) {
+        this.id = id;
+        return this;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        TransQtm transQtm = (TransQtm) o;
+        return getId().equals(transQtm.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
+    }
+
+    @Override
+    public String toString() {
+        return "" + id;
+    }
 }

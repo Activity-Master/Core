@@ -18,12 +18,21 @@ class PublicSessionApiTest {
         var violations = new ArrayList<String>();
         int inspected = 0;
         // Include feature modules when they have been built in the shared workspace.
-        for (String module : List.of("client", "core", "cerial-client", "cerial", "profiles",
-                "user-sessions", "geography", "images", "mail")) {
+        for (String module : List.of(
+                "client",
+                "core",
+                "cerial-client",
+                "cerial",
+                "profiles",
+                "user-sessions",
+                "geography",
+                "images",
+                "mail")) {
             Path classes = Path.of("..", module, "target", "classes", "com", "guicedee", "activitymaster");
             if (!Files.isDirectory(classes)) continue;
             try (var paths = Files.walk(classes)) {
-                for (Path file : paths.filter(p -> p.toString().endsWith(".class")).toList()) {
+                for (Path file :
+                        paths.filter(p -> p.toString().endsWith(".class")).toList()) {
                     var model = ClassFile.of().parse(file);
                     for (var method : model.methods()) {
                         if (!method.flags().has(AccessFlag.PUBLIC)) continue;
@@ -35,8 +44,8 @@ class PublicSessionApiTest {
                             }
                         }
                         if (signature.contains("Lorg/hibernate/reactive/mutiny/Mutiny$Session;")) {
-                            violations.add(module + ": " + model.thisClass().asInternalName()
-                                    + "#" + method.methodName().stringValue() + signature);
+                            violations.add(module + ": " + model.thisClass().asInternalName() + "#"
+                                    + method.methodName().stringValue() + signature);
                         }
                     }
                 }

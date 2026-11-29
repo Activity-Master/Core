@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.geography;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -14,7 +13,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -23,80 +21,65 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Geography", name = "GeographyXResourceItemSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class GeographyXResourceItemSecurityToken
-		extends WarehouseSecurityTable<GeographyXResourceItemSecurityToken, GeographyXResourceItemSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "GeographyXResourceItemSecurityTokenID")
-	
-	private java.util.UUID id;
-	@JoinColumn(name = "GeographyXResourceItemID",
-	            referencedColumnName = "GeographyXResourceItemID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private GeographyXResourceItem base;
+        extends WarehouseSecurityTable<
+                GeographyXResourceItemSecurityToken, GeographyXResourceItemSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public String toString()
-	{
-		return "GeographyXResourceItemSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public GeographyXResourceItem getBase()
-	{
-		return this.base;
-	}
-	
-	public GeographyXResourceItemSecurityToken setBase(GeographyXResourceItem base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof GeographyXResourceItemSecurityToken))
-		{
-			return false;
-		}
-		final GeographyXResourceItemSecurityToken other = (GeographyXResourceItemSecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof GeographyXResourceItemSecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @Id
+    @Column(nullable = false, name = "GeographyXResourceItemSecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(name = "GeographyXResourceItemID", referencedColumnName = "GeographyXResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private GeographyXResourceItem base;
+
+    public String toString() {
+        return "GeographyXResourceItemSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public GeographyXResourceItem getBase() {
+        return this.base;
+    }
+
+    public GeographyXResourceItemSecurityToken setBase(GeographyXResourceItem base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof GeographyXResourceItemSecurityToken)) {
+            return false;
+        }
+        final GeographyXResourceItemSecurityToken other = (GeographyXResourceItemSecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof GeographyXResourceItemSecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

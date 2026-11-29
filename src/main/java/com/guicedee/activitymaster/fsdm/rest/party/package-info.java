@@ -2,4 +2,3 @@
 package com.guicedee.activitymaster.fsdm.rest.party;
 
 import com.guicedee.vertx.spi.Verticle;
-

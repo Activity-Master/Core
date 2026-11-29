@@ -12,21 +12,16 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public class EventQueryBuilder
-		extends QueryBuilderSCD<EventQueryBuilder, Event, UUID,EventSecurityTokenQueryBuilder>
-		implements IEventQueryBuilder<EventQueryBuilder, Event>
-{
+public class EventQueryBuilder extends QueryBuilderSCD<EventQueryBuilder, Event, UUID, EventSecurityTokenQueryBuilder>
+        implements IEventQueryBuilder<EventQueryBuilder, Event> {
 
-	@Override
-	public boolean onCreate(Event entity)
-	{
-		ITimeService time = com.guicedee.client.IGuiceContext.get(ITimeService.class);
-		LocalDateTime localDateTime = IQueryBuilderSCD.convertToLocalDateTime(entity.getEffectiveFromDate());
-		entity.setDayID(time.getDayID(localDateTime));
-		entity.setHourID(time.getHourID(localDateTime));
-		entity.setMinuteID(time.getMinuteID(localDateTime));
-		return super.onCreate(entity);
-	}
-	
-
+    @Override
+    public boolean onCreate(Event entity) {
+        ITimeService time = com.guicedee.client.IGuiceContext.get(ITimeService.class);
+        LocalDateTime localDateTime = IQueryBuilderSCD.convertToLocalDateTime(entity.getEffectiveFromDate());
+        entity.setDayID(time.getDayID(localDateTime));
+        entity.setHourID(time.getHourID(localDateTime));
+        entity.setMinuteID(time.getMinuteID(localDateTime));
+        return super.onCreate(entity);
+    }
 }

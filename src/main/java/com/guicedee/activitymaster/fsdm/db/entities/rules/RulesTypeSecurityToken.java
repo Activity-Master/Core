@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.rules;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -19,67 +18,51 @@ import java.util.UUID;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Rules",
-        name = "RulesTypesSecurityToken")
+@Table(schema = "Rules", name = "RulesTypesSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesTypeSecurityToken
-        extends WarehouseSecurityTable<RulesTypeSecurityToken, RulesTypeSecurityTokenQueryBuilder, UUID>
-{
+        extends WarehouseSecurityTable<RulesTypeSecurityToken, RulesTypeSecurityTokenQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesTypesSecurityTokenID")
-
+    @Column(nullable = false, name = "RulesTypesSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "RulesTypesID",
-            referencedColumnName = "RulesTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "RulesTypesID", referencedColumnName = "RulesTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private RulesType base;
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "RulesTypesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public RulesType getBase()
-    {
+    public RulesType getBase() {
         return this.base;
     }
 
-    public RulesTypeSecurityToken setBase(RulesType base)
-    {
+    public RulesTypeSecurityToken setBase(RulesType base) {
         this.base = base;
         return this;
     }
 
     @Override
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof RulesTypeSecurityToken))
-        {
+        if (!(o instanceof RulesTypeSecurityToken)) {
             return false;
         }
         final RulesTypeSecurityToken other = (RulesTypeSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -87,14 +70,12 @@ public class RulesTypeSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof RulesTypeSecurityToken;
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

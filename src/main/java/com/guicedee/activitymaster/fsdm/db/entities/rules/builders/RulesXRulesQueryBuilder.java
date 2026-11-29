@@ -7,18 +7,15 @@ import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.UUID;
 
 public class RulesXRulesQueryBuilder
-		extends QueryBuilderRelationshipClassification<Rules, Rules, RulesXRulesQueryBuilder,
-		RulesXRules, UUID,RulesXRulesSecurityTokenQueryBuilder>
-{
-	@Override
-	public SingularAttribute<RulesXRules, Rules> getPrimaryAttribute()
-	{
-		return RulesXRules_.parentRulesID;
-	}
-	
-	@Override
-	public SingularAttribute<RulesXRules, Rules> getSecondaryAttribute()
-	{
-		return RulesXRules_.childRulesID;
-	}
+        extends QueryBuilderRelationshipClassification<
+                Rules, Rules, RulesXRulesQueryBuilder, RulesXRules, UUID, RulesXRulesSecurityTokenQueryBuilder> {
+    @Override
+    public SingularAttribute<RulesXRules, Rules> getPrimaryAttribute() {
+        return RulesXRules_.parentRulesID;
+    }
+
+    @Override
+    public SingularAttribute<RulesXRules, Rules> getSecondaryAttribute() {
+        return RulesXRules_.childRulesID;
+    }
 }

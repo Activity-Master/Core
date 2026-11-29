@@ -8,11 +8,12 @@ import jakarta.persistence.metamodel.Attribute;
 import java.util.UUID;
 
 public class InvolvedPartyXInvolvedPartyIdentificationTypeSecurityTokenQueryBuilder
-		extends QueryBuilderSecurities<InvolvedPartyXInvolvedPartyIdentificationTypeSecurityTokenQueryBuilder, InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken, UUID>
-{
-	@Override
-	protected Attribute getMyAttribute()
-	{
-		return InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken_.base;
-	}
+        extends QueryBuilderSecurities<
+                InvolvedPartyXInvolvedPartyIdentificationTypeSecurityTokenQueryBuilder,
+                InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken,
+                UUID> {
+    @Override
+    protected Attribute getMyAttribute() {
+        return InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken_.base;
+    }
 }

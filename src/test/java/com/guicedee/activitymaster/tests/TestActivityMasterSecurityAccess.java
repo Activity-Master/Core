@@ -83,18 +83,24 @@ public class TestActivityMasterSecurityAccess {
         // Provision the enterprise on the stateless pipeline (no bridge). createNewEnterprise creates the
         // record + installs/registers every system via the stateless registerSystem path (so stateless-only
         // systems like TimeSystem work); startNewEnterprise then seeds the canonical security defaults + admin.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for Security Access Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     /** Mutable holder for the resolved access-test context. */
@@ -114,64 +120,87 @@ public class TestActivityMasterSecurityAccess {
         final Ctx ctx = new Ctx();
 
         // Phase A — resolve context + the system identity token, create two records (one to secure).
-        sessionFactory.withStatelessTransaction(session -> {
-            IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-            ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
-            IClassificationDataConceptService<?> dcs = IGuiceContext.get(IClassificationDataConceptService.class);
-            IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
-            ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
+        sessionFactory
+                .withStatelessTransaction(session -> {
+                    IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
+                    ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
+                    IClassificationDataConceptService<?> dcs =
+                            IGuiceContext.get(IClassificationDataConceptService.class);
+                    IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
+                    ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
 
-            return es.getEnterprise(session, TestEnterprise.name())
-                    .chain(ent -> {
-                        ctx.enterprise = (IEnterprise<?, ?>) ent;
-                        return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
-                    })
-                    .chain(sys -> {
-                        ctx.system = (ISystems<?, ?>) sys;
-                        return afs.getActiveFlag(session, ctx.enterprise);
-                    })
-                    .chain(af -> {
-                        ctx.activeFlag = (IActiveFlag<?, ?>) af;
-                        return ss.getSecurityIdentityToken(session, ctx.system);
-                    })
-                    .chain(systemToken -> {
-                        ctx.systemToken = systemToken;
-                        return sec.getSystemsFolder(session, ctx.system).invoke(t -> ctx.systemsFolder = t);
-                    })
-                    // Resolve the default data concept once; both raw records below reference it by FK.
-                    .chain(() -> dcs.find(session, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, ctx.system))
-                    .chain(dataConcept -> {
-                        // Create BOTH records RAW — a direct persist that deliberately SKIPS the per-row
-                        // createDefaultSecurity that ClassificationService.create() would run. The 'secured'
-                        // record is then secured by the stateless batch in Phase B; the 'unsecured' record is
-                        // never secured. This makes the no-access assertions deterministic instead of relying on
-                        // the per-row path silently being a no-op.
-                        final ClassificationDataConcept concept = (ClassificationDataConcept) dataConcept;
-                        Classification secured = newRawClassification("SecAccessSecured_" + runId, "secured access record", concept, ctx);
-                        Classification unsecured = newRawClassification("SecAccessUnsecured_" + runId, "unsecured access record", concept, ctx);
-                        return secured.builder(session).persist(secured)
-                                .invoke(c -> ctx.securedRecord = c)
-                                .chain(() -> unsecured.builder(session).persist(unsecured)
-                                        .invoke(c -> ctx.unsecuredRecord = c))
-                                .replaceWithVoid();
-                    })
-                    .chain(() -> sec.getAdministratorsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_ADMINISTRATORS, t)))
-                    .chain(() -> sec.getEveryoneGroup(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYONE, t)))
-                    .chain(() -> sec.getEverywhereGroup(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYWHERE, t)))
-                    .chain(() -> sec.getSystemsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_SYSTEMS, t)))
-                    .chain(() -> sec.getApplicationsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_APPLICATIONS, t)))
-                    .chain(() -> sec.getPluginsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_PLUGINS, t)))
-                    .chain(() -> sec.getGuestsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_GUESTS, t)))
-                    .replaceWithVoid();
-        }).await().atMost(Duration.ofMinutes(2));
+                    return es.getEnterprise(session, TestEnterprise.name())
+                            .chain(ent -> {
+                                ctx.enterprise = (IEnterprise<?, ?>) ent;
+                                return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
+                            })
+                            .chain(sys -> {
+                                ctx.system = (ISystems<?, ?>) sys;
+                                return afs.getActiveFlag(session, ctx.enterprise);
+                            })
+                            .chain(af -> {
+                                ctx.activeFlag = (IActiveFlag<?, ?>) af;
+                                return ss.getSecurityIdentityToken(session, ctx.system);
+                            })
+                            .chain(systemToken -> {
+                                ctx.systemToken = systemToken;
+                                return sec.getSystemsFolder(session, ctx.system).invoke(t -> ctx.systemsFolder = t);
+                            })
+                            // Resolve the default data concept once; both raw records below reference it by FK.
+                            .chain(() -> dcs.find(
+                                    session,
+                                    EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                    ctx.system))
+                            .chain(dataConcept -> {
+                                // Create BOTH records RAW — a direct persist that deliberately SKIPS the per-row
+                                // createDefaultSecurity that ClassificationService.create() would run. The 'secured'
+                                // record is then secured by the stateless batch in Phase B; the 'unsecured' record is
+                                // never secured. This makes the no-access assertions deterministic instead of relying
+                                // on
+                                // the per-row path silently being a no-op.
+                                final ClassificationDataConcept concept = (ClassificationDataConcept) dataConcept;
+                                Classification secured = newRawClassification(
+                                        "SecAccessSecured_" + runId, "secured access record", concept, ctx);
+                                Classification unsecured = newRawClassification(
+                                        "SecAccessUnsecured_" + runId, "unsecured access record", concept, ctx);
+                                return secured.builder(session)
+                                        .persist(secured)
+                                        .invoke(c -> ctx.securedRecord = c)
+                                        .chain(() -> unsecured
+                                                .builder(session)
+                                                .persist(unsecured)
+                                                .invoke(c -> ctx.unsecuredRecord = c))
+                                        .replaceWithVoid();
+                            })
+                            .chain(() -> sec.getAdministratorsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_ADMINISTRATORS, t)))
+                            .chain(() -> sec.getEveryoneGroup(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYONE, t)))
+                            .chain(() -> sec.getEverywhereGroup(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYWHERE, t)))
+                            .chain(() -> sec.getSystemsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_SYSTEMS, t)))
+                            .chain(() -> sec.getApplicationsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_APPLICATIONS, t)))
+                            .chain(() -> sec.getPluginsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_PLUGINS, t)))
+                            .chain(() -> sec.getGuestsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_GUESTS, t)))
+                            .replaceWithVoid();
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         // Phase B — secure only the first record (stateless batch). The other stays unsecured.
-        Long inserted = sessionFactory.withStatelessTransaction(session ->
-                ((IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord)
-                        .createDefaultSecurity(session, ctx.system, ctx.enterprise, ctx.activeFlag, ctx.tokens)
-        ).await().atMost(Duration.ofMinutes(1));
+        Long inserted = sessionFactory
+                .withStatelessTransaction(session -> ((IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord)
+                        .createDefaultSecurity(session, ctx.system, ctx.enterprise, ctx.activeFlag, ctx.tokens))
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertNotNull(inserted);
-        assertEquals((long) SECURITY_ROWS_PER_RECORD, inserted,
+        assertEquals(
+                (long) SECURITY_ROWS_PER_RECORD,
+                inserted,
                 "Secured record should have exactly its default security written by the batch pass");
 
         return ctx;
@@ -182,8 +211,8 @@ public class TestActivityMasterSecurityAccess {
      * <strong>without</strong> running the per-row {@code createDefaultSecurity}. This mirrors how a bulk
      * loader produces rows, leaving security entirely to the explicit stateless batch pass under test.
      */
-    private static Classification newRawClassification(String name, String description,
-                                                       ClassificationDataConcept concept, Ctx ctx) {
+    private static Classification newRawClassification(
+            String name, String description, ClassificationDataConcept concept, Ctx ctx) {
         Classification record = new Classification();
         record.setName(name);
         record.setDescription(description);
@@ -205,13 +234,17 @@ public class TestActivityMasterSecurityAccess {
         assertNotNull(ctx.systemsFolder, "The Systems folder token must resolve");
 
         // The system token must expand (transitively) to include its parent Systems folder.
-        var applicable = sessionFactory.withStatelessTransaction(session -> {
-            ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
-            return sec.getApplicableSecurityTokenIds(session, ctx.system, ctx.systemToken);
-        }).await().atMost(Duration.ofMinutes(1));
+        var applicable = sessionFactory
+                .withStatelessTransaction(session -> {
+                    ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
+                    return sec.getApplicableSecurityTokenIds(session, ctx.system, ctx.systemToken);
+                })
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertFalse(applicable.isEmpty(), "A valid system token must expand to a non-empty applicable set");
-        assertTrue(applicable.contains(((ISecurityToken<?, ?>) ctx.systemsFolder).getId()),
+        assertTrue(
+                applicable.contains(((ISecurityToken<?, ?>) ctx.systemsFolder).getId()),
                 "The system token's applicable set must include its parent 'Systems' folder token");
     }
 
@@ -219,9 +252,11 @@ public class TestActivityMasterSecurityAccess {
     @Order(2)
     public void testSystemTokenGrantsReadAccess() {
         Ctx ctx = provision();
-        Boolean canRead = sessionFactory.withStatelessTransaction(session ->
-                ((IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord).canRead(session, ctx.system, ctx.systemToken)
-        ).await().atMost(Duration.ofMinutes(1));
+        Boolean canRead = sessionFactory
+                .withStatelessTransaction(session -> ((IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord)
+                        .canRead(session, ctx.system, ctx.systemToken))
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertTrue(canRead, "A default-secured record must be READABLE by the system identity token");
     }
 
@@ -229,9 +264,11 @@ public class TestActivityMasterSecurityAccess {
     @Order(3)
     public void testSystemTokenGrantsWriteAccess() {
         Ctx ctx = provision();
-        Boolean canWrite = sessionFactory.withStatelessTransaction(session ->
-                ((IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord).canWrite(session, ctx.system, ctx.systemToken)
-        ).await().atMost(Duration.ofMinutes(1));
+        Boolean canWrite = sessionFactory
+                .withStatelessTransaction(session -> ((IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord)
+                        .canWrite(session, ctx.system, ctx.systemToken))
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertTrue(canWrite, "A default-secured record must be WRITABLE (create/update) by the system identity token");
     }
 
@@ -239,12 +276,15 @@ public class TestActivityMasterSecurityAccess {
     @Order(4)
     public void testUnsecuredRecordGrantsNoAccess() {
         Ctx ctx = provision();
-        boolean[] access = sessionFactory.withStatelessTransaction(session -> {
-            IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.unsecuredRecord;
-            return rec.canRead(session, ctx.system, ctx.systemToken)
-                    .chain(r -> rec.canWrite(session, ctx.system, ctx.systemToken)
-                            .map(w -> new boolean[]{r, w}));
-        }).await().atMost(Duration.ofMinutes(1));
+        boolean[] access = sessionFactory
+                .withStatelessTransaction(session -> {
+                    IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.unsecuredRecord;
+                    return rec.canRead(session, ctx.system, ctx.systemToken)
+                            .chain(r -> rec.canWrite(session, ctx.system, ctx.systemToken)
+                                    .map(w -> new boolean[] {r, w}));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertFalse(access[0], "A record with no security rows must NOT be readable");
         assertFalse(access[1], "A record with no security rows must NOT be writable");
     }
@@ -253,12 +293,14 @@ public class TestActivityMasterSecurityAccess {
     @Order(5)
     public void testEmptyIdentityGrantsNoAccess() {
         Ctx ctx = provision();
-        boolean[] access = sessionFactory.withStatelessTransaction(session -> {
-            IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord;
-            return rec.canRead(session, ctx.system)         // no identity token
-                    .chain(r -> rec.canWrite(session, ctx.system)
-                            .map(w -> new boolean[]{r, w}));
-        }).await().atMost(Duration.ofMinutes(1));
+        boolean[] access = sessionFactory
+                .withStatelessTransaction(session -> {
+                    IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord;
+                    return rec.canRead(session, ctx.system) // no identity token
+                            .chain(r -> rec.canWrite(session, ctx.system).map(w -> new boolean[] {r, w}));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertFalse(access[0], "An empty identity must not grant read access");
         assertFalse(access[1], "An empty identity must not grant write access");
     }
@@ -273,14 +315,18 @@ public class TestActivityMasterSecurityAccess {
     public void testGuestTokenIsReadOnly() {
         Ctx ctx = provision();
         // The Guests folder token, used as an identity, seeds from its SecurityToken (varchar UUID) value.
-        UUID guestIdentity = UUID.fromString(ctx.tokens.get(IWarehouseCoreTable.SECURITY_GUESTS).getSecurityToken());
+        UUID guestIdentity = UUID.fromString(
+                ctx.tokens.get(IWarehouseCoreTable.SECURITY_GUESTS).getSecurityToken());
 
-        boolean[] access = sessionFactory.withStatelessTransaction(session -> {
-            IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord;
-            return rec.canRead(session, ctx.system, guestIdentity)
-                    .chain(r -> rec.canWrite(session, ctx.system, guestIdentity)
-                            .map(w -> new boolean[]{r, w}));
-        }).await().atMost(Duration.ofMinutes(1));
+        boolean[] access = sessionFactory
+                .withStatelessTransaction(session -> {
+                    IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord;
+                    return rec.canRead(session, ctx.system, guestIdentity)
+                            .chain(r -> rec.canWrite(session, ctx.system, guestIdentity)
+                                    .map(w -> new boolean[] {r, w}));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertTrue(access[0], "A Guests-folder token must be able to READ a default-secured record");
         assertFalse(access[1], "A Guests-folder token must NOT be able to WRITE a default-secured record (read-only)");
@@ -298,30 +344,34 @@ public class TestActivityMasterSecurityAccess {
         UUID securedId = (UUID) ctx.securedRecord.getId();
         UUID unsecuredId = (UUID) ctx.unsecuredRecord.getId();
 
-        java.util.Set<UUID> visible = sessionFactory.withStatelessTransaction(session -> {
-            IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord;
-            return rec.readableIds(session, ctx.system, ctx.systemToken)
-                    .chain(readable -> new Classification().builder(session)
-                            // bound the query to just our two records, then apply the security trim
-                            .where("id", com.entityassist.enumerations.Operand.InList,
-                                    java.util.List.of(securedId, unsecuredId))
-                            .canRead(readable)
-                            .getAll()
-                            .map(rows -> {
-                                java.util.Set<UUID> ids = new java.util.LinkedHashSet<>();
-                                for (Object o : rows) {
-                                    ids.add((UUID) ((Classification) o).getId());
-                                }
-                                return ids;
-                            }));
-        }).await().atMost(Duration.ofMinutes(1));
+        java.util.Set<UUID> visible = sessionFactory
+                .withStatelessTransaction(session -> {
+                    IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) ctx.securedRecord;
+                    return rec.readableIds(session, ctx.system, ctx.systemToken)
+                            .chain(readable -> new Classification()
+                                    .builder(session)
+                                    // bound the query to just our two records, then apply the security trim
+                                    .where(
+                                            "id",
+                                            com.entityassist.enumerations.Operand.InList,
+                                            java.util.List.of(securedId, unsecuredId))
+                                    .canRead(readable)
+                                    .getAll()
+                                    .map(rows -> {
+                                        java.util.Set<UUID> ids = new java.util.LinkedHashSet<>();
+                                        for (Object o : rows) {
+                                            ids.add((UUID) ((Classification) o).getId());
+                                        }
+                                        return ids;
+                                    }));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertTrue(visible.contains(securedId),
-                "Security-trimmed list query must include the readable (secured) record");
-        assertFalse(visible.contains(unsecuredId),
+        assertTrue(
+                visible.contains(securedId), "Security-trimmed list query must include the readable (secured) record");
+        assertFalse(
+                visible.contains(unsecuredId),
                 "Security-trimmed list query must exclude the unreadable (unsecured) record");
     }
 }
-
-
-

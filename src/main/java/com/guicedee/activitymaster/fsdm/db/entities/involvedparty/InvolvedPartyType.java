@@ -29,8 +29,7 @@ import static jakarta.persistence.FetchType.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "InvolvedPartyType",
-        schema = "Party")
+@Table(name = "InvolvedPartyType", schema = "Party")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Cacheable
@@ -38,98 +37,84 @@ import static jakarta.persistence.FetchType.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyType
-        extends WarehouseSCDTable<InvolvedPartyType, InvolvedPartyTypeQueryBuilder, UUID, InvolvedPartyTypeSecurityToken>
+        extends WarehouseSCDTable<
+                InvolvedPartyType, InvolvedPartyTypeQueryBuilder, UUID, InvolvedPartyTypeSecurityToken>
         implements IInvolvedPartyType<InvolvedPartyType, InvolvedPartyTypeQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<InvolvedPartyType, InvolvedPartyTypeQueryBuilder, UUID>
-{
+                IWarehouseNameAndDescriptionTable<InvolvedPartyType, InvolvedPartyTypeQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyTypeID")
+    @Column(nullable = false, name = "InvolvedPartyTypeID")
     @JsonValue
-
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 100)
-    @Column(nullable = false,
-            length = 100,
-            name = "InvolvedPartyTypeName")
+    @Size(min = 1, max = 100)
+    @Column(nullable = false, length = 100, name = "InvolvedPartyTypeName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Column(nullable = false,
-            name = "InvolvedPartyTypeDesc")
+    @Column(nullable = false, name = "InvolvedPartyTypeDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyTypeSecurityToken> securities;
 
     @OneToMany(
             mappedBy = "involvedPartyTypeID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyXInvolvedPartyType> involvedPartyXInvolvedPartyTypeList;
 
-    public InvolvedPartyType(UUID involvedPartyTypeID, String involvedPartyTypeName, String involvedPartyTypeDesc)
-    {
+    public InvolvedPartyType(UUID involvedPartyTypeID, String involvedPartyTypeName, String involvedPartyTypeDesc) {
         id = involvedPartyTypeID;
         name = involvedPartyTypeName;
         description = involvedPartyTypeDesc;
     }
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<InvolvedPartyTypeSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyTypeSecurityToken> getSecurities() {
         return securities;
     }
 
-    public InvolvedPartyType setSecurities(List<InvolvedPartyTypeSecurityToken> securities)
-    {
+    public InvolvedPartyType setSecurities(List<InvolvedPartyTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public List<InvolvedPartyXInvolvedPartyType> getInvolvedPartyXInvolvedPartyTypeList()
-    {
+    public List<InvolvedPartyXInvolvedPartyType> getInvolvedPartyXInvolvedPartyTypeList() {
         return involvedPartyXInvolvedPartyTypeList;
     }
 
-    public InvolvedPartyType setInvolvedPartyXInvolvedPartyTypeList(List<InvolvedPartyXInvolvedPartyType> involvedPartyXInvolvedPartyTypeList)
-    {
+    public InvolvedPartyType setInvolvedPartyXInvolvedPartyTypeList(
+            List<InvolvedPartyXInvolvedPartyType> involvedPartyXInvolvedPartyTypeList) {
         this.involvedPartyXInvolvedPartyTypeList = involvedPartyXInvolvedPartyTypeList;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         InvolvedPartyType that = (InvolvedPartyType) o;
@@ -137,39 +122,33 @@ public class InvolvedPartyType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
     @Override
-    public InvolvedPartyType setName(String name)
-    {
+    public InvolvedPartyType setName(String name) {
         this.name = name;
         return this;
     }
 
     @Override
-    public @NotNull String getDescription()
-    {
+    public @NotNull String getDescription() {
         return description;
     }
 
     @Override
-    public InvolvedPartyType setDescription(@NotNull String description)
-    {
+    public InvolvedPartyType setDescription(@NotNull String description) {
         this.description = description;
         return this;
     }

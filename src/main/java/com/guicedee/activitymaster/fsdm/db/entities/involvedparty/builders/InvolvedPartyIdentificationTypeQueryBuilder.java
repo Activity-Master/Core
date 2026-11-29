@@ -8,10 +8,12 @@ import com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyI
 import java.util.UUID;
 
 public class InvolvedPartyIdentificationTypeQueryBuilder
-		extends QueryBuilderSCD<InvolvedPartyIdentificationTypeQueryBuilder, InvolvedPartyIdentificationType, UUID,
-				InvolvedPartyIdentificationTypeSecurityTokenQueryBuilder>
-		implements IInvolvedPartyIdentificationTypeQueryBuilder<InvolvedPartyIdentificationTypeQueryBuilder, InvolvedPartyIdentificationType>,
-		           IQueryBuilderNamesAndDescriptions<InvolvedPartyIdentificationTypeQueryBuilder,InvolvedPartyIdentificationType,java.util.UUID>
-{
-
-}
+        extends QueryBuilderSCD<
+                InvolvedPartyIdentificationTypeQueryBuilder,
+                InvolvedPartyIdentificationType,
+                UUID,
+                InvolvedPartyIdentificationTypeSecurityTokenQueryBuilder>
+        implements IInvolvedPartyIdentificationTypeQueryBuilder<
+                        InvolvedPartyIdentificationTypeQueryBuilder, InvolvedPartyIdentificationType>,
+                IQueryBuilderNamesAndDescriptions<
+                        InvolvedPartyIdentificationTypeQueryBuilder, InvolvedPartyIdentificationType, java.util.UUID> {}

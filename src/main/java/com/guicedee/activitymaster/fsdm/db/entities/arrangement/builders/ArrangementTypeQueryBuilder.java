@@ -7,8 +7,6 @@ import com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType;
 import java.util.UUID;
 
 public class ArrangementTypeQueryBuilder
-		extends QueryBuilderSCD<ArrangementTypeQueryBuilder, ArrangementType, UUID,ArrangementTypeSecurityTokenQueryBuilder>
-		implements IArrangementTypesQueryBuilder<ArrangementTypeQueryBuilder, ArrangementType>
-{
-
-}
+        extends QueryBuilderSCD<
+                ArrangementTypeQueryBuilder, ArrangementType, UUID, ArrangementTypeSecurityTokenQueryBuilder>
+        implements IArrangementTypesQueryBuilder<ArrangementTypeQueryBuilder, ArrangementType> {}

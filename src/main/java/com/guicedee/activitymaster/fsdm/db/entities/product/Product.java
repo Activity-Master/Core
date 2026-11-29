@@ -41,8 +41,7 @@ import static jakarta.persistence.FetchType.*;
  */
 @SuppressWarnings("unused")
 @Entity
-@Table(schema = "Product",
-        name = "Product")
+@Table(schema = "Product", name = "Product")
 @XmlRootElement
 @Cacheable
 @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
@@ -50,92 +49,89 @@ import static jakarta.persistence.FetchType.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Product
-        extends WarehouseSCDTable<Product, ProductQueryBuilder, UUID, ProductSecurityToken>
+public class Product extends WarehouseSCDTable<Product, ProductQueryBuilder, UUID, ProductSecurityToken>
         implements IProduct<Product, ProductQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<Product, ProductQueryBuilder, UUID>
-{
+                IWarehouseNameAndDescriptionTable<Product, ProductQueryBuilder, UUID> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ProductID")
+    @Column(nullable = false, name = "ProductID")
     @JsonValue
-
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 150)
-    @Column(nullable = false,
-            length = 150,
-            name = "ProductName")
+    @Size(min = 1, max = 150)
+    @Column(nullable = false, length = 150, name = "ProductName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 250)
-    @Column(nullable = false,
-            length = 250,
-            name = "ProductDesc")
+    @Size(min = 1, max = 250)
+    @Column(nullable = false, length = 250, name = "ProductDesc")
     private String description;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 10)
-    @Column(nullable = false,
-            length = 10,
-            name = "ProductCode")
+    @Size(min = 1, max = 10)
+    @Column(nullable = false, length = 10, name = "ProductCode")
     private String productCode;
 
     @OneToMany(
             mappedBy = "productID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductXClassification> classifications;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductSecurityToken> securities;
 
     @OneToMany(
             mappedBy = "productID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ArrangementXProduct> arrangements;
+
     @OneToMany(
             mappedBy = "productID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductXResourceItem> resources;
+
     @OneToMany(
             mappedBy = "productID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyXProduct> parties;
+
     @OneToMany(
             mappedBy = "productID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXProduct> events;
+
     @OneToMany(
             mappedBy = "childProductID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductXProduct> productXProductList;
+
     @OneToMany(
             mappedBy = "parentProductID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductXProduct> productXProductList1;
 
-    public Product(UUID id, String productName, String productDesc, String productCode)
-    {
+    public Product(UUID id, String productName, String productDesc, String productCode) {
         this.id = id;
         name = productName;
         description = productDesc;
@@ -143,173 +139,150 @@ public class Product
     }
 
     @Override
-    public void configureSecurityEntity(ProductSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ProductSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<ProductXClassification> getClassifications()
-    {
+    public List<ProductXClassification> getClassifications() {
         return classifications;
     }
 
-    public Product setClassifications(List<ProductXClassification> classifications)
-    {
+    public Product setClassifications(List<ProductXClassification> classifications) {
         this.classifications = classifications;
         return this;
     }
 
-    public List<ProductSecurityToken> getSecurities()
-    {
+    public List<ProductSecurityToken> getSecurities() {
         return securities;
     }
 
-    public Product setSecurities(List<ProductSecurityToken> securities)
-    {
+    public Product setSecurities(List<ProductSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public List<ArrangementXProduct> getArrangements()
-    {
+    public List<ArrangementXProduct> getArrangements() {
         return arrangements;
     }
 
-    public Product setArrangements(List<ArrangementXProduct> arrangements)
-    {
+    public Product setArrangements(List<ArrangementXProduct> arrangements) {
         this.arrangements = arrangements;
         return this;
     }
 
-    public List<ProductXResourceItem> getResources()
-    {
+    public List<ProductXResourceItem> getResources() {
         return resources;
     }
 
-    public Product setResources(List<ProductXResourceItem> resources)
-    {
+    public Product setResources(List<ProductXResourceItem> resources) {
         this.resources = resources;
         return this;
     }
 
-    public List<InvolvedPartyXProduct> getParties()
-    {
+    public List<InvolvedPartyXProduct> getParties() {
         return parties;
     }
 
-    public Product setParties(List<InvolvedPartyXProduct> parties)
-    {
+    public Product setParties(List<InvolvedPartyXProduct> parties) {
         this.parties = parties;
         return this;
     }
 
-    public List<EventXProduct> getEvents()
-    {
+    public List<EventXProduct> getEvents() {
         return events;
     }
 
-    public Product setEvents(List<EventXProduct> events)
-    {
+    public Product setEvents(List<EventXProduct> events) {
         this.events = events;
         return this;
     }
 
-    public List<ProductXProduct> getProductXProductList()
-    {
+    public List<ProductXProduct> getProductXProductList() {
         return productXProductList;
     }
 
-    public Product setProductXProductList(List<ProductXProduct> productXProductList)
-    {
+    public Product setProductXProductList(List<ProductXProduct> productXProductList) {
         this.productXProductList = productXProductList;
         return this;
     }
 
-    public List<ProductXProduct> getProductXProductList1()
-    {
+    public List<ProductXProduct> getProductXProductList1() {
         return productXProductList1;
     }
 
-    public Product setProductXProductList1(List<ProductXProduct> productXProductList1)
-    {
+    public Product setProductXProductList1(List<ProductXProduct> productXProductList1) {
         this.productXProductList1 = productXProductList1;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         Product product = (Product) o;
-        return Objects.equals(getName(), product.getName()) &&
-                Objects.equals(getProductCode(), product.getProductCode());
+        return Objects.equals(getName(), product.getName())
+                && Objects.equals(getProductCode(), product.getProductCode());
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getName(), getProductCode());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getProductCode();
     }
 
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
-    public Product setName(String name)
-    {
+    public Product setName(String name) {
         this.name = name;
         return this;
     }
 
-    public String getDescription()
-    {
+    public String getDescription() {
         return description;
     }
 
-    public Product setDescription(String description)
-    {
+    public Product setDescription(String description) {
         this.description = description;
         return this;
     }
 
-    public @NotNull @Size(min = 1,
-            max = 10) String getProductCode()
-    {
+    public @NotNull @Size(min = 1, max = 10) String getProductCode() {
         return productCode;
     }
 
-    public Product setProductCode(@NotNull @Size(min = 1,
-            max = 10) String productCode)
-    {
+    public Product setProductCode(@NotNull @Size(min = 1, max = 10) String productCode) {
         this.productCode = productCode;
         return this;
     }
 
     @Override
-    public io.smallrye.mutiny.Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system)
-    {
-        ((ProductXClassification) linkTable)
-                .setProductID(this);
+    public io.smallrye.mutiny.Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
+        ((ProductXClassification) linkTable).setProductID(this);
         return io.smallrye.mutiny.Uni.createFrom().voidItem();
     }
 
     @Override
-    public void configureProductTypeLinkValue(IWarehouseRelationshipTable linkTable, Product primary, IProductType<?, ?> secondary, IClassification<?, ?> classificationValue, String value, IEnterprise<?, ?> enterprise)
-    {
+    public void configureProductTypeLinkValue(
+            IWarehouseRelationshipTable linkTable,
+            Product primary,
+            IProductType<?, ?> secondary,
+            IClassification<?, ?> classificationValue,
+            String value,
+            IEnterprise<?, ?> enterprise) {
         ProductXProductType pxt = (ProductXProductType) linkTable;
         pxt.setProductID(primary);
         pxt.setProductTypeID((ProductType) secondary);
@@ -318,8 +291,13 @@ public class Product
     }
 
     @Override
-    public void configureResourceItemAddable(IWarehouseRelationshipTable linkTable, Product primary, IResourceItem<?, ?> secondary, IClassification<?, ?> classificationValue, String value, IEnterprise<?,?> enterprise)
-    {
+    public void configureResourceItemAddable(
+            IWarehouseRelationshipTable linkTable,
+            Product primary,
+            IResourceItem<?, ?> secondary,
+            IClassification<?, ?> classificationValue,
+            String value,
+            IEnterprise<?, ?> enterprise) {
         ProductXResourceItem pxt = (ProductXResourceItem) linkTable;
         pxt.setProductID(primary);
         pxt.setResourceItemID((ResourceItem) secondary);

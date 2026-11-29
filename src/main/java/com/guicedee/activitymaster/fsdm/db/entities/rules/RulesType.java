@@ -34,125 +34,107 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  */
 @SuppressWarnings("unused")
 @Entity
-@Table(schema = "Rules",
-        name = "RulesType")
+@Table(schema = "Rules", name = "RulesType")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class RulesType
-        extends WarehouseSCDTable<RulesType, RulesTypeQueryBuilder, UUID, RulesTypeSecurityToken>
+public class RulesType extends WarehouseSCDTable<RulesType, RulesTypeQueryBuilder, UUID, RulesTypeSecurityToken>
         implements IRulesType<RulesType, RulesTypeQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<RulesType, RulesTypeQueryBuilder, UUID>
-{
+                IWarehouseNameAndDescriptionTable<RulesType, RulesTypeQueryBuilder, UUID> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesTypeID")
+    @Column(nullable = false, name = "RulesTypeID")
     @JsonValue
-
     private java.util.UUID id;
+
     @Basic(optional = false)
     @NotNull
-    @Size(min = 1,
-            max = 200)
-    @Column(nullable = false,
-            length = 200,
-            name = "RulesTypeName")
+    @Size(min = 1, max = 200)
+    @Column(nullable = false, length = 200, name = "RulesTypeName")
     private String name;
+
     @Basic(optional = false)
     @NotNull
-    @Size(min = 1,
-            max = 200)
-    @Column(nullable = false,
-            length = 200,
-            name = "RulesTypeDesc")
+    @Size(min = 1, max = 200)
+    @Column(nullable = false, length = 200, name = "RulesTypeDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "rulesTypeID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesXRulesType> rulesXRulesTypeList;
+
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesTypeSecurityToken> securities;
+
     @OneToMany(
             mappedBy = "rulesTypeID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesTypeXResourceItem> resources;
 
     @OneToMany(
             mappedBy = "rulesTypeID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesTypeXClassification> classifications;
 
-
-    public RulesType(UUID rulesTypeID, String rulesTypName, String rulesTypeDesc)
-    {
+    public RulesType(UUID rulesTypeID, String rulesTypName, String rulesTypeDesc) {
         this.id = rulesTypeID;
         this.name = rulesTypName;
         this.description = rulesTypeDesc;
     }
 
     @Override
-    public void configureSecurityEntity(RulesTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(RulesTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<RulesXRulesType> getRulesXRulesTypeList()
-    {
+    public List<RulesXRulesType> getRulesXRulesTypeList() {
         return this.rulesXRulesTypeList;
     }
 
-    public RulesType setRulesXRulesTypeList(List<RulesXRulesType> rulesXRulesTypeList)
-    {
+    public RulesType setRulesXRulesTypeList(List<RulesXRulesType> rulesXRulesTypeList) {
         this.rulesXRulesTypeList = rulesXRulesTypeList;
         return this;
     }
 
-    public List<RulesTypeSecurityToken> getSecurities()
-    {
+    public List<RulesTypeSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public RulesType setSecurities(List<RulesTypeSecurityToken> securities)
-    {
+    public RulesType setSecurities(List<RulesTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public List<RulesTypeXClassification> getClassifications()
-    {
+    public List<RulesTypeXClassification> getClassifications() {
         return classifications;
     }
 
-    public void setClassifications(List<RulesTypeXClassification> classifications)
-    {
+    public void setClassifications(List<RulesTypeXClassification> classifications) {
         this.classifications = classifications;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         RulesType rulesType = (RulesType) o;
@@ -160,64 +142,60 @@ public class RulesType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
     @Override
-    public @NotNull @Size(min = 1,
-            max = 200) String getName()
-    {
+    public @NotNull @Size(min = 1, max = 200) String getName() {
         return this.name;
     }
 
     @Override
-    public RulesType setName(@NotNull @Size(min = 1,
-            max = 200) String name)
-    {
+    public RulesType setName(@NotNull @Size(min = 1, max = 200) String name) {
         this.name = name;
         return this;
     }
 
     @Override
-    public @NotNull @Size(min = 1,
-            max = 200) String getDescription()
-    {
+    public @NotNull @Size(min = 1, max = 200) String getDescription() {
         return this.description;
     }
 
     @Override
-    public RulesType setDescription(@NotNull @Size(min = 1,
-            max = 200) String description)
-    {
+    public RulesType setDescription(@NotNull @Size(min = 1, max = 200) String description) {
         this.description = description;
         return this;
     }
 
-
     @Override
-    public io.smallrye.mutiny.Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system)
-    {
+    public io.smallrye.mutiny.Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
         RulesTypeXClassification r = (RulesTypeXClassification) linkTable;
         r.setRulesTypeID(this);
         return io.smallrye.mutiny.Uni.createFrom().voidItem();
     }
 
     @Override
-    public void configureResourceItemAddable(IWarehouseRelationshipTable linkTable, RulesType primary, IResourceItem<?, ?> secondary, IClassification<?, ?> classificationValue, String value, IEnterprise<?,?> enterprise)
-    {
+    public void configureResourceItemAddable(
+            IWarehouseRelationshipTable linkTable,
+            RulesType primary,
+            IResourceItem<?, ?> secondary,
+            IClassification<?, ?> classificationValue,
+            String value,
+            IEnterprise<?, ?> enterprise) {
         RulesTypeXResourceItem r = (RulesTypeXResourceItem) linkTable;
         r.setRulesTypeID(primary);
         r.setResourceItemID((ResourceItem) secondary);
         r.setClassificationID(classificationValue);
         r.setValue(value);
     }
-
 }

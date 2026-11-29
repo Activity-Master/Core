@@ -21,7 +21,6 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartySecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
@@ -29,55 +28,41 @@ import java.util.UUID;
 @AllArgsConstructor
 public class InvolvedPartySecurityToken
         extends WarehouseSecurityTable<InvolvedPartySecurityToken, InvolvedPartySecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartySecurityTokenID")
-
+    @Column(nullable = false, name = "InvolvedPartySecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "InvolvedPartyID",
-            referencedColumnName = "InvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedParty base;
 
-    public String toString()
-    {
+    public String toString() {
         return "InvolvedPartySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public InvolvedParty getBase()
-    {
+    public InvolvedParty getBase() {
         return this.base;
     }
 
-    public InvolvedPartySecurityToken setBase(InvolvedParty base)
-    {
+    public InvolvedPartySecurityToken setBase(InvolvedParty base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof InvolvedPartySecurityToken))
-        {
+        if (!(o instanceof InvolvedPartySecurityToken)) {
             return false;
         }
         final InvolvedPartySecurityToken other = (InvolvedPartySecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -85,13 +70,11 @@ public class InvolvedPartySecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof InvolvedPartySecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

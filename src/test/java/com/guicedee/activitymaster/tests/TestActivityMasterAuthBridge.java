@@ -79,18 +79,24 @@ public class TestActivityMasterAuthBridge {
         // Provision the enterprise on the stateless pipeline (no bridge). createNewEnterprise creates the
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin user + canonical groups/folders. Idempotent: create only when absent.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for Auth Bridge Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), ADMIN_USER, ADMIN_PASSWORD))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), ADMIN_USER, ADMIN_PASSWORD))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     /**
@@ -103,13 +109,16 @@ public class TestActivityMasterAuthBridge {
         IPasswordsService<?> passwords = IGuiceContext.get(IPasswordsService.class);
         ActivityMasterAuthBridge bridge = IGuiceContext.get(ActivityMasterAuthBridge.class);
 
-        return sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        return sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> passwords
-                                .findByUsernameAndPassword(session, ADMIN_USER, ADMIN_PASSWORD, (ISystems<?, ?>) sys, true)
-                                .chain(party -> bridge.buildUser(session, (IInvolvedParty<?, ?>) party, ADMIN_USER, (ISystems<?, ?>) sys)))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .findByUsernameAndPassword(
+                                        session, ADMIN_USER, ADMIN_PASSWORD, (ISystems<?, ?>) sys, true)
+                                .chain(party -> bridge.buildUser(
+                                        session, (IInvolvedParty<?, ?>) party, ADMIN_USER, (ISystems<?, ?>) sys))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     @Test
@@ -119,7 +128,10 @@ public class TestActivityMasterAuthBridge {
         assertNotNull(user, "The auth bridge must build a Vert.x User for the authenticated admin");
 
         assertEquals(ADMIN_USER, user.principal().getString("username"), "username must be carried on the principal");
-        assertEquals(ADMIN_USER, user.principal().getString("preferred_username"), "preferred_username must be carried on the principal");
+        assertEquals(
+                ADMIN_USER,
+                user.principal().getString("preferred_username"),
+                "preferred_username must be carried on the principal");
 
         String sub = user.principal().getString("sub");
         assertNotNull(sub, "subject (identity token) must be present");
@@ -143,9 +155,11 @@ public class TestActivityMasterAuthBridge {
         assertNotNull(roles, "roles array must be present on the principal");
         assertFalse(roles.isEmpty(), "the admin must resolve at least one role");
 
-        assertTrue(roles.contains("Administrators"),
+        assertTrue(
+                roles.contains("Administrators"),
                 "roles must include the 'Administrators' folder the admin identity expands to, was: " + roles);
-        assertTrue(roles.contains(ADMIN_USER),
+        assertTrue(
+                roles.contains(ADMIN_USER),
                 "roles must include the admin's own identity token name ('" + ADMIN_USER + "'), was: " + roles);
 
         // groups mirror the roles
@@ -162,9 +176,11 @@ public class TestActivityMasterAuthBridge {
         User user = loginAndBuildUser();
         assertNotNull(user);
 
-        assertTrue(user.authorizations().verify(RoleBasedAuthorization.create("Administrators")),
+        assertTrue(
+                user.authorizations().verify(RoleBasedAuthorization.create("Administrators")),
                 "the 'Administrators' role must be verifiable as a Vert.x RoleBasedAuthorization");
-        assertTrue(user.authorizations().verify(RoleBasedAuthorization.create(ADMIN_USER)),
+        assertTrue(
+                user.authorizations().verify(RoleBasedAuthorization.create(ADMIN_USER)),
                 "the admin's own identity role must be verifiable as a Vert.x RoleBasedAuthorization");
     }
 
@@ -180,7 +196,8 @@ public class TestActivityMasterAuthBridge {
         assertNotNull(admin);
 
         Method securedMethod = anyMethod(SecurityRestService.class, "list");
-        assertTrue(SecurityHandler.isAuthorized(admin, SecurityRestService.class, securedMethod),
+        assertTrue(
+                SecurityHandler.isAuthorized(admin, SecurityRestService.class, securedMethod),
                 "the admin (holding the 'Administrators' role) must be authorized for the admin-only security endpoint");
     }
 
@@ -193,13 +210,13 @@ public class TestActivityMasterAuthBridge {
     public void testNonAdminIsDeniedForSecurityEndpoint() {
         Method securedMethod = anyMethod(SecurityRestService.class, "create");
 
-        User nonAdmin = User.create(new JsonObject()
-                .put("username", "bob")
-                .put("roles", new JsonArray().add("user")));
-        assertFalse(SecurityHandler.isAuthorized(nonAdmin, SecurityRestService.class, securedMethod),
+        User nonAdmin = User.create(new JsonObject().put("username", "bob").put("roles", new JsonArray().add("user")));
+        assertFalse(
+                SecurityHandler.isAuthorized(nonAdmin, SecurityRestService.class, securedMethod),
                 "a non-administrator must be denied the admin-only security endpoint (403)");
 
-        assertFalse(SecurityHandler.isAuthorized((User) null, SecurityRestService.class, securedMethod),
+        assertFalse(
+                SecurityHandler.isAuthorized((User) null, SecurityRestService.class, securedMethod),
                 "an unauthenticated caller must be denied the admin-only security endpoint (401)");
     }
 
@@ -210,4 +227,3 @@ public class TestActivityMasterAuthBridge {
                 .orElseThrow(() -> new AssertionError("No method '" + name + "' on " + type.getSimpleName()));
     }
 }
-

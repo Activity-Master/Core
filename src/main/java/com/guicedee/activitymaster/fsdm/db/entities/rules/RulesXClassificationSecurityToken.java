@@ -13,7 +13,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -22,63 +21,49 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Rules", name = "RulesXClassificationSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXClassificationSecurityToken
-        extends WarehouseSecurityTable<RulesXClassificationSecurityToken, RulesXClassificationSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                RulesXClassificationSecurityToken, RulesXClassificationSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXClassificationSecurityTokenID")
-
+    @Column(nullable = false, name = "RulesXClassificationSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "RulesXClassificationID",
-            referencedColumnName = "RulesXClassificationID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "RulesXClassificationID", referencedColumnName = "RulesXClassificationID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private RulesXClassification base;
 
-    public String toString()
-    {
+    public String toString() {
         return "RulesXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public RulesXClassification getBase()
-    {
+    public RulesXClassification getBase() {
         return this.base;
     }
 
-    public RulesXClassificationSecurityToken setBase(RulesXClassification base)
-    {
+    public RulesXClassificationSecurityToken setBase(RulesXClassification base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof RulesXClassificationSecurityToken))
-        {
+        if (!(o instanceof RulesXClassificationSecurityToken)) {
             return false;
         }
         final RulesXClassificationSecurityToken other = (RulesXClassificationSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -86,13 +71,11 @@ public class RulesXClassificationSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof RulesXClassificationSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

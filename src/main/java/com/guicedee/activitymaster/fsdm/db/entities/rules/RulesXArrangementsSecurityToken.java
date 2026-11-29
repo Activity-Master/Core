@@ -12,7 +12,6 @@ import lombok.Setter;
 import java.io.Serial;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -21,80 +20,64 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Rules", name = "RulesXArrangementsSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXArrangementsSecurityToken
-		extends WarehouseSecurityTable<RulesXArrangementsSecurityToken, RulesXArrangementSecurityTokenQueryBuilder, UUID>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "RulesXArrangementsSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "RulesXArrangementsID",
-	            referencedColumnName = "RulesXArrangementsID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private RulesXArrangement base;
+        extends WarehouseSecurityTable<
+                RulesXArrangementsSecurityToken, RulesXArrangementSecurityTokenQueryBuilder, UUID> {
 
-	public String toString()
-	{
-		return "RulesXArrangementsSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public RulesXArrangement getBase()
-	{
-		return this.base;
-	}
-	
-	public RulesXArrangementsSecurityToken setBase(RulesXArrangement base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof RulesXArrangementsSecurityToken))
-		{
-			return false;
-		}
-		final RulesXArrangementsSecurityToken other = (RulesXArrangementsSecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof RulesXArrangementsSecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @Id
+    @Column(nullable = false, name = "RulesXArrangementsSecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(name = "RulesXArrangementsID", referencedColumnName = "RulesXArrangementsID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private RulesXArrangement base;
+
+    public String toString() {
+        return "RulesXArrangementsSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public RulesXArrangement getBase() {
+        return this.base;
+    }
+
+    public RulesXArrangementsSecurityToken setBase(RulesXArrangement base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof RulesXArrangementsSecurityToken)) {
+            return false;
+        }
+        final RulesXArrangementsSecurityToken other = (RulesXArrangementsSecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof RulesXArrangementsSecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

@@ -27,9 +27,7 @@ import java.util.UUID;
  * @since 07 Dec 2016
  */
 @Entity
-
-@Table(schema = "resource",
-        name = "resourceitemdata")
+@Table(schema = "resource", name = "resourceitemdata")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Getter
@@ -38,72 +36,66 @@ import java.util.UUID;
 @AllArgsConstructor
 public class ResourceItemData
         extends WarehouseSCDTable<ResourceItemData, ResourceItemDataQueryBuilder, UUID, ResourceItemDataSecurityToken>
-        implements IResourceData<ResourceItemData, ResourceItemDataQueryBuilder, ResourceItemDataSecurityToken>
-{
+        implements IResourceData<ResourceItemData, ResourceItemDataQueryBuilder, ResourceItemDataSecurityToken> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-    @Column(nullable = false,
-            name = "resourceitemdataid")
+    @Column(nullable = false, name = "resourceitemdataid")
     private UUID id;
-    @OneToOne(fetch = FetchType.LAZY, cascade = {CascadeType.ALL}, orphanRemoval = true)
+
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL},
+            orphanRemoval = true)
     @JoinColumn(name = "resourceitemdatavalueid", referencedColumnName = "resourceitemdatavalueid")
     private ResourceItemDataValue dataValue;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ResourceItemDataSecurityToken> securities;
 
-    @JoinColumn(name = "resourceitemid",
-            referencedColumnName = "resourceitemid",
-            nullable = false)
-    @OneToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "resourceitemid", referencedColumnName = "resourceitemid", nullable = false)
+    @OneToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItem resource;
 
     @OneToMany(
             mappedBy = "resourceItemDataID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ResourceItemDataXClassification> classifications;
 
     @Override
-    public void configureSecurityEntity(ResourceItemDataSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ResourceItemDataSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<ResourceItemDataSecurityToken> getSecurities()
-    {
+    public List<ResourceItemDataSecurityToken> getSecurities() {
         return securities;
     }
 
-    public ResourceItemData setSecurities(List<ResourceItemDataSecurityToken> securities)
-    {
+    public ResourceItemData setSecurities(List<ResourceItemDataSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public List<ResourceItemDataXClassification> getClassifications()
-    {
+    public List<ResourceItemDataXClassification> getClassifications() {
         return classifications;
     }
 
-    public ResourceItemData setClassifications(List<ResourceItemDataXClassification> classifications)
-    {
+    public ResourceItemData setClassifications(List<ResourceItemDataXClassification> classifications) {
         this.classifications = classifications;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ResourceItemData itemData = (ResourceItemData) o;
@@ -111,32 +103,30 @@ public class ResourceItemData
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getId() + "";
     }
-				
-    public ResourceItem getResource()
-    {
+
+    public ResourceItem getResource() {
         return resource;
     }
 
-    public ResourceItemData setResource(ResourceItem resource)
-    {
+    public ResourceItemData setResource(ResourceItem resource) {
         this.resource = resource;
         return this;
     }
 
     @Override
-    public io.smallrye.mutiny.Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system)
-    {
+    public io.smallrye.mutiny.Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
         return io.smallrye.mutiny.Uni.createFrom().voidItem();
     }
-
 }

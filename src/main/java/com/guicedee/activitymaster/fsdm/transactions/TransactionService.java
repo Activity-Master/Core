@@ -36,12 +36,18 @@ public final class TransactionService {
     /** Verifies current FSDM token/domain access on the supplied stateless session. */
     public interface Authority {
         Uni<Void> currentActor(Mutiny.StatelessSession session, Actor actor, Context context);
+
         Uni<Void> event(Mutiny.StatelessSession session, Actor actor, Context context, UUID eventId);
-        Uni<Void> arrangement(Mutiny.StatelessSession session, Actor actor, Context context, UUID arrangementId, int direction);
+
+        Uni<Void> arrangement(
+                Mutiny.StatelessSession session, Actor actor, Context context, UUID arrangementId, int direction);
     }
 
     public record Call(Actor actor, Context context, Authority authority, UUID identityToken) {
-        public Call(Actor actor, Context context, Authority authority) { this(actor, context, authority, null); }
+        public Call(Actor actor, Context context, Authority authority) {
+            this(actor, context, authority, null);
+        }
+
         public Call {
             Objects.requireNonNull(actor);
             Objects.requireNonNull(context);
@@ -54,17 +60,20 @@ public final class TransactionService {
             Objects.requireNonNull(arrangementId);
             Objects.requireNonNull(transactionTypeId);
             Objects.requireNonNull(amount);
-            if (amount.signum() <= 0 || amount.scale() > 8
-                    || unit == null || !unit.matches("[A-Z][A-Z0-9_]{0,15}"))
+            if (amount.signum() <= 0 || amount.scale() > 8 || unit == null || !unit.matches("[A-Z][A-Z0-9_]{0,15}"))
                 throw new IllegalArgumentException("Positive representable amount and unit required");
             amount = amount.setScale(8);
             if (amount.precision() > 38) throw new IllegalArgumentException("Amount exceeds transaction precision");
         }
     }
-    public record PostedLine(int number, UUID arrangementId, UUID transactionTypeId, int direction,
-                             BigDecimal amount, String unit) { }
+
+    public record PostedLine(
+            int number, UUID arrangementId, UUID transactionTypeId, int direction, BigDecimal amount, String unit) {}
+
     public record Receipt(UUID eventId, UUID operationKey, List<PostedLine> lines) {
-        public Receipt { lines = List.copyOf(lines); }
+        public Receipt {
+            lines = List.copyOf(lines);
+        }
     }
 
     public TransactionService(String provider, UUID system) {
@@ -74,49 +83,64 @@ public final class TransactionService {
     }
 
     /** Idempotently provisions one enterprise-owned accounting type and its warehouse security. */
-    public Uni<TransactionType> ensureType(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise,
-                                            ISystems<?, ?> ownerSystem, String code, short direction,
-                                            UUID... identityTokens) {
+    public Uni<TransactionType> ensureType(
+            Mutiny.StatelessSession session,
+            IEnterprise<?, ?> enterprise,
+            ISystems<?, ?> ownerSystem,
+            String code,
+            short direction,
+            UUID... identityTokens) {
         Objects.requireNonNull(session);
         Objects.requireNonNull(enterprise);
         Objects.requireNonNull(ownerSystem);
         if (!ownerSystem.getId().equals(system)) throw new IllegalArgumentException("System mismatch");
         if (code == null || !code.matches("[a-z][a-z0-9_.-]{0,79}") || (direction != -1 && direction != 1))
             throw new IllegalArgumentException("Transaction type code and direction required");
-        UUID id = UUID.nameUUIDFromBytes(("transactions:" + enterprise.getId() + ":" + code)
-                .getBytes(StandardCharsets.UTF_8));
+        UUID id = UUID.nameUUIDFromBytes(
+                ("transactions:" + enterprise.getId() + ":" + code).getBytes(StandardCharsets.UTF_8));
         return session.createQuery("""
                         from TransactionType t where t.enterpriseID.id=:enterprise and t.code=:code
                         """, TransactionType.class)
-                .setParameter("enterprise", enterprise.getId()).setParameter("code", code)
-                .getResultList().chain(existing -> {
+                .setParameter("enterprise", enterprise.getId())
+                .setParameter("code", code)
+                .getResultList()
+                .chain(existing -> {
                     if (!existing.isEmpty()) {
                         TransactionType type = existing.getFirst();
                         if (type.getDirection() != direction)
-                            return Uni.createFrom().failure(new IllegalStateException("Transaction type direction changed: " + code));
+                            return Uni.createFrom()
+                                    .failure(new IllegalStateException("Transaction type direction changed: " + code));
                         return Uni.createFrom().item(type);
                     }
-                    TransactionType type = new TransactionType().setId(id).setCode(code)
-                            .setDescription(code + " movement").setDirection(direction).setActive(true);
-                    type.setEnterpriseID(enterprise).setSystemID(ownerSystem)
-                            .setOriginalSourceSystemID(ownerSystem);
+                    TransactionType type = new TransactionType()
+                            .setId(id)
+                            .setCode(code)
+                            .setDescription(code + " movement")
+                            .setDirection(direction)
+                            .setActive(true);
+                    type.setEnterpriseID(enterprise).setSystemID(ownerSystem).setOriginalSourceSystemID(ownerSystem);
                     IActiveFlagService<?> flags = IGuiceContext.get(IActiveFlagService.class);
                     return flags.getActiveFlag(session, enterprise, identityTokens)
                             .chain(flag -> {
                                 type.setActiveFlagID(flag);
                                 com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> security =
-                                        IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-                                return type.builder(session).persist(type)
-                                        .chain(persisted -> security.resolveDefaultGroupFolderTokens(session, ownerSystem, identityTokens)
-                                                .chain(groups -> persisted.createDefaultSecurity(session, ownerSystem,
-                                                        enterprise, flag, groups, identityTokens)).replaceWith(persisted));
+                                        IGuiceContext.get(
+                                                com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService
+                                                        .class);
+                                return type.builder(session)
+                                        .persist(type)
+                                        .chain(persisted -> security.resolveDefaultGroupFolderTokens(
+                                                        session, ownerSystem, identityTokens)
+                                                .chain(groups -> persisted.createDefaultSecurity(
+                                                        session, ownerSystem, enterprise, flag, groups, identityTokens))
+                                                .replaceWith(persisted));
                             });
                 });
     }
 
     /** Run inside the caller's withStatelessTransaction; each Event is posted once. */
-    public Uni<Receipt> post(Mutiny.StatelessSession session, Call call, UUID eventId,
-                             UUID operationKey, List<Line> requested) {
+    public Uni<Receipt> post(
+            Mutiny.StatelessSession session, Call call, UUID eventId, UUID operationKey, List<Line> requested) {
         Objects.requireNonNull(session);
         Objects.requireNonNull(call);
         Objects.requireNonNull(eventId);
@@ -133,7 +157,8 @@ public final class TransactionService {
                     if (previous != null) {
                         if (!previous.operationKey().equals(operationKey) || !same(previous.lines(), lines))
                             return Uni.createFrom().failure(new IllegalStateException("Transaction event conflict"));
-                        return validateLines(session, call, eventId, enterprise, lines).replaceWith(previous);
+                        return validateLines(session, call, eventId, enterprise, lines)
+                                .replaceWith(previous);
                     }
                     return validateLines(session, call, eventId, enterprise, lines)
                             .chain(posted -> checkBalance(session, posted)
@@ -146,8 +171,7 @@ public final class TransactionService {
         Objects.requireNonNull(session);
         Objects.requireNonNull(call);
         Objects.requireNonNull(arrangementId);
-        if (unit == null || !unit.matches("[A-Z][A-Z0-9_]{0,15}"))
-            throw new IllegalArgumentException("Unit required");
+        if (unit == null || !unit.matches("[A-Z][A-Z0-9_]{0,15}")) throw new IllegalArgumentException("Unit required");
         return authorize(session, call, "wallet.read")
                 .chain(() -> call.authority().currentActor(session, call.actor(), call.context()))
                 .chain(() -> call.authority().arrangement(session, call.actor(), call.context(), arrangementId, 0))
@@ -157,8 +181,14 @@ public final class TransactionService {
 
     /** Shared wallet boundary for actions which also create FSDM rows before posting. */
     public Uni<Void> checkAccess(Mutiny.StatelessSession session, Call call, String action) {
-        if (!List.of("wallet.read", "wallet.create", "wallet.post", "wallet.transfer", "wallet.deposit", "wallet.withdrawal").contains(action))
-            throw new IllegalArgumentException("Unknown wallet action");
+        if (!List.of(
+                        "wallet.read",
+                        "wallet.create",
+                        "wallet.post",
+                        "wallet.transfer",
+                        "wallet.deposit",
+                        "wallet.withdrawal")
+                .contains(action)) throw new IllegalArgumentException("Unknown wallet action");
         return authorize(session, call, action)
                 .chain(() -> call.authority().currentActor(session, call.actor(), call.context()));
     }
@@ -166,9 +196,20 @@ public final class TransactionService {
     private Uni<Void> authorize(Mutiny.StatelessSession session, Call call, String action) {
         if (call.identityToken() == null) return denied();
         return session.createNativeQuery("select enterpriseid from dbo.systems where systemid=:system", UUID.class)
-                .setParameter("system", system).getResultList()
-                .chain(rows -> rows.size() == 1 ? new FsdmBehaviorAuthority().check(session, system,
-                        rows.getFirst(), call.actor(), call.context(), call.identityToken(), provider, action) : denied());
+                .setParameter("system", system)
+                .getResultList()
+                .chain(rows -> rows.size() == 1
+                        ? new FsdmBehaviorAuthority()
+                                .check(
+                                        session,
+                                        system,
+                                        rows.getFirst(),
+                                        call.actor(),
+                                        call.context(),
+                                        call.identityToken(),
+                                        provider,
+                                        action)
+                        : denied());
     }
 
     private Uni<UUID> eventEnterprise(Mutiny.StatelessSession session, Context context, UUID eventId) {
@@ -181,30 +222,49 @@ public final class TransactionService {
                   and t.eventtypename='Transaction Event' and x.effectivefromdate<=statement_timestamp()
                   and x.effectivetodate>statement_timestamp()
                 for update of e
-                """, UUID.class).setParameter("event", eventId).getResultList()
+                """, UUID.class)
+                .setParameter("event", eventId)
+                .getResultList()
                 .chain(rows -> {
                     if (rows.isEmpty()) return denied();
                     UUID enterprise = rows.getFirst();
                     return context.realm() == Realm.WORK && !enterprise.equals(context.ownerId())
-                            ? denied() : Uni.createFrom().item(enterprise);
+                            ? denied()
+                            : Uni.createFrom().item(enterprise);
                 });
     }
 
     private Uni<Receipt> existing(Mutiny.StatelessSession session, UUID eventId) {
         return session.createQuery("from Transaction t where t.eventId=:event order by t.lineNumber", Transaction.class)
-                .setParameter("event", eventId).getResultList()
-                .map(entries -> entries.isEmpty() ? null : new Receipt(eventId, entries.getFirst().getOperationKey(),
-                        entries.stream().map(t -> new PostedLine(t.getLineNumber(), t.getArrangementId(),
-                                t.getTransactionTypeId(), t.getDirection(), t.getAmount(), t.getUnit())).toList()));
+                .setParameter("event", eventId)
+                .getResultList()
+                .map(entries -> entries.isEmpty()
+                        ? null
+                        : new Receipt(
+                                eventId,
+                                entries.getFirst().getOperationKey(),
+                                entries.stream()
+                                        .map(t -> new PostedLine(
+                                                t.getLineNumber(),
+                                                t.getArrangementId(),
+                                                t.getTransactionTypeId(),
+                                                t.getDirection(),
+                                                t.getAmount(),
+                                                t.getUnit()))
+                                        .toList()));
     }
 
-    private Uni<List<PostedLine>> validateLines(Mutiny.StatelessSession session, Call call, UUID eventId,
-                                                  UUID enterprise, List<Line> lines) {
+    private Uni<List<PostedLine>> validateLines(
+            Mutiny.StatelessSession session, Call call, UUID eventId, UUID enterprise, List<Line> lines) {
         Uni<Void> chain = Uni.createFrom().voidItem();
-        for (UUID arrangement : lines.stream().map(Line::arrangementId).distinct().sorted().toList()) {
-            chain = chain.chain(() -> session.createNativeQuery("select arrangementid from arrangement.arrangement "
-                            + "where arrangementid=:arrangement for update", UUID.class)
-                    .setParameter("arrangement", arrangement).getResultList()
+        for (UUID arrangement :
+                lines.stream().map(Line::arrangementId).distinct().sorted().toList()) {
+            chain = chain.chain(() -> session.createNativeQuery(
+                            "select arrangementid from arrangement.arrangement "
+                                    + "where arrangementid=:arrangement for update",
+                            UUID.class)
+                    .setParameter("arrangement", arrangement)
+                    .getResultList()
                     .chain(rows -> rows.isEmpty() ? denied() : Uni.createFrom().voidItem()));
         }
         List<PostedLine> posted = new ArrayList<>();
@@ -216,31 +276,41 @@ public final class TransactionService {
                               and enterprise_id=:enterprise and active=true for share
                             """, Short.class)
                     .setParameter("type", line.transactionTypeId())
-                    .setParameter("enterprise", enterprise).getResultList()
+                    .setParameter("enterprise", enterprise)
+                    .getResultList()
                     .chain(types -> {
                         if (types.isEmpty()) return denied();
                         int direction = types.getFirst();
-                        return call.authority().arrangement(session, call.actor(), call.context(),
-                                        line.arrangementId(), direction)
-                                .chain(() -> scopeArrangement(session, call.context(), line.arrangementId(), enterprise))
+                        return call.authority()
+                                .arrangement(session, call.actor(), call.context(), line.arrangementId(), direction)
+                                .chain(() ->
+                                        scopeArrangement(session, call.context(), line.arrangementId(), enterprise))
                                 .chain(() -> eventArrangement(session, eventId, line.arrangementId(), enterprise))
-                                .invoke(() -> posted.add(new PostedLine(number, line.arrangementId(),
-                                        line.transactionTypeId(), direction, line.amount(), line.unit())));
+                                .invoke(() -> posted.add(new PostedLine(
+                                        number,
+                                        line.arrangementId(),
+                                        line.transactionTypeId(),
+                                        direction,
+                                        line.amount(),
+                                        line.unit())));
                     }));
         }
         return chain.replaceWith(() -> List.copyOf(posted));
     }
 
-    private Uni<Void> scopeArrangement(Mutiny.StatelessSession session, Context context,
-                                       UUID arrangementId, UUID enterprise) {
+    private Uni<Void> scopeArrangement(
+            Mutiny.StatelessSession session, Context context, UUID arrangementId, UUID enterprise) {
         String tenantPredicate = enterprise == null ? "" : "and a.enterpriseid=:enterprise";
         boolean work = context.realm() == Realm.WORK;
-        String partyJoin = work ? "" : "join arrangement.arrangementxinvolvedparty p "
-                + "on p.arrangementid=a.arrangementid and p.enterpriseid=a.enterpriseid "
-                + "and p.involvedpartyid=:owner and p.effectivefromdate<=statement_timestamp() and p.effectivetodate>statement_timestamp()";
+        String partyJoin = work
+                ? ""
+                : "join arrangement.arrangementxinvolvedparty p "
+                        + "on p.arrangementid=a.arrangementid and p.enterpriseid=a.enterpriseid "
+                        + "and p.involvedpartyid=:owner and p.effectivefromdate<=statement_timestamp() and p.effectivetodate>statement_timestamp()";
         String ownerPredicate = work ? "and a.enterpriseid=:owner" : "";
         String locks = work ? "for share of a,xt,t" : "for share of a,xt,t,p";
-        var query = session.createNativeQuery("""
+        var query = session.createNativeQuery(
+                        """
                 select 1 from arrangement.arrangement a
                   join arrangement.arrangementxarrangementtype xt
                     on xt.arrangementid=a.arrangementid and xt.enterpriseid=a.enterpriseid
@@ -255,33 +325,42 @@ public final class TransactionService {
                   %s
                   %s
                 """.formatted(partyJoin, tenantPredicate, ownerPredicate, locks), Integer.class)
-                .setParameter("arrangement", arrangementId).setParameter("owner", context.ownerId());
+                .setParameter("arrangement", arrangementId)
+                .setParameter("owner", context.ownerId());
         if (enterprise != null) query.setParameter("enterprise", enterprise);
-        return query.getResultList().chain(rows -> rows.isEmpty() ? denied() : Uni.createFrom().voidItem());
+        return query.getResultList()
+                .chain(rows -> rows.isEmpty() ? denied() : Uni.createFrom().voidItem());
     }
 
-    private Uni<Void> eventArrangement(Mutiny.StatelessSession session, UUID eventId,
-                                       UUID arrangementId, UUID enterprise) {
+    private Uni<Void> eventArrangement(
+            Mutiny.StatelessSession session, UUID eventId, UUID arrangementId, UUID enterprise) {
         return session.createNativeQuery("""
                 select 1 from event.eventxarrangement where eventid=:event and arrangementid=:arrangement
                   and enterpriseid=:enterprise and effectivefromdate<=statement_timestamp() and effectivetodate>statement_timestamp()
                   for share
-                """, Integer.class).setParameter("event", eventId)
-                .setParameter("arrangement", arrangementId).setParameter("enterprise", enterprise)
-                .getResultList().chain(rows -> rows.isEmpty() ? denied() : Uni.createFrom().voidItem());
+                """, Integer.class)
+                .setParameter("event", eventId)
+                .setParameter("arrangement", arrangementId)
+                .setParameter("enterprise", enterprise)
+                .getResultList()
+                .chain(rows -> rows.isEmpty() ? denied() : Uni.createFrom().voidItem());
     }
 
-    private record BalanceKey(UUID arrangement, String unit) { }
+    private record BalanceKey(UUID arrangement, String unit) {}
 
     private Uni<Void> checkBalance(Mutiny.StatelessSession session, List<PostedLine> lines) {
         Map<BalanceKey, BigDecimal> changes = new HashMap<>();
         for (PostedLine line : lines)
-            changes.merge(new BalanceKey(line.arrangementId(), line.unit()),
-                    line.amount().multiply(BigDecimal.valueOf(line.direction())), BigDecimal::add);
+            changes.merge(
+                    new BalanceKey(line.arrangementId(), line.unit()),
+                    line.amount().multiply(BigDecimal.valueOf(line.direction())),
+                    BigDecimal::add);
         Uni<Void> chain = Uni.createFrom().voidItem();
         for (var change : changes.entrySet().stream()
-                .sorted(Comparator.comparing((Map.Entry<BalanceKey, BigDecimal> e) -> e.getKey().arrangement())
-                        .thenComparing(e -> e.getKey().unit())).toList()) {
+                .sorted(Comparator.comparing((Map.Entry<BalanceKey, BigDecimal> e) ->
+                                e.getKey().arrangement())
+                        .thenComparing(e -> e.getKey().unit()))
+                .toList()) {
             if (change.getValue().signum() >= 0) continue;
             BalanceKey key = change.getKey();
             chain = chain.chain(() -> session.createNativeQuery("""
@@ -291,12 +370,17 @@ public final class TransactionService {
                             where xt.arrangementid=:arrangement and t.arrangementtypename='Wallet'
                               and xt.effectivefromdate<=statement_timestamp() and xt.effectivetodate>statement_timestamp()
                             """, Integer.class)
-                    .setParameter("arrangement", key.arrangement()).getResultList()
-                    .chain(wallet -> wallet.isEmpty() ? Uni.createFrom().voidItem()
+                    .setParameter("arrangement", key.arrangement())
+                    .getResultList()
+                    .chain(wallet -> wallet.isEmpty()
+                            ? Uni.createFrom().voidItem()
                             : balanceValue(session, key.arrangement(), key.unit())
-                            .chain(current -> current.add(change.getValue()).signum() >= 0
-                                    ? Uni.createFrom().voidItem()
-                                    : Uni.createFrom().failure(new IllegalStateException("Insufficient wallet balance")))));
+                                    .chain(current ->
+                                            current.add(change.getValue()).signum() >= 0
+                                                    ? Uni.createFrom().voidItem()
+                                                    : Uni.createFrom()
+                                                            .failure(new IllegalStateException(
+                                                                    "Insufficient wallet balance")))));
         }
         return chain;
     }
@@ -305,27 +389,59 @@ public final class TransactionService {
         return session.createNativeQuery("""
                 select coalesce(sum(signed_amount),0) from transactions.entry
                 where arrangement_id=:arrangement and unit=:unit
-                """, BigDecimal.class).setParameter("arrangement", arrangementId)
-                .setParameter("unit", unit).getSingleResult();
+                """, BigDecimal.class)
+                .setParameter("arrangement", arrangementId)
+                .setParameter("unit", unit)
+                .getSingleResult();
     }
 
-    private Uni<Receipt> insert(Mutiny.StatelessSession session, Call call, UUID eventId,
-                                UUID operationKey, UUID enterprise, List<PostedLine> lines) {
+    private Uni<Receipt> insert(
+            Mutiny.StatelessSession session,
+            Call call,
+            UUID eventId,
+            UUID operationKey,
+            UUID enterprise,
+            List<PostedLine> lines) {
         Enterprise owner = new Enterprise().setId(enterprise);
-        return session.createNativeQuery("select systemid from dbo.systems where systemid=:system and enterpriseid=:enterprise", UUID.class)
-                .setParameter("system", system).setParameter("enterprise", enterprise).getResultList()
+        return session.createNativeQuery(
+                        "select systemid from dbo.systems where systemid=:system and enterpriseid=:enterprise",
+                        UUID.class)
+                .setParameter("system", system)
+                .setParameter("enterprise", enterprise)
+                .getResultList()
                 .chain(systems -> {
                     if (systems.isEmpty()) return denied();
                     Systems walletSystem = new Systems().setId(system).setEnterpriseID(owner);
-                        IActiveFlagService<?> flags = IGuiceContext.get(IActiveFlagService.class);
-                        return flags.getActiveFlag(session, owner)
-                                .chain(flag -> role(session, enterprise, "WalletTransactionType", "TransactionXTransactionType")
-                                        .chain(typeRole -> role(session, enterprise, "PostingActor", "TransactionXInvolvedParty")
-                                                .chain(actorRole -> role(session, enterprise, "AccountingArrangement", "TransactionXArrangement")
-                                                        .chain(arrangementRole -> role(session, enterprise, "ParentEvent", "TransactionXEvent")
-                                                                .chain(eventRole -> persistEntries(session, eventId, call.actor().partyId(),
-                                                                        owner, walletSystem, (ActiveFlag) flag, typeRole, actorRole,
-                                                                        arrangementRole, eventRole, lines, operationKey, call.identityToken()))))));
+                    IActiveFlagService<?> flags = IGuiceContext.get(IActiveFlagService.class);
+                    return flags.getActiveFlag(session, owner)
+                            .chain(flag -> role(
+                                            session, enterprise, "WalletTransactionType", "TransactionXTransactionType")
+                                    .chain(typeRole -> role(
+                                                    session, enterprise, "PostingActor", "TransactionXInvolvedParty")
+                                            .chain(actorRole -> role(
+                                                            session,
+                                                            enterprise,
+                                                            "AccountingArrangement",
+                                                            "TransactionXArrangement")
+                                                    .chain(arrangementRole -> role(
+                                                                    session,
+                                                                    enterprise,
+                                                                    "ParentEvent",
+                                                                    "TransactionXEvent")
+                                                            .chain(eventRole -> persistEntries(
+                                                                    session,
+                                                                    eventId,
+                                                                    call.actor().partyId(),
+                                                                    owner,
+                                                                    walletSystem,
+                                                                    (ActiveFlag) flag,
+                                                                    typeRole,
+                                                                    actorRole,
+                                                                    arrangementRole,
+                                                                    eventRole,
+                                                                    lines,
+                                                                    operationKey,
+                                                                    call.identityToken()))))));
                 });
     }
 
@@ -335,33 +451,61 @@ public final class TransactionService {
                         where c.name=:name and d.name=:concept
                           and c.enterpriseID.id=:enterprise and c.systemID.id=:system
                         """, UUID.class)
-                .setParameter("name", name).setParameter("concept", concept)
-                .setParameter("enterprise", enterprise).setParameter("system", system)
-                .getResultList().chain(rows -> rows.size() == 1 ? Uni.createFrom().item(new Classification().setId(rows.getFirst())) : denied());
+                .setParameter("name", name)
+                .setParameter("concept", concept)
+                .setParameter("enterprise", enterprise)
+                .setParameter("system", system)
+                .getResultList()
+                .chain(rows -> rows.size() == 1
+                        ? Uni.createFrom().item(new Classification().setId(rows.getFirst()))
+                        : denied());
     }
 
-    private Uni<Receipt> persistEntries(Mutiny.StatelessSession session, UUID eventId, UUID actorId,
-                                        Enterprise enterprise, Systems walletSystem, ActiveFlag flag,
-                                        Classification typeRole, Classification actorRole,
-                                        Classification arrangementRole, Classification eventRole,
-                                        List<PostedLine> lines, UUID operationKey, UUID identityToken) {
+    private Uni<Receipt> persistEntries(
+            Mutiny.StatelessSession session,
+            UUID eventId,
+            UUID actorId,
+            Enterprise enterprise,
+            Systems walletSystem,
+            ActiveFlag flag,
+            Classification typeRole,
+            Classification actorRole,
+            Classification arrangementRole,
+            Classification eventRole,
+            List<PostedLine> lines,
+            UUID operationKey,
+            UUID identityToken) {
         Uni<Void> chain = Uni.createFrom().voidItem();
         for (PostedLine line : lines) {
-            Transaction entry = new Transaction().setId(UUID.randomUUID()).setEventId(eventId)
-                    .setOperationKey(operationKey).setLineNumber(line.number()).setArrangementId(line.arrangementId())
-                    .setTransactionTypeId(line.transactionTypeId()).setDirection((short) line.direction())
-                    .setAmount(line.amount()).setUnit(line.unit());
-            TransactionXTransactionType type = new TransactionXTransactionType().setId(UUID.randomUUID())
-                    .setTransaction(entry).setType(new TransactionType().setId(line.transactionTypeId()))
+            Transaction entry = new Transaction()
+                    .setId(UUID.randomUUID())
+                    .setEventId(eventId)
+                    .setOperationKey(operationKey)
+                    .setLineNumber(line.number())
+                    .setArrangementId(line.arrangementId())
+                    .setTransactionTypeId(line.transactionTypeId())
+                    .setDirection((short) line.direction())
+                    .setAmount(line.amount())
+                    .setUnit(line.unit());
+            TransactionXTransactionType type = new TransactionXTransactionType()
+                    .setId(UUID.randomUUID())
+                    .setTransaction(entry)
+                    .setType(new TransactionType().setId(line.transactionTypeId()))
                     .setClassificationID(typeRole);
-            TransactionXInvolvedParty actor = new TransactionXInvolvedParty().setId(UUID.randomUUID())
-                    .setTransaction(entry).setInvolvedPartyID(new InvolvedParty().setId(actorId))
+            TransactionXInvolvedParty actor = new TransactionXInvolvedParty()
+                    .setId(UUID.randomUUID())
+                    .setTransaction(entry)
+                    .setInvolvedPartyID(new InvolvedParty().setId(actorId))
                     .setClassificationID(actorRole);
-            TransactionXArrangement arrangement = new TransactionXArrangement().setId(UUID.randomUUID())
-                    .setTransaction(entry).setArrangementID(new Arrangement().setId(line.arrangementId()))
+            TransactionXArrangement arrangement = new TransactionXArrangement()
+                    .setId(UUID.randomUUID())
+                    .setTransaction(entry)
+                    .setArrangementID(new Arrangement().setId(line.arrangementId()))
                     .setClassificationID(arrangementRole);
-            TransactionXEvent event = new TransactionXEvent().setId(UUID.randomUUID())
-                    .setTransaction(entry).setEventID(new Event().setId(eventId))
+            TransactionXEvent event = new TransactionXEvent()
+                    .setId(UUID.randomUUID())
+                    .setTransaction(entry)
+                    .setEventID(new Event().setId(eventId))
                     .setClassificationID(eventRole);
             chain = chain.chain(() -> persistSecured(session, entry, enterprise, walletSystem, flag, identityToken))
                     .chain(() -> persistSecured(session, type, enterprise, walletSystem, flag, identityToken))
@@ -373,19 +517,31 @@ public final class TransactionService {
     }
 
     private <R extends WarehouseSCDTable<R, ?, ?, ?>> Uni<Void> persistSecured(
-            Mutiny.StatelessSession session, R row, Enterprise enterprise, Systems walletSystem, ActiveFlag flag, UUID identityToken) {
-        row.setEnterpriseID(enterprise).setSystemID(walletSystem)
-                .setOriginalSourceSystemID(walletSystem).setActiveFlagID(flag);
+            Mutiny.StatelessSession session,
+            R row,
+            Enterprise enterprise,
+            Systems walletSystem,
+            ActiveFlag flag,
+            UUID identityToken) {
+        row.setEnterpriseID(enterprise)
+                .setSystemID(walletSystem)
+                .setOriginalSourceSystemID(walletSystem)
+                .setActiveFlagID(flag);
         com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> tokens =
                 IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
         Uni<com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>> scope =
-                identityToken == null ? Uni.createFrom().nullItem()
+                identityToken == null
+                        ? Uni.createFrom().nullItem()
                         : tokens.getSecurityToken(session, identityToken, walletSystem, identityToken)
-                                .onItem().ifNull().failWith(() -> new SecurityException("Wallet identity token unavailable"));
-        return scope.chain(token -> row.builder(session).persist(row)
-                .chain(() -> tokens.resolveDefaultGroupFolderTokens(session, walletSystem)
-                        .chain(groups -> row.createScopeRestrictedSecurity(session, walletSystem,
-                                enterprise, flag, groups, token)))).replaceWithVoid();
+                                .onItem()
+                                .ifNull()
+                                .failWith(() -> new SecurityException("Wallet identity token unavailable"));
+        return scope.chain(token -> row.builder(session)
+                        .persist(row)
+                        .chain(() -> tokens.resolveDefaultGroupFolderTokens(session, walletSystem)
+                                .chain(groups -> row.createScopeRestrictedSecurity(
+                                        session, walletSystem, enterprise, flag, groups, token))))
+                .replaceWithVoid();
     }
 
     private static boolean same(List<PostedLine> stored, List<Line> requested) {
@@ -395,7 +551,8 @@ public final class TransactionService {
             Line next = requested.get(index);
             if (!old.arrangementId().equals(next.arrangementId())
                     || !old.transactionTypeId().equals(next.transactionTypeId())
-                    || old.amount().compareTo(next.amount()) != 0 || !old.unit().equals(next.unit())) return false;
+                    || old.amount().compareTo(next.amount()) != 0
+                    || !old.unit().equals(next.unit())) return false;
         }
         return true;
     }

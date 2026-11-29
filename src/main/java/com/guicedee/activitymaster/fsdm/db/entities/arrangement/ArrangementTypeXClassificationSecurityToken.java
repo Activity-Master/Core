@@ -20,8 +20,7 @@ import java.util.UUID;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Arrangement",
-       name = "ArrangementTypeXClassificationSecurityToken")
+@Table(schema = "Arrangement", name = "ArrangementTypeXClassificationSecurityToken")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Getter
@@ -29,62 +28,54 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementTypeXClassificationSecurityToken
-		extends WarehouseSecurityTable<ArrangementTypeXClassificationSecurityToken, ArrangementTypeXClassificationSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementTypeXClassificationSecurityTokenID")
+        extends WarehouseSecurityTable<
+                ArrangementTypeXClassificationSecurityToken,
+                ArrangementTypeXClassificationSecurityTokenQueryBuilder,
+                UUID>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ArrangementTypeXClassificationID",
-	            referencedColumnName = "ArrangementTypeXClassificationID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private ArrangementTypeXClassification base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@Override
-	public String toString()
-	{
-		return "ArrangementTypeXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementTypeXClassificationSecurityTokenID")
+    private java.util.UUID id;
 
-	public ArrangementTypeXClassificationSecurityToken setBase(ArrangementTypeXClassification base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public ArrangementTypeXClassification getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementTypeXClassificationSecurityToken that = (ArrangementTypeXClassificationSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(
+            name = "ArrangementTypeXClassificationID",
+            referencedColumnName = "ArrangementTypeXClassificationID",
+            nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ArrangementTypeXClassification base;
+
+    @Override
+    public String toString() {
+        return "ArrangementTypeXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ArrangementTypeXClassificationSecurityToken setBase(ArrangementTypeXClassification base) {
+        this.base = base;
+        return this;
+    }
+
+    public ArrangementTypeXClassification getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementTypeXClassificationSecurityToken that = (ArrangementTypeXClassificationSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

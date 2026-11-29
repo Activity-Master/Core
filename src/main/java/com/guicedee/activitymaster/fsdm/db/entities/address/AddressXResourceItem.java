@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.address;
 
 import com.fasterxml.jackson.annotation.*;
@@ -32,121 +31,98 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddressXResourceItem
-		extends WarehouseClassificationRelationshipTable<Address,
-                                ResourceItem,
-                                AddressXResourceItem,
-                                AddressXResourceItemQueryBuilder,
-                                UUID,
-                                AddressXResourceItemSecurityToken
-                                >
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "AddressXResourceItemID")
-	
-	private java.util.UUID id;
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<AddressXResourceItemSecurityToken> securities;
-	
-	@JoinColumn(name = "AddressID",
-	            referencedColumnName = "AddressID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Address addressID;
-	
-	@JoinColumn(name = "ResourceItemID",
-	            referencedColumnName = "ResourceItemID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private ResourceItem resourceItemID;
+        extends WarehouseClassificationRelationshipTable<
+                Address,
+                ResourceItem,
+                AddressXResourceItem,
+                AddressXResourceItemQueryBuilder,
+                UUID,
+                AddressXResourceItemSecurityToken>
+        implements Serializable {
 
-	@Override
-	public void configureSecurityEntity(AddressXResourceItemSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public AddressXResourceItem setSecurities(List<AddressXResourceItemSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	
-	public AddressXResourceItem setAddressID(Address addressID)
-	{
-		this.addressID = addressID;
-		return this;
-	}
-	
-	public AddressXResourceItem setResourceItemID(ResourceItem resourceItemID)
-	{
-		this.resourceItemID = resourceItemID;
-		return this;
-	}
-	@Override
-	public Address getPrimary()
-	{
-		return getAddressID();
-	}
-	
-	@Override
-	public ResourceItem getSecondary()
-	{
-		return getResourceItemID();
-	}
+    @Id
+    @Column(nullable = false, name = "AddressXResourceItemID")
+    private java.util.UUID id;
 
-	public List<AddressXResourceItemSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	public Address getAddressID()
-	{
-		return addressID;
-	}
-	
-	public ResourceItem getResourceItemID()
-	{
-		return resourceItemID;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		AddressXResourceItem that = (AddressXResourceItem) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<AddressXResourceItemSecurityToken> securities;
+
+    @JoinColumn(name = "AddressID", referencedColumnName = "AddressID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Address addressID;
+
+    @JoinColumn(name = "ResourceItemID", referencedColumnName = "ResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ResourceItem resourceItemID;
+
+    @Override
+    public void configureSecurityEntity(AddressXResourceItemSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public AddressXResourceItem setSecurities(List<AddressXResourceItemSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    public AddressXResourceItem setAddressID(Address addressID) {
+        this.addressID = addressID;
+        return this;
+    }
+
+    public AddressXResourceItem setResourceItemID(ResourceItem resourceItemID) {
+        this.resourceItemID = resourceItemID;
+        return this;
+    }
+
+    @Override
+    public Address getPrimary() {
+        return getAddressID();
+    }
+
+    @Override
+    public ResourceItem getSecondary() {
+        return getResourceItemID();
+    }
+
+    public List<AddressXResourceItemSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    public Address getAddressID() {
+        return addressID;
+    }
+
+    public ResourceItem getResourceItemID() {
+        return resourceItemID;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        AddressXResourceItem that = (AddressXResourceItem) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

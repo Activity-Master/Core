@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.events;
 
 import com.fasterxml.jackson.annotation.*;
@@ -27,118 +26,88 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Event", name = "EventXAddress")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXAddress
-        extends WarehouseClassificationRelationshipTable<Event,
-                                Address,
-                                EventXAddress,
-                                EventXAddressQueryBuilder,
-                                UUID,
-                                EventXAddressSecurityToken
-                                >
-{
+        extends WarehouseClassificationRelationshipTable<
+                Event, Address, EventXAddress, EventXAddressQueryBuilder, UUID, EventXAddressSecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXAddressID")
-
+    @Column(nullable = false, name = "EventXAddressID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXAddressSecurityToken> securities;
 
-    @JoinColumn(name = "AddressID",
-            referencedColumnName = "AddressID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "AddressID", referencedColumnName = "AddressID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Address addressID;
 
-    @JoinColumn(name = "EventID",
-            referencedColumnName = "EventID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "EventID", referencedColumnName = "EventID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Event eventID;
 
     @Override
-    public void configureSecurityEntity(EventXAddressSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(EventXAddressSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-
-    public EventXAddress setSecurities(List<EventXAddressSecurityToken> securities)
-    {
+    public EventXAddress setSecurities(List<EventXAddressSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public EventXAddress setAddressID(Address addressID)
-    {
+    public EventXAddress setAddressID(Address addressID) {
         this.addressID = addressID;
         return this;
     }
 
-    public EventXAddress setEventID(Event eventID)
-    {
+    public EventXAddress setEventID(Event eventID) {
         this.eventID = eventID;
         return this;
     }
 
     @Override
-    public Event getPrimary()
-    {
+    public Event getPrimary() {
         return getEventID();
     }
 
     @Override
-    public Address getSecondary()
-    {
+    public Address getSecondary() {
         return getAddressID();
     }
 
-    public List<EventXAddressSecurityToken> getSecurities()
-    {
+    public List<EventXAddressSecurityToken> getSecurities() {
         return securities;
     }
 
-    public Address getAddressID()
-    {
+    public Address getAddressID() {
         return addressID;
     }
 
-    public Event getEventID()
-    {
+    public Event getEventID() {
         return eventID;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventXAddress that = (EventXAddress) o;
@@ -146,8 +115,7 @@ public class EventXAddress
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hashCode(getId());
     }
 }

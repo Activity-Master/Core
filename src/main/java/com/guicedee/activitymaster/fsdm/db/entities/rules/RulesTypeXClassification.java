@@ -27,85 +27,70 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Rules", name = "RulesTypeXClassification")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesTypeXClassification
-        extends WarehouseClassificationRelationshipTable<RulesType,
-                                Classification,
-                                RulesTypeXClassification,
-                                RulesTypeXClassificationQueryBuilder,
-                                UUID, RulesTypeXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                RulesType,
+                Classification,
+                RulesTypeXClassification,
+                RulesTypeXClassificationQueryBuilder,
+                UUID,
+                RulesTypeXClassificationSecurityToken>
+        implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesTypeXClassificationID")
-
+    @Column(nullable = false, name = "RulesTypeXClassificationID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "RulesTypeID",
-            referencedColumnName = "RulesTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "RulesTypeID", referencedColumnName = "RulesTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private RulesType rulesTypeID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesTypeXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(RulesTypeXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(RulesTypeXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public RulesType getRulesTypeID()
-    {
+    public RulesType getRulesTypeID() {
         return this.rulesTypeID;
     }
 
-    public RulesTypeXClassification setRulesTypeID(RulesType rulesTypeID)
-    {
+    public RulesTypeXClassification setRulesTypeID(RulesType rulesTypeID) {
         this.rulesTypeID = rulesTypeID;
         return this;
     }
 
-    public List<RulesTypeXClassificationSecurityToken> getSecurities()
-    {
+    public List<RulesTypeXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public RulesTypeXClassification setSecurities(List<RulesTypeXClassificationSecurityToken> securities)
-    {
+    public RulesTypeXClassification setSecurities(List<RulesTypeXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         RulesTypeXClassification that = (RulesTypeXClassification) o;
@@ -113,20 +98,17 @@ public class RulesTypeXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public RulesType getPrimary()
-    {
+    public RulesType getPrimary() {
         return getRulesTypeID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getSecondary();
     }
 }

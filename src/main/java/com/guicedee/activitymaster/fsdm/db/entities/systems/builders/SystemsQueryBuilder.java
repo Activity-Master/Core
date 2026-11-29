@@ -8,12 +8,9 @@ import com.guicedee.activitymaster.fsdm.db.entities.systems.Systems;
 
 import java.util.UUID;
 
-public class SystemsQueryBuilder
-		extends QueryBuilderCore<SystemsQueryBuilder, Systems, UUID>
-		implements IQueryBuilderClassifications<SystemsQueryBuilder, Systems, UUID>,
-		           ISystemsQueryBuilder<SystemsQueryBuilder, Systems>,
-		           IQueryBuilderDefault<SystemsQueryBuilder, Systems, UUID>,
-		           IQueryBuilderEnterprise<SystemsQueryBuilder, Systems, UUID>,
-		           IQueryBuilderNamesAndDescriptions<SystemsQueryBuilder,Systems,java.util.UUID>
-{
-}
+public class SystemsQueryBuilder extends QueryBuilderCore<SystemsQueryBuilder, Systems, UUID>
+        implements IQueryBuilderClassifications<SystemsQueryBuilder, Systems, UUID>,
+                ISystemsQueryBuilder<SystemsQueryBuilder, Systems>,
+                IQueryBuilderDefault<SystemsQueryBuilder, Systems, UUID>,
+                IQueryBuilderEnterprise<SystemsQueryBuilder, Systems, UUID>,
+                IQueryBuilderNamesAndDescriptions<SystemsQueryBuilder, Systems, java.util.UUID> {}

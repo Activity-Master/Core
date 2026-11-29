@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.events;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -13,7 +12,6 @@ import lombok.Setter;
 import java.io.Serial;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -22,61 +20,47 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Event", name = "EventXResourceItemSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXResourceItemSecurityToken
-        extends WarehouseSecurityTable<EventXResourceItemSecurityToken, EventXResourceItemSecurityTokenQueryBuilder, UUID>
-{
+        extends WarehouseSecurityTable<
+                EventXResourceItemSecurityToken, EventXResourceItemSecurityTokenQueryBuilder, UUID> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXResourceItemSecurityTokenID")
-
+    @Column(nullable = false, name = "EventXResourceItemSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "EventXResourceItemID",
-            referencedColumnName = "EventXResourceItemID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "EventXResourceItemID", referencedColumnName = "EventXResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private EventXResourceItem base;
 
-    public String toString()
-    {
+    public String toString() {
         return "EventXResourceItemSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public EventXResourceItem getBase()
-    {
+    public EventXResourceItem getBase() {
         return this.base;
     }
 
-    public EventXResourceItemSecurityToken setBase(EventXResourceItem base)
-    {
+    public EventXResourceItemSecurityToken setBase(EventXResourceItem base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof EventXResourceItemSecurityToken))
-        {
+        if (!(o instanceof EventXResourceItemSecurityToken)) {
             return false;
         }
         final EventXResourceItemSecurityToken other = (EventXResourceItemSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -84,13 +68,11 @@ public class EventXResourceItemSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof EventXResourceItemSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

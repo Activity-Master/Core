@@ -25,10 +25,9 @@ package com.guicedee.activitymaster.fsdm;
  * - Sessions are passed in from the caller
  * - No sessionFactory.withTransaction() in methods
  */
-
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-//import com.google.inject.persist.Transactional;
+// import com.google.inject.persist.Transactional;
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.*;
 import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.classifications.IClassification;
@@ -52,18 +51,22 @@ import static com.guicedee.activitymaster.fsdm.client.services.classifications.D
 
 @Log4j2
 @Singleton
-public class ProductService
-        implements IProductService<ProductService> {
+public class ProductService implements IProductService<ProductService> {
     // Local cache: key = enterpriseId + '|' + systemId + '|' + productTypeName → ProductType UUID
-    private final java.util.Map<String, java.util.UUID> productTypeKeyToId = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, java.util.UUID> productTypeKeyToId =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     // Stateless detached-prepped reference-type cache (product type), keyed by enterpriseId → name.
     // Safe: detached scalar projection, stable install-time reference types; only cached on a real hit.
-    private static final Map<UUID, Map<String, IProductType<?, ?>>> STATELESS_PRODUCT_TYPE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Map<String, IProductType<?, ?>>> STATELESS_PRODUCT_TYPE_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     // UUID-based lookup to leverage Hibernate 2nd-level cache
-    public io.smallrye.mutiny.Uni<com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.products.IProductType<?, ?>> getProductTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
-        return (io.smallrye.mutiny.Uni) session.get(com.guicedee.activitymaster.fsdm.db.entities.product.ProductType.class, id);
+    public io.smallrye.mutiny.Uni<
+                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.products.IProductType<?, ?>>
+            getProductTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
+        return (io.smallrye.mutiny.Uni)
+                session.get(com.guicedee.activitymaster.fsdm.db.entities.product.ProductType.class, id);
     }
 
     @Inject
@@ -74,15 +77,14 @@ public class ProductService
         return new Product();
     }
 
-    
-    
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Uni<IProduct<?, ?>> find(Mutiny.StatelessSession session, UUID id) {
         // Product is @Cacheable — a by-primary-key managed hydrate on a Mutiny.StatelessSession stalls the
         // reactive pipeline (same family as findType). Project the row's own eager scalars (id, name,
         // description, productCode) and prep a detached instance instead of a managed hydrate.
-        return (Uni) new Product().builder(session)
+        return (Uni) new Product()
+                .builder(session)
                 .find(id)
                 .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.product.Product_.id)
                 .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.product.Product_.name)
@@ -108,7 +110,8 @@ public class ProductService
         // same stateless/@Cacheable family already handled by IClassificationService.find(StatelessSession,…) and
         // findProductTypeForProduct(StatelessSession,…): project the row's own scalar columns and prep a detached
         // instance instead of a managed hydrate.
-        return (Uni) new ProductType().builder(session)
+        return (Uni) new ProductType()
+                .builder(session)
                 .find(id)
                 .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.product.ProductType_.id)
                 .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.product.ProductType_.name)
@@ -123,9 +126,11 @@ public class ProductService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IProduct<?, ?>> findProduct(Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IProduct<?, ?>> findProduct(
+            Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return (Uni) new Product().builder(session)
+        return (Uni) new Product()
+                .builder(session)
                 .withName(name)
                 .inActiveRange()
                 .inDateRange()
@@ -138,8 +143,16 @@ public class ProductService
         return new ProductType();
     }
 
-    private Uni<IProduct<?, ?>> createProductWithSecurity(Mutiny.StatelessSession session, String productType, UUID key, String name, String description, String code, ISystems<?, ?> system,
-                                                          java.util.function.Function<Product, Uni<?>> securityFn, UUID... identityToken) {
+    private Uni<IProduct<?, ?>> createProductWithSecurity(
+            Mutiny.StatelessSession session,
+            String productType,
+            UUID key,
+            String name,
+            String description,
+            String code,
+            ISystems<?, ?> system,
+            java.util.function.Function<Product, Uni<?>> securityFn,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
 
         Product newProduct = new Product();
@@ -160,42 +173,53 @@ public class ProductService
                             .getActiveFlag(session, enterprise, identityToken)
                             .chain(activeFlag -> {
                                 newProduct.setActiveFlagID(activeFlag);
-                                return session
-                                        .insert(newProduct)
-                                        .replaceWith(Uni
-                                                .createFrom()
-                                                .item(newProduct))
+                                return session.insert(newProduct)
+                                        .replaceWith(Uni.createFrom().item(newProduct))
                                         .chain(product ->
                                                 // Find existing product type; do not create here
                                                 findProductTypeForProduct(session, productType, system, identityToken)
                                                         .chain(foundType -> {
-                                                            // Link product -> product type (classification: NoClassification, value: empty)
+                                                            // Link product -> product type (classification:
+                                                            // NoClassification, value: empty)
                                                             return newProduct
-                                                                    .addProductTypes(session, productType, "", NoClassification.toString(), system, identityToken)
+                                                                    .addProductTypes(
+                                                                            session,
+                                                                            productType,
+                                                                            "",
+                                                                            NoClassification.toString(),
+                                                                            system,
+                                                                            identityToken)
                                                                     .onFailure()
-                                                                    .invoke(err -> log.warn("Error linking product to product type", err))
+                                                                    .invoke(err -> log.warn(
+                                                                            "Error linking product to product type",
+                                                                            err))
                                                                     .onFailure()
                                                                     .recoverWithNull()
                                                                     .replaceWith(foundType);
                                                         })
                                                         // Continue with security creation for the product
                                                         .replaceWith(newProduct)
-                                                        .chain(p -> securityFn.apply(newProduct)
+                                                        .chain(p -> securityFn
+                                                                .apply(newProduct)
                                                                 .onFailure()
-                                                                .invoke(error -> log.warn("Error in createProduct security", error))
+                                                                .invoke(error -> log.warn(
+                                                                        "Error in createProduct security", error))
                                                                 .onFailure()
-                                                                .recoverWithUni(err -> Uni
-                                                                        .createFrom()
+                                                                .recoverWithUni(err -> Uni.createFrom()
                                                                         .nullItem())
-                                                                .replaceWith(newProduct)
-                                                        ))
-                                        ;
+                                                                .replaceWith(newProduct)));
                             });
                 });
     }
 
-    private Uni<IProductType<?, ?>> createProductTypeWithSecurity(Mutiny.StatelessSession session, String productsType, UUID key, String description, ISystems<?, ?> system,
-                                                                 java.util.function.Function<ProductType, Uni<?>> securityFn, UUID... identityToken) {
+    private Uni<IProductType<?, ?>> createProductTypeWithSecurity(
+            Mutiny.StatelessSession session,
+            String productsType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            java.util.function.Function<ProductType, Uni<?>> securityFn,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
 
         ProductType newProductType = new ProductType();
@@ -215,37 +239,34 @@ public class ProductService
                             .getActiveFlag(session, enterprise, identityToken)
                             .chain(activeFlag -> {
                                 newProductType.setActiveFlagID(activeFlag);
-                                return session
-                                        .insert(newProductType)
-                                        .replaceWith(Uni
-                                                .createFrom()
-                                                .item(newProductType))
-                                        .chain(persisted ->
-                                                securityFn.apply(persisted)
-                                                        .onFailure()
-                                                        .invoke(error -> log.warn("Error in createProductType security", error))
-                                                        .onFailure()
-                                                        .recoverWithUni(err -> Uni
-                                                                .createFrom()
-                                                                .nullItem())
-                                                        .replaceWith((IProductType<?, ?>) persisted)
-                                        );
+                                return session.insert(newProductType)
+                                        .replaceWith(Uni.createFrom().item(newProductType))
+                                        .chain(persisted -> securityFn
+                                                .apply(persisted)
+                                                .onFailure()
+                                                .invoke(error -> log.warn("Error in createProductType security", error))
+                                                .onFailure()
+                                                .recoverWithUni(
+                                                        err -> Uni.createFrom().nullItem())
+                                                .replaceWith((IProductType<?, ?>) persisted));
                             });
                 });
     }
 
-
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public Uni<IProductType<?, ?>> findProductTypeForProduct(Mutiny.StatelessSession session, String productType, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IProductType<?, ?>> findProductTypeForProduct(
+            Mutiny.StatelessSession session, String productType, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
         UUID enterpriseId = enterprise.getId();
-        Map<String, IProductType<?, ?>> byName = STATELESS_PRODUCT_TYPE_CACHE.computeIfAbsent(enterpriseId, k -> new java.util.concurrent.ConcurrentHashMap<>());
+        Map<String, IProductType<?, ?>> byName = STATELESS_PRODUCT_TYPE_CACHE.computeIfAbsent(
+                enterpriseId, k -> new java.util.concurrent.ConcurrentHashMap<>());
         IProductType<?, ?> hit = byName.get(productType);
         if (hit != null) {
             return Uni.createFrom().item((IProductType<?, ?>) hit);
         }
-        Uni<IProductType<?, ?>> resolved = new ProductType().builder(session)
+        Uni<IProductType<?, ?>> resolved = new ProductType()
+                .builder(session)
                 .withName(productType)
                 .withEnterprise(enterprise)
                 .inActiveRange()
@@ -260,17 +281,29 @@ public class ProductService
                     prepped.setFake(false);
                     return (IProductType<?, ?>) prepped;
                 });
-        return resolved.onItem().invoke(t -> { if (t != null && t.getId() != null) byName.put(productType, t); });
+        return resolved.onItem().invoke(t -> {
+            if (t != null && t.getId() != null) byName.put(productType, t);
+        });
     }
 
     @Override
-    public Uni<IProductType<?, ?>> findProductTypeForProduct(Mutiny.StatelessSession session, IProduct<?, ?> product, IClassification<?, ?> classification, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IProductType<?, ?>> findProductTypeForProduct(
+            Mutiny.StatelessSession session,
+            IProduct<?, ?> product,
+            IClassification<?, ?> classification,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return findProductTypeForProduct(session, product, classification.getName(), system, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public Uni<IProductType<?, ?>> findProductTypeForProduct(Mutiny.StatelessSession session, IProduct<?, ?> product, String classification, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IProductType<?, ?>> findProductTypeForProduct(
+            Mutiny.StatelessSession session,
+            IProduct<?, ?> product,
+            String classification,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
         return (Uni) classificationService
                 .find(session, classification, system, identityToken)
@@ -292,9 +325,15 @@ public class ProductService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IProduct<?, ?>> findProduct(Mutiny.StatelessSession session, String productName, IClassification<?, ?> classification, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IProduct<?, ?>> findProduct(
+            Mutiny.StatelessSession session,
+            String productName,
+            IClassification<?, ?> classification,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return (Uni) new Product().builder(session)
+        return (Uni) new Product()
+                .builder(session)
                 .withName(productName)
                 .withClassification(classification)
                 .inActiveRange()
@@ -305,24 +344,41 @@ public class ProductService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IRelationshipValue<IProduct<?, ?>, IResourceItem<?, ?>, ?>>> findProductByResourceItem(Mutiny.StatelessSession session, IResourceItem<?, ?> resourceItem, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IRelationshipValue<IProduct<?, ?>, IResourceItem<?, ?>, ?>>> findProductByResourceItem(
+            Mutiny.StatelessSession session,
+            IResourceItem<?, ?> resourceItem,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return (Uni) classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ProductXResourceItem().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return (Uni) classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ProductXResourceItem()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ProductXResourceItem_.resourceItemID, Equals, (ResourceItem) resourceItem)
                         .getAll());
     }
 
     @Override
-    public Uni<List<IProductType<?, ?>>> findProductTypes(Mutiny.StatelessSession session, IClassification<?, ?> classification, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IProductType<?, ?>>> findProductTypes(
+            Mutiny.StatelessSession session,
+            IClassification<?, ?> classification,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return findProductTypes(session, classification.getName(), system, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IProductType<?, ?>>> findProductTypes(Mutiny.StatelessSession session, String classification, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IProductType<?, ?>>> findProductTypes(
+            Mutiny.StatelessSession session, String classification, ISystems<?, ?> system, UUID... identityToken) {
         return new ProductType()
                 .findClassifications(session, classification, system, identityToken)
                 .map(classifications -> {
@@ -335,13 +391,15 @@ public class ProductService
     }
 
     @Override
-    public Uni<List<IProduct<?, ?>>> findByProductTypes(Mutiny.StatelessSession session, IProductType<?, ?> type, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IProduct<?, ?>>> findByProductTypes(
+            Mutiny.StatelessSession session, IProductType<?, ?> type, ISystems<?, ?> system, UUID... identityToken) {
         return findByProductTypes(session, type.getName(), system, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IProduct<?, ?>>> findByProductTypes(Mutiny.StatelessSession session, String type, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IProduct<?, ?>>> findByProductTypes(
+            Mutiny.StatelessSession session, String type, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
         return (Uni) new ProductXProductType()
                 .builder(session)
@@ -364,27 +422,62 @@ public class ProductService
     // ============================================================================================
 
     @Override
-    public Uni<IProduct<?, ?>> createProduct(Mutiny.StatelessSession session, String productType, String name, String description, String code, ISystems<?, ?> system, UUID... identityToken) {
-        return createProductStateless(session, productType, null, name, description, code, system, null, false, identityToken);
+    public Uni<IProduct<?, ?>> createProduct(
+            Mutiny.StatelessSession session,
+            String productType,
+            String name,
+            String description,
+            String code,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createProductStateless(
+                session, productType, null, name, description, code, system, null, false, identityToken);
     }
 
     @Override
-    public Uni<IProduct<?, ?>> createProduct(Mutiny.StatelessSession session, String productType, UUID key, String name, String description, String code, ISystems<?, ?> system, UUID... identityToken) {
-        return createProductStateless(session, productType, key, name, description, code, system, null, false, identityToken);
+    public Uni<IProduct<?, ?>> createProduct(
+            Mutiny.StatelessSession session,
+            String productType,
+            UUID key,
+            String name,
+            String description,
+            String code,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createProductStateless(
+                session, productType, key, name, description, code, system, null, false, identityToken);
     }
 
     /** Stateless scope-restricted product create — twin of {@link #createProductScopeRestricted(Mutiny.StatelessSession, String, UUID, String, String, String, ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken, UUID...)}. */
     @Override
-    public Uni<IProduct<?, ?>> createProductScopeRestricted(Mutiny.StatelessSession session, String productType, UUID key, String name, String description, String code, ISystems<?, ?> system,
-                                                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                            UUID... identityToken) {
-        return createProductStateless(session, productType, key, name, description, code, system, scopeToken, true, identityToken);
+    public Uni<IProduct<?, ?>> createProductScopeRestricted(
+            Mutiny.StatelessSession session,
+            String productType,
+            UUID key,
+            String name,
+            String description,
+            String code,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identityToken) {
+        return createProductStateless(
+                session, productType, key, name, description, code, system, scopeToken, true, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<IProduct<?, ?>> createProductStateless(Mutiny.StatelessSession session, String productType, UUID key, String name, String description, String code, ISystems<?, ?> system,
-                                                       com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                       boolean restricted, UUID... identityToken) {
+    private Uni<IProduct<?, ?>> createProductStateless(
+            Mutiny.StatelessSession session,
+            String productType,
+            UUID key,
+            String name,
+            String description,
+            String code,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
         Product newProduct = new Product();
         return findProduct(session, name, system, identityToken)
@@ -399,50 +492,97 @@ public class ProductService
                     newProduct.setOriginalSourceSystemID(system.getId());
 
                     IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
-                            IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-                    return acService.getActiveFlag(session, enterprise, identityToken)
+                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts = IGuiceContext.get(
+                            com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
+                    return acService
+                            .getActiveFlag(session, enterprise, identityToken)
                             .chain(activeFlag -> {
                                 newProduct.setActiveFlagID(activeFlag);
-                                return newProduct.builder(session).persist(newProduct)
-                                        // Link product → product type (idempotent, best-effort — the type must already exist).
-                                        .chain(persisted -> newProduct.addProductTypes(session, productType, "", NoClassification.toString(), system, identityToken)
-                                                .onFailure().recoverWithNull()
+                                return newProduct
+                                        .builder(session)
+                                        .persist(newProduct)
+                                        // Link product → product type (idempotent, best-effort — the type must already
+                                        // exist).
+                                        .chain(persisted -> newProduct
+                                                .addProductTypes(
+                                                        session,
+                                                        productType,
+                                                        "",
+                                                        NoClassification.toString(),
+                                                        system,
+                                                        identityToken)
+                                                .onFailure()
+                                                .recoverWithNull()
                                                 .replaceWith(newProduct))
                                         .chain(p -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
                                                 .chain(tokens -> restricted
-                                                        ? newProduct.createScopeRestrictedSecurity(session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
-                                                        : newProduct.createDefaultSecurity(session, system, enterprise, activeFlag, tokens))
-                                                .onFailure().recoverWithItem(0L)
+                                                        ? newProduct.createScopeRestrictedSecurity(
+                                                                session,
+                                                                system,
+                                                                enterprise,
+                                                                activeFlag,
+                                                                tokens,
+                                                                scopeToken,
+                                                                identityToken)
+                                                        : newProduct.createDefaultSecurity(
+                                                                session, system, enterprise, activeFlag, tokens))
+                                                .onFailure()
+                                                .recoverWithItem(0L)
                                                 .replaceWith((IProduct<?, ?>) newProduct));
                             });
                 });
     }
 
     @Override
-    public Uni<IProductType<?, ?>> createProductType(Mutiny.StatelessSession session, String productsType, String description, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IProductType<?, ?>> createProductType(
+            Mutiny.StatelessSession session,
+            String productsType,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return createProductTypeStateless(session, productsType, null, description, system, null, false, identityToken);
     }
 
     @Override
-    public Uni<IProductType<?, ?>> createProductType(Mutiny.StatelessSession session, String productsType, UUID key, String description, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IProductType<?, ?>> createProductType(
+            Mutiny.StatelessSession session,
+            String productsType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return createProductTypeStateless(session, productsType, key, description, system, null, false, identityToken);
     }
 
     /** Stateless scope-restricted product-type create — twin of {@link #createProductTypeScopeRestricted(Mutiny.StatelessSession, String, UUID, String, ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken, UUID...)}. */
     @Override
-    public Uni<IProductType<?, ?>> createProductTypeScopeRestricted(Mutiny.StatelessSession session, String productsType, UUID key, String description, ISystems<?, ?> system,
-                                                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                                    UUID... identityToken) {
-        return createProductTypeStateless(session, productsType, key, description, system, scopeToken, true, identityToken);
+    public Uni<IProductType<?, ?>> createProductTypeScopeRestricted(
+            Mutiny.StatelessSession session,
+            String productsType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identityToken) {
+        return createProductTypeStateless(
+                session, productsType, key, description, system, scopeToken, true, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<IProductType<?, ?>> createProductTypeStateless(Mutiny.StatelessSession session, String productsType, UUID key, String description, ISystems<?, ?> system,
-                                                               com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                               boolean restricted, UUID... identityToken) {
+    private Uni<IProductType<?, ?>> createProductTypeStateless(
+            Mutiny.StatelessSession session,
+            String productsType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return new ProductType().builder(session)
+        return new ProductType()
+                .builder(session)
                 .withName(productsType)
                 .inActiveRange()
                 .inDateRange()
@@ -462,20 +602,31 @@ public class ProductService
                     pt.setOriginalSourceSystemID(system.getId());
 
                     IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
-                            IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-                    return acService.getActiveFlag(session, enterprise, identityToken)
+                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts = IGuiceContext.get(
+                            com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
+                    return acService
+                            .getActiveFlag(session, enterprise, identityToken)
                             .chain(activeFlag -> {
                                 pt.setActiveFlagID(activeFlag);
-                                return pt.builder(session).persist(pt)
-                                        .chain(persisted -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
+                                return pt.builder(session)
+                                        .persist(pt)
+                                        .chain(persisted -> sts.resolveDefaultGroupFolderTokens(
+                                                        session, system, identityToken)
                                                 .chain(tokens -> restricted
-                                                        ? pt.createScopeRestrictedSecurity(session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
-                                                        : pt.createDefaultSecurity(session, system, enterprise, activeFlag, tokens))
-                                                .onFailure().recoverWithItem(0L)
+                                                        ? pt.createScopeRestrictedSecurity(
+                                                                session,
+                                                                system,
+                                                                enterprise,
+                                                                activeFlag,
+                                                                tokens,
+                                                                scopeToken,
+                                                                identityToken)
+                                                        : pt.createDefaultSecurity(
+                                                                session, system, enterprise, activeFlag, tokens))
+                                                .onFailure()
+                                                .recoverWithItem(0L)
                                                 .replaceWith((IProductType<?, ?>) pt));
                             });
                 });
     }
 }
-

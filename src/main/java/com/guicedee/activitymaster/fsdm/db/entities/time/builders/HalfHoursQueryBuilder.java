@@ -4,8 +4,4 @@ import com.guicedee.activitymaster.fsdm.db.abstraction.builders.DefaultTimeQuery
 import com.guicedee.activitymaster.fsdm.db.entities.time.HalfHours;
 import com.guicedee.activitymaster.fsdm.db.entities.time.TimePK;
 
-public class HalfHoursQueryBuilder
-		extends DefaultTimeQueryBuilder<HalfHoursQueryBuilder, HalfHours, TimePK>
-{
-
-}
+public class HalfHoursQueryBuilder extends DefaultTimeQueryBuilder<HalfHoursQueryBuilder, HalfHours, TimePK> {}

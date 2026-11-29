@@ -8,11 +8,10 @@ import jakarta.persistence.metamodel.Attribute;
 import java.util.UUID;
 
 public class RulesXResourceItemSecurityTokenQueryBuilder
-		extends QueryBuilderSecurities<RulesXResourceItemSecurityTokenQueryBuilder, RulesXResourceItemSecurityToken, UUID>
-{
-	@Override
-	protected Attribute getMyAttribute()
-	{
-		return RulesXResourceItemSecurityToken_.base;
-	}
+        extends QueryBuilderSecurities<
+                RulesXResourceItemSecurityTokenQueryBuilder, RulesXResourceItemSecurityToken, UUID> {
+    @Override
+    protected Attribute getMyAttribute() {
+        return RulesXResourceItemSecurityToken_.base;
+    }
 }

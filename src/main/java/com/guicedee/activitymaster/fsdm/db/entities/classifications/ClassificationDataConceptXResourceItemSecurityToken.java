@@ -28,62 +28,55 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClassificationDataConceptXResourceItemSecurityToken
-		extends WarehouseSecurityTable<ClassificationDataConceptXResourceItemSecurityToken, ClassificationDataConceptXResourceItemSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ClassificationDataConceptXResourceItemSecurityTokenID")
+        extends WarehouseSecurityTable<
+                ClassificationDataConceptXResourceItemSecurityToken,
+                ClassificationDataConceptXResourceItemSecurityTokenQueryBuilder,
+                UUID>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ClassificationDataConceptXResourceItemID",
-	            referencedColumnName = "ClassificationDataConceptXResourceItemID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private ClassificationDataConceptXResourceItem base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "ClassificationDataConceptXResourceItemSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "ClassificationDataConceptXResourceItemSecurityTokenID")
+    private java.util.UUID id;
 
-	
-	public ClassificationDataConceptXResourceItemSecurityToken setBase(ClassificationDataConceptXResourceItem base)
-	{
-		this.base = base;
-		return this;
-	}
+    @JoinColumn(
+            name = "ClassificationDataConceptXResourceItemID",
+            referencedColumnName = "ClassificationDataConceptXResourceItemID",
+            nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ClassificationDataConceptXResourceItem base;
 
-	public ClassificationDataConceptXResourceItem getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ClassificationDataConceptXResourceItemSecurityToken that = (ClassificationDataConceptXResourceItemSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    public String toString() {
+        return "ClassificationDataConceptXResourceItemSecurityToken(id=" + this.getId() + ", base=" + this.getBase()
+                + ")";
+    }
+
+    public ClassificationDataConceptXResourceItemSecurityToken setBase(ClassificationDataConceptXResourceItem base) {
+        this.base = base;
+        return this;
+    }
+
+    public ClassificationDataConceptXResourceItem getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ClassificationDataConceptXResourceItemSecurityToken that =
+                (ClassificationDataConceptXResourceItemSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

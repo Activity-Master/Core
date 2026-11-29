@@ -25,103 +25,86 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Product",
-        name = "ProductXResourceItem")
+@Table(schema = "Product", name = "ProductXResourceItem")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductXResourceItem
-        extends WarehouseClassificationRelationshipTable<Product,
-                                ResourceItem,
-                                ProductXResourceItem,
-                                ProductXResourceItemQueryBuilder,
-                                UUID,
-                                ProductXResourceItemSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                Product,
+                ResourceItem,
+                ProductXResourceItem,
+                ProductXResourceItemQueryBuilder,
+                UUID,
+                ProductXResourceItemSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ProductXResourceItemID")
-
+    @Column(nullable = false, name = "ProductXResourceItemID")
     private java.util.UUID id;
+
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductXResourceItemSecurityToken> securities;
-    @JoinColumn(name = "ProductID",
-            referencedColumnName = "ProductID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "ProductID", referencedColumnName = "ProductID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Product productID;
-    @JoinColumn(name = "ResourceItemID",
-            referencedColumnName = "ResourceItemID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "ResourceItemID", referencedColumnName = "ResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItem resourceItemID;
 
     @Override
-    public void configureSecurityEntity(ProductXResourceItemSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ProductXResourceItemSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<ProductXResourceItemSecurityToken> getSecurities()
-    {
+    public List<ProductXResourceItemSecurityToken> getSecurities() {
         return securities;
     }
 
-    public ProductXResourceItem setSecurities(List<ProductXResourceItemSecurityToken> securities)
-    {
+    public ProductXResourceItem setSecurities(List<ProductXResourceItemSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Product getProductID()
-    {
+    public Product getProductID() {
         return productID;
     }
 
-    public ProductXResourceItem setProductID(Product productID)
-    {
+    public ProductXResourceItem setProductID(Product productID) {
         this.productID = productID;
         return this;
     }
 
-    public ResourceItem getResourceItemID()
-    {
+    public ResourceItem getResourceItemID() {
         return resourceItemID;
     }
 
-    public ProductXResourceItem setResourceItemID(ResourceItem resourceItemID)
-    {
+    public ProductXResourceItem setResourceItemID(ResourceItem resourceItemID) {
         this.resourceItemID = resourceItemID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ProductXResourceItem that = (ProductXResourceItem) o;
@@ -129,20 +112,17 @@ public class ProductXResourceItem
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Product getPrimary()
-    {
+    public Product getPrimary() {
         return getProductID();
     }
 
     @Override
-    public ResourceItem getSecondary()
-    {
+    public ResourceItem getSecondary() {
         return getResourceItemID();
     }
 }

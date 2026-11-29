@@ -9,9 +9,5 @@ import com.guicedee.activitymaster.fsdm.db.entities.enterprise.Enterprise;
 
 import java.util.UUID;
 
-public class EnterpriseQueryBuilder
-		extends QueryBuilderCore<EnterpriseQueryBuilder, Enterprise, UUID>
-		implements IEnterpriseQueryBuilder<EnterpriseQueryBuilder, Enterprise>
-{
-
-}
+public class EnterpriseQueryBuilder extends QueryBuilderCore<EnterpriseQueryBuilder, Enterprise, UUID>
+        implements IEnterpriseQueryBuilder<EnterpriseQueryBuilder, Enterprise> {}

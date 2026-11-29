@@ -31,8 +31,7 @@ import static jakarta.persistence.FetchType.EAGER;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "ResourceItemType",
-        schema = "Resource")
+@Table(name = "ResourceItemType", schema = "Resource")
 @XmlRootElement
 @Cacheable
 @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
@@ -40,9 +39,7 @@ import static jakarta.persistence.FetchType.EAGER;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -50,88 +47,75 @@ import static jakarta.persistence.FetchType.EAGER;
 public class ResourceItemType
         extends WarehouseSCDTable<ResourceItemType, ResourceItemTypeQueryBuilder, UUID, ResourceItemTypeSecurityToken>
         implements IResourceItemType<ResourceItemType, ResourceItemTypeQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<ResourceItemType, ResourceItemTypeQueryBuilder, UUID>
-{
+                IWarehouseNameAndDescriptionTable<ResourceItemType, ResourceItemTypeQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ResourceItemTypeID")
+    @Column(nullable = false, name = "ResourceItemTypeID")
     @JsonValue
-
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 100)
-    @Column(nullable = false,
-            length = 100,
-            name = "ResourceItemTypeName")
+    @Size(min = 1, max = 100)
+    @Column(nullable = false, length = 100, name = "ResourceItemTypeName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Column(nullable = false,
-            name = "ResourceItemTypeDesc")
+    @Column(nullable = false, name = "ResourceItemTypeDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ResourceItemTypeSecurityToken> securities;
 
     @OneToMany(
             mappedBy = "resourceItemTypeID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ResourceItemXResourceItemType> involvedPartyXResourceItemTypeList;
 
-    public ResourceItemType(UUID resourceItemTypeID, String resourceItemTypeName, String resourceItemTypeDesc)
-    {
+    public ResourceItemType(UUID resourceItemTypeID, String resourceItemTypeName, String resourceItemTypeDesc) {
         id = resourceItemTypeID;
         name = resourceItemTypeName;
         description = resourceItemTypeDesc;
     }
 
     @Override
-    public void configureSecurityEntity(ResourceItemTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ResourceItemTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<ResourceItemTypeSecurityToken> getSecurities()
-    {
+    public List<ResourceItemTypeSecurityToken> getSecurities() {
         return securities;
     }
 
-    public ResourceItemType setSecurities(List<ResourceItemTypeSecurityToken> securities)
-    {
+    public ResourceItemType setSecurities(List<ResourceItemTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public List<ResourceItemXResourceItemType> getInvolvedPartyXResourceItemTypeList()
-    {
+    public List<ResourceItemXResourceItemType> getInvolvedPartyXResourceItemTypeList() {
         return involvedPartyXResourceItemTypeList;
     }
 
-    public ResourceItemType setInvolvedPartyXResourceItemTypeList(List<ResourceItemXResourceItemType> involvedPartyXResourceItemTypeList)
-    {
+    public ResourceItemType setInvolvedPartyXResourceItemTypeList(
+            List<ResourceItemXResourceItemType> involvedPartyXResourceItemTypeList) {
         this.involvedPartyXResourceItemTypeList = involvedPartyXResourceItemTypeList;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ResourceItemType that = (ResourceItemType) o;
@@ -139,39 +123,33 @@ public class ResourceItemType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
     @Override
-    public ResourceItemType setName(String name)
-    {
+    public ResourceItemType setName(String name) {
         this.name = name;
         return this;
     }
 
     @Override
-    public @NotNull String getDescription()
-    {
+    public @NotNull String getDescription() {
         return description;
     }
 
     @Override
-    public ResourceItemType setDescription(@NotNull String description)
-    {
+    public ResourceItemType setDescription(@NotNull String description) {
         this.description = description;
         return this;
     }

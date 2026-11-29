@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.geography;
 
 import com.fasterxml.jackson.annotation.*;
@@ -27,103 +26,84 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Geography", name = "GeographyXGeography")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class GeographyXGeography
-        extends WarehouseClassificationRelationshipTable<Geography,
-                                Geography,
-                                GeographyXGeography,
-                                GeographyXGeographyQueryBuilder,
-                                UUID,
-                                GeographyXGeographySecurityToken
-                                >
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                Geography,
+                Geography,
+                GeographyXGeography,
+                GeographyXGeographyQueryBuilder,
+                UUID,
+                GeographyXGeographySecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "GeographyXGeographyID")
-
+    @Column(nullable = false, name = "GeographyXGeographyID")
     private java.util.UUID id;
+
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<GeographyXGeographySecurityToken> securities;
 
-    @JoinColumn(name = "ParentGeographyID",
-            referencedColumnName = "GeographyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ParentGeographyID", referencedColumnName = "GeographyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Geography parentGeographyID;
-    @JoinColumn(name = "ChildGeographyID",
-            referencedColumnName = "GeographyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "ChildGeographyID", referencedColumnName = "GeographyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Geography childGeographyID;
 
     @Override
-    public void configureSecurityEntity(GeographyXGeographySecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(GeographyXGeographySecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<GeographyXGeographySecurityToken> getSecurities()
-    {
+    public List<GeographyXGeographySecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public GeographyXGeography setSecurities(List<GeographyXGeographySecurityToken> securities)
-    {
+    public GeographyXGeography setSecurities(List<GeographyXGeographySecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Geography getParentGeographyID()
-    {
+    public Geography getParentGeographyID() {
         return this.parentGeographyID;
     }
 
-    public GeographyXGeography setParentGeographyID(Geography parentGeographyID)
-    {
+    public GeographyXGeography setParentGeographyID(Geography parentGeographyID) {
         this.parentGeographyID = parentGeographyID;
         return this;
     }
 
-    public Geography getChildGeographyID()
-    {
+    public Geography getChildGeographyID() {
         return this.childGeographyID;
     }
 
-    public GeographyXGeography setChildGeographyID(Geography childGeographyID)
-    {
+    public GeographyXGeography setChildGeographyID(Geography childGeographyID) {
         this.childGeographyID = childGeographyID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         GeographyXGeography that = (GeographyXGeography) o;
@@ -131,20 +111,17 @@ public class GeographyXGeography
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Geography getPrimary()
-    {
+    public Geography getPrimary() {
         return getParentGeographyID();
     }
 
     @Override
-    public Geography getSecondary()
-    {
+    public Geography getSecondary() {
         return getChildGeographyID();
     }
 }

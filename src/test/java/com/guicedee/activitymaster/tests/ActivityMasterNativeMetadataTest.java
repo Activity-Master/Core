@@ -42,7 +42,8 @@ class ActivityMasterNativeMetadataTest {
                 .applySetting("hibernate.dialect", unit.dialect())
                 .applySetting("jakarta.persistence.validation.mode", unit.validation())
                 .applySetting("hibernate.boot.allow_jdbc_metadata_access", false)
-                .applySetting("hibernate.connection.provider_class",
+                .applySetting(
+                        "hibernate.connection.provider_class",
                         "org.hibernate.engine.jdbc.connections.internal.UserSuppliedConnectionProviderImpl")
                 .applySetting("hibernate.hbm2ddl.auto", "none")
                 .applySetting("hibernate.cache.use_second_level_cache", false)
@@ -101,8 +102,9 @@ class ActivityMasterNativeMetadataTest {
                     }
                 }
             }
-            assertTrue(fields.getOrDefault("com.guicedee.activitymaster.fsdm.db.entities.activeflag.ActiveFlag",
-                    Set.of()).contains("id"));
+            assertTrue(
+                    fields.getOrDefault("com.guicedee.activitymaster.fsdm.db.entities.activeflag.ActiveFlag", Set.of())
+                            .contains("id"));
             verifyOrGenerate("persistence-fields", fields);
             verifyOrGenerate("static-metamodel", metamodel);
         } finally {
@@ -119,7 +121,12 @@ class ActivityMasterNativeMetadataTest {
             assertEquals(1, units.getLength());
             var unit = (Element) units.item(0);
             assertEquals("ActivityMaster", unit.getAttribute("name"));
-            assertEquals("true", unit.getElementsByTagName("exclude-unlisted-classes").item(0).getTextContent().strip());
+            assertEquals(
+                    "true",
+                    unit.getElementsByTagName("exclude-unlisted-classes")
+                            .item(0)
+                            .getTextContent()
+                            .strip());
             var classes = new TreeSet<String>();
             var declarations = unit.getElementsByTagName("class");
             for (int i = 0; i < declarations.getLength(); i++) {
@@ -129,8 +136,13 @@ class ActivityMasterNativeMetadataTest {
             for (int i = 0; i < properties.getLength(); i++) {
                 var property = (Element) properties.item(i);
                 if ("hibernate.dialect".equals(property.getAttribute("name"))) {
-                    return new PersistenceUnit(classes, property.getAttribute("value"),
-                            unit.getElementsByTagName("validation-mode").item(0).getTextContent().strip());
+                    return new PersistenceUnit(
+                            classes,
+                            property.getAttribute("value"),
+                            unit.getElementsByTagName("validation-mode")
+                                    .item(0)
+                                    .getTextContent()
+                                    .strip());
                 }
             }
             throw new IllegalStateException("ActivityMaster persistence unit must declare its dialect");
@@ -143,7 +155,8 @@ class ActivityMasterNativeMetadataTest {
     }
 
     private static void collect(Property property, Class<?> type, Map<String, Set<String>> fields) {
-        if (property.getGetter(type).getMember() instanceof Field field && field.getDeclaringClass().getModule() == OWNER) {
+        if (property.getGetter(type).getMember() instanceof Field field
+                && field.getDeclaringClass().getModule() == OWNER) {
             add(fields, field.getDeclaringClass().getName(), field.getName());
         }
         if (property.getValue() instanceof Component embedded) {
@@ -165,13 +178,15 @@ class ActivityMasterNativeMetadataTest {
     }
 
     private static void verifyOrGenerate(String directory, Map<String, Set<String>> fields) throws IOException {
-        var entries = fields.entrySet().stream().map(entry -> {
-            var names = entry.getValue().stream()
-                    .map(name -> "        {\n          \"name\": \"%s\"\n        }".formatted(name))
-                    .toList();
-            return "    {\n      \"type\": \"%s\",\n      \"fields\": [\n%s\n      ]\n    }"
-                    .formatted(entry.getKey(), String.join(",\n", names));
-        }).toList();
+        var entries = fields.entrySet().stream()
+                .map(entry -> {
+                    var names = entry.getValue().stream()
+                            .map(name -> "        {\n          \"name\": \"%s\"\n        }".formatted(name))
+                            .toList();
+                    return "    {\n      \"type\": \"%s\",\n      \"fields\": [\n%s\n      ]\n    }"
+                            .formatted(entry.getKey(), String.join(",\n", names));
+                })
+                .toList();
         var json = "{\n  \"reflection\": [\n" + String.join(",\n", entries) + "\n  ]\n}\n";
         var resource = NATIVE_RESOURCES + directory + METADATA_FILE;
         var output = System.getProperty(OUTPUT_PROPERTY);

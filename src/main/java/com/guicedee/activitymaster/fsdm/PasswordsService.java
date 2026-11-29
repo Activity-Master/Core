@@ -27,9 +27,8 @@ package com.guicedee.activitymaster.fsdm;
  * <p>
  * See ReactivityMigrationGuide.md for more details on these rules.
  */
-
 import com.google.inject.Inject;
-//import com.google.inject.persist.Transactional;
+// import com.google.inject.persist.Transactional;
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.api.PasswordEncoder;
 import com.guicedee.activitymaster.fsdm.api.Passwords;
@@ -82,13 +81,13 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
      */
     private String encrypt(String toEncrypt, byte[] salt) {
         Passwords passwords = new Passwords();
-        //byte[] salt = saltString.getBytes();
-        //byte[] saltDecrypted = salt.getBytes();
+        // byte[] salt = saltString.getBytes();
+        // byte[] saltDecrypted = salt.getBytes();
         char[] pass = toEncrypt.toCharArray();
         byte[] passHashed = passwords.hash(pass, salt);
-        //String saltEncrypted = passwords.integerEncrypt(salt);
+        // String saltEncrypted = passwords.integerEncrypt(salt);
         String passEncrypted = passwords.integerEncrypt(passHashed);
-        //String passEncrypted = new String(passHashed);
+        // String passEncrypted = new String(passHashed);
         return passEncrypted;
     }
 
@@ -104,10 +103,12 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
     }
 
     @Override
-    public Uni<IInvolvedParty<?, ?>> findByUsername(Mutiny.StatelessSession session, String username, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> findByUsername(
+            Mutiny.StatelessSession session, String username, ISystems<?, ?> system, UUID... identityToken) {
         log.debug("Finding involved party by username: {}", username);
         var enterprise = system.getEnterprise();
-        return new InvolvedParty().builder(session)
+        return new InvolvedParty()
+                .builder(session)
                 .withEnterprise(enterprise)
                 .findByIdentificationType(IdentificationTypeUserName, username, system, identityToken)
                 .get()
@@ -116,33 +117,41 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public Uni<IInvolvedParty<?, ?>> findByUsernameAndPassword(Mutiny.StatelessSession session, String username, String password, ISystems<?, ?> system, boolean throwForNoUser, UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> findByUsernameAndPassword(
+            Mutiny.StatelessSession session,
+            String username,
+            String password,
+            ISystems<?, ?> system,
+            boolean throwForNoUser,
+            UUID... identityToken) {
         log.debug("Finding involved party by username and password: {}", username);
-        return (Uni)doesUsernameExist(session, username, system, identityToken)
+        return (Uni) doesUsernameExist(session, username, system, identityToken)
                 .chain(exists -> {
                     if (!exists) {
                         if (throwForNoUser) {
-                            return Uni.createFrom()
-                                    .failure(new SecurityAccessException("Invalid Username"));
+                            return Uni.createFrom().failure(new SecurityAccessException("Invalid Username"));
                         } else {
-                            return Uni.createFrom()
-                                    .nullItem();
+                            return Uni.createFrom().nullItem();
                         }
                     }
 
                     // Find involved party by username - identityToken already resolved by withActivityMaster
-                    return new InvolvedParty().builder(session)
+                    return new InvolvedParty()
+                            .builder(session)
                             .findByIdentificationType(IdentificationTypeUserName, username, system, identityToken)
                             .get()
                             .onItem()
                             .ifNull()
-                            .failWith(() -> new SecurityAccessException("Unable to find any Involved Party with that username"))
+                            .failWith(() ->
+                                    new SecurityAccessException("Unable to find any Involved Party with that username"))
                             .chain(foundPart -> {
                                 // Resolve the stored password credential (required for either format)
-                                return foundPart.findClassification(session, SecurityPassword, system, identityToken)
+                                return foundPart
+                                        .findClassification(session, SecurityPassword, system, identityToken)
                                         .onItem()
                                         .ifNull()
-                                        .failWith(() -> new SecurityAccessException("Involved Party does not have password credentials"))
+                                        .failWith(() -> new SecurityAccessException(
+                                                "Involved Party does not have password credentials"))
                                         .chain(passEntity -> {
                                             String stored = passEntity.getValue();
 
@@ -152,35 +161,56 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
                                                     return Uni.createFrom()
                                                             .failure(new SecurityAccessException("Password Incorrect"));
                                                 }
-                                                // Upgrade the work factor transparently if the stored hash is weaker than current policy
+                                                // Upgrade the work factor transparently if the stored hash is weaker
+                                                // than current policy
                                                 if (passwordEncoder.needsRehash(stored)) {
-                                                    log.info("Upgrading password work factor for involved party: {}", foundPart.getId());
-                                                    return addUpdateUsernamePassword(session, username, password,
-                                                            (IInvolvedParty<?, ?>) foundPart, system, identityToken)
+                                                    log.info(
+                                                            "Upgrading password work factor for involved party: {}",
+                                                            foundPart.getId());
+                                                    return addUpdateUsernamePassword(
+                                                                    session,
+                                                                    username,
+                                                                    password,
+                                                                    (IInvolvedParty<?, ?>) foundPart,
+                                                                    system,
+                                                                    identityToken)
                                                             .replaceWith((IInvolvedParty<?, ?>) foundPart);
                                                 }
-                                                return Uni.createFrom()
-                                                        .item((IInvolvedParty<?, ?>) foundPart);
+                                                return Uni.createFrom().item((IInvolvedParty<?, ?>) foundPart);
                                             }
 
-                                            // Legacy credential (PBKDF2-HMAC-SHA1 with separately stored salt) — verify then migrate
-                                            return foundPart.findClassification(session, SecurityPasswordSalt, system, identityToken)
+                                            // Legacy credential (PBKDF2-HMAC-SHA1 with separately stored salt) — verify
+                                            // then migrate
+                                            return foundPart
+                                                    .findClassification(
+                                                            session, SecurityPasswordSalt, system, identityToken)
                                                     .onItem()
                                                     .ifNull()
-                                                    .failWith(() -> new SecurityAccessException("Involved Party does not have salt credentials"))
+                                                    .failWith(() -> new SecurityAccessException(
+                                                            "Involved Party does not have salt credentials"))
                                                     .chain(saltEntity -> {
-                                                        byte[] salt = new Passwords().integerDecrypt(saltEntity.getValue());
+                                                        byte[] salt =
+                                                                new Passwords().integerDecrypt(saltEntity.getValue());
                                                         String legacyEncrypted = encrypt(password, salt);
 
                                                         if (!constantTimeEquals(legacyEncrypted, stored)) {
                                                             return Uni.createFrom()
-                                                                    .failure(new SecurityAccessException("Password Incorrect"));
+                                                                    .failure(new SecurityAccessException(
+                                                                            "Password Incorrect"));
                                                         }
 
-                                                        // Migration path: re-hash with the modern encoder on successful legacy login
-                                                        log.info("Migrating legacy password hash to modern format for involved party: {}", foundPart.getId());
-                                                        return addUpdateUsernamePassword(session, username, password,
-                                                                (IInvolvedParty<?, ?>) foundPart, system, identityToken)
+                                                        // Migration path: re-hash with the modern encoder on successful
+                                                        // legacy login
+                                                        log.info(
+                                                                "Migrating legacy password hash to modern format for involved party: {}",
+                                                                foundPart.getId());
+                                                        return addUpdateUsernamePassword(
+                                                                        session,
+                                                                        username,
+                                                                        password,
+                                                                        (IInvolvedParty<?, ?>) foundPart,
+                                                                        system,
+                                                                        identityToken)
                                                                 .replaceWith((IInvolvedParty<?, ?>) foundPart);
                                                     });
                                         });
@@ -191,16 +221,20 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
                 // and ActivityMaster REST resources, which execute inside the same call scope.
                 .call(found -> found == null
                         ? Uni.createFrom().voidItem()
-                        : authBridge.login(session, found, username, system, identityToken).replaceWithVoid());
+                        : authBridge
+                                .login(session, found, username, system, identityToken)
+                                .replaceWithVoid());
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public Uni<List<IInvolvedParty<?, ?>>> getAllUsers(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IInvolvedParty<?, ?>>> getAllUsers(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         // Stateless: project just the party ids (InvolvedParty is @Cacheable+eager → cannot hydrate the entity)
         // and prep detached parties wired to the enterprise, enough to drive the relationship reads downstream.
         var enterprise = system.getEnterprise();
-        return new InvolvedParty().builder(session)
+        return new InvolvedParty()
+                .builder(session)
                 .findByIdentificationType(IdentificationTypeUserName, null, system, identityToken)
                 .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedParty_.id)
                 .getAll(UUID.class)
@@ -219,26 +253,42 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public Uni<IInvolvedParty<?, ?>> addUpdateUsernamePassword(Mutiny.StatelessSession session, String username, String password, IInvolvedParty<?, ?> involvedParty, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> addUpdateUsernamePassword(
+            Mutiny.StatelessSession session,
+            String username,
+            String password,
+            IInvolvedParty<?, ?> involvedParty,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         log.debug("(stateless) Adding/updating username and password for involved party: {}", involvedParty.getId());
 
         String encoded = passwordEncoder.encode(password);
 
-        return (Uni) involvedParty.addOrUpdateClassification(session, SecurityPassword, (String) null, encoded, system, identityToken)
+        return (Uni) involvedParty
+                .addOrUpdateClassification(session, SecurityPassword, (String) null, encoded, system, identityToken)
                 .chain(() -> involvedPartyService.findInvolvedPartyIdentificationType(
                         session, IdentificationTypeUserName.toString(), system, identityToken))
                 .chain(identificationType -> involvedParty.addOrUpdateInvolvedPartyIdentificationType(
-                        session, NoClassification.toString(), identificationType, null, username, system, identityToken))
+                        session,
+                        NoClassification.toString(),
+                        identificationType,
+                        null,
+                        username,
+                        system,
+                        identityToken))
                 .replaceWith((IInvolvedParty<?, ?>) involvedParty)
                 .onFailure()
-                .invoke(error -> log.error("(stateless) Error adding/updating username and password: {}", error.getMessage(), error));
+                .invoke(error -> log.error(
+                        "(stateless) Error adding/updating username and password: {}", error.getMessage(), error));
     }
 
     @Override
-    public Uni<Boolean> doesUsernameExist(Mutiny.StatelessSession session, String username, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<Boolean> doesUsernameExist(
+            Mutiny.StatelessSession session, String username, ISystems<?, ?> system, UUID... identityToken) {
         log.debug("Checking if username exists: {}", username);
         var enterprise = system.getEnterprise();
-        return new InvolvedParty().builder(session)
+        return new InvolvedParty()
+                .builder(session)
                 .withEnterprise(enterprise)
                 .inActiveRange()
                 .inDateRange()
@@ -251,20 +301,32 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
-    public Uni<IInvolvedParty<?, ?>> createAdminAndCreatorUserForEnterprise(Mutiny.StatelessSession session, ISystems<?, ?> system, String adminUserName,
-                                                                            @NotNull String adminPassword, UUID existingLocalKey) {
+    public Uni<IInvolvedParty<?, ?>> createAdminAndCreatorUserForEnterprise(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            String adminUserName,
+            @NotNull String adminPassword,
+            UUID existingLocalKey) {
         log.debug("(stateless) Creating admin and creator user for enterprise: {}", system.getEnterpriseID());
         logProgress("Checking base administrator user", "The default user is being checked for compliance", 1);
 
         ISystemsService<?> systemsService = get(ISystemsService.class);
-        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise = system.getEnterprise();
+        final com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>
+                enterprise = system.getEnterprise();
 
-        return (Uni) systemsService.getSecurityIdentityToken(session, system)
-                .chain(identityToken -> get(SecurityTokenService.class).getAdministratorsFolder(session, system)
-                        .chain(administratorsGroup -> new InvolvedParty().builder(session)
-                                // Existence gate via scalar COUNT — never hydrate the @Cacheable+eager InvolvedParty on a stateless session.
+        return (Uni) systemsService
+                .getSecurityIdentityToken(session, system)
+                .chain(identityToken -> get(SecurityTokenService.class)
+                        .getAdministratorsFolder(session, system)
+                        .chain(administratorsGroup -> new InvolvedParty()
+                                .builder(session)
+                                // Existence gate via scalar COUNT — never hydrate the @Cacheable+eager InvolvedParty on
+                                // a stateless session.
                                 .withEnterprise(enterprise)
-                                .findByIdentificationType(IdentificationTypes.IdentificationTypeEnterpriseCreatorRole, adminUserName, system)
+                                .findByIdentificationType(
+                                        IdentificationTypes.IdentificationTypeEnterpriseCreatorRole,
+                                        adminUserName,
+                                        system)
                                 .getCount()
                                 .chain(count -> {
                                     if (count != null && count > 0L) {
@@ -272,70 +334,124 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
                                         return Uni.createFrom().nullItem();
                                     }
                                     Pair<String, String> pair = new Pair<>(
-                                            IdentificationTypes.IdentificationTypeEnterpriseCreatorRole.toString(), adminUserName);
+                                            IdentificationTypes.IdentificationTypeEnterpriseCreatorRole.toString(),
+                                            adminUserName);
                                     IInvolvedPartyService<?> service = get(IInvolvedPartyService.class);
                                     return (Uni) service.create(session, system, pair, true)
-                                            .chain(adminUser -> adminUser.addOrReuseInvolvedPartyIdentificationType(
-                                                            session, NoClassification.toString(),
+                                            .chain(adminUser -> adminUser
+                                                    .addOrReuseInvolvedPartyIdentificationType(
+                                                            session,
+                                                            NoClassification.toString(),
                                                             IdentificationTypeUserName.toString(),
-                                                            adminUserName, system, identityToken)
+                                                            adminUserName,
+                                                            system,
+                                                            identityToken)
                                                     .replaceWith(adminUser))
-                                            .chain(adminUser -> adminUser.addOrReuseInvolvedPartyType(
-                                                            session, NoClassification.toString(),
+                                            .chain(adminUser -> adminUser
+                                                    .addOrReuseInvolvedPartyType(
+                                                            session,
+                                                            NoClassification.toString(),
                                                             IPTypes.TypeIndividual.toString(),
-                                                            "Creator Individual", system, identityToken)
+                                                            "Creator Individual",
+                                                            system,
+                                                            identityToken)
                                                     .replaceWith(adminUser))
-                                            .chain(adminUser -> adminUser.addOrReuseInvolvedPartyNameType(
-                                                            session, NoClassification.toString(),
+                                            .chain(adminUser -> adminUser
+                                                    .addOrReuseInvolvedPartyNameType(
+                                                            session,
+                                                            NoClassification.toString(),
                                                             PreferredNameType.toString(),
-                                                            "Enterprise Creator", system, identityToken)
+                                                            "Enterprise Creator",
+                                                            system,
+                                                            identityToken)
                                                     .replaceWith(adminUser))
-                                            .chain(adminUser -> adminUser.addOrReuseInvolvedPartyNameType(
-                                                            session, NoClassification.toString(),
+                                            .chain(adminUser -> adminUser
+                                                    .addOrReuseInvolvedPartyNameType(
+                                                            session,
+                                                            NoClassification.toString(),
                                                             CommonNameType.toString(),
-                                                            "Enterprise Creator", system, identityToken)
+                                                            "Enterprise Creator",
+                                                            system,
+                                                            identityToken)
                                                     .replaceWith(adminUser))
-                                            .chain(adminUser -> adminUser.addOrReuseInvolvedPartyNameType(
-                                                            session, NoClassification.toString(),
+                                            .chain(adminUser -> adminUser
+                                                    .addOrReuseInvolvedPartyNameType(
+                                                            session,
+                                                            NoClassification.toString(),
                                                             FullNameType.toString(),
-                                                            "Enterprise Creator", system, identityToken)
+                                                            "Enterprise Creator",
+                                                            system,
+                                                            identityToken)
                                                     .replaceWith(adminUser))
-                                            .chain(adminUser -> adminUser.addOrReuseInvolvedPartyNameType(
-                                                            session, NoClassification.toString(),
+                                            .chain(adminUser -> adminUser
+                                                    .addOrReuseInvolvedPartyNameType(
+                                                            session,
+                                                            NoClassification.toString(),
                                                             FirstNameType.toString(),
-                                                            "Administrator", system, identityToken)
+                                                            "Administrator",
+                                                            system,
+                                                            identityToken)
                                                     .replaceWith(adminUser))
-                                            .chain(adminUser -> get(SecurityTokenService.class).create(
-                                                            session, SecurityTokenClassifications.Identity.toString(),
+                                            .chain(adminUser -> get(SecurityTokenService.class)
+                                                    .create(
+                                                            session,
+                                                            SecurityTokenClassifications.Identity.toString(),
                                                             adminUserName,
                                                             "The creator of the enterprise",
                                                             system,
-                                                            (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>) administratorsGroup,
+                                                            (com.guicedee.activitymaster.fsdm.client.services.builders
+                                                                                    .warehouse.security.ISecurityToken<
+                                                                            ?, ?>)
+                                                                    administratorsGroup,
                                                             identityToken)
                                                     .chain(token -> adminUser.addOrReuseInvolvedPartyIdentificationType(
-                                                            session, NoClassification.toString(),
+                                                            session,
+                                                            NoClassification.toString(),
                                                             IdentificationTypes.IdentificationTypeUUID.toString(),
-                                                            token.getSecurityToken(), system, identityToken))
+                                                            token.getSecurityToken(),
+                                                            system,
+                                                            identityToken))
                                                     .replaceWith(adminUser))
-                                            .chain(adminUser -> adminUser.addOrReuseInvolvedPartyIdentificationType(
-                                                            session, NoClassification.toString(),
+                                            .chain(adminUser -> adminUser
+                                                    .addOrReuseInvolvedPartyIdentificationType(
+                                                            session,
+                                                            NoClassification.toString(),
                                                             IdentificationTypeEnterpriseCreatorRole.toString(),
-                                                            adminUserName, system, identityToken)
+                                                            adminUserName,
+                                                            system,
+                                                            identityToken)
                                                     .replaceWith(adminUser))
                                             .chain(adminUser -> addUpdateUsernamePassword(
-                                                    session, adminUserName, adminPassword, adminUser, system, identityToken))
-                                            // Provision the admin user's default security via the stateless per-row insert.
+                                                    session,
+                                                    adminUserName,
+                                                    adminPassword,
+                                                    adminUser,
+                                                    system,
+                                                    identityToken))
+                                            // Provision the admin user's default security via the stateless per-row
+                                            // insert.
                                             .chain(adminUser -> {
                                                 IActiveFlagService<?> afs = get(IActiveFlagService.class);
                                                 return get(SecurityTokenService.class)
                                                         .resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                        .chain(tokens -> afs.getActiveFlag(session, enterprise, identityToken)
-                                                                .chain(activeFlag -> ((com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable) adminUser)
-                                                                        .createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken)
-                                                                        .onFailure().recoverWithItem(0L)))
+                                                        .chain(tokens -> afs.getActiveFlag(
+                                                                        session, enterprise, identityToken)
+                                                                .chain(activeFlag -> ((com.guicedee.activitymaster.fsdm
+                                                                                        .client.services.builders
+                                                                                        .warehouse.base
+                                                                                        .IWarehouseCoreTable)
+                                                                                adminUser)
+                                                                        .createDefaultSecurity(
+                                                                                session,
+                                                                                system,
+                                                                                enterprise,
+                                                                                activeFlag,
+                                                                                tokens,
+                                                                                identityToken)
+                                                                        .onFailure()
+                                                                        .recoverWithItem(0L)))
                                                         .replaceWith(adminUser);
                                             });
                                 })));
     }
 }
-

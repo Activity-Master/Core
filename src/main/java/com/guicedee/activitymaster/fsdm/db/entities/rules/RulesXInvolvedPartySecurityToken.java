@@ -20,62 +20,48 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Rules", name = "RulesXInvolvedPartySecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXInvolvedPartySecurityToken
-        extends WarehouseSecurityTable<RulesXInvolvedPartySecurityToken, RulesXInvolvedPartySecurityTokenQueryBuilder, UUID>
-{
+        extends WarehouseSecurityTable<
+                RulesXInvolvedPartySecurityToken, RulesXInvolvedPartySecurityTokenQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXInvolvedPartySecurityTokenID")
-
+    @Column(nullable = false, name = "RulesXInvolvedPartySecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "RulesXInvolvedPartyID",
-            referencedColumnName = "RulesXInvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "RulesXInvolvedPartyID", referencedColumnName = "RulesXInvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private RulesXInvolvedParty base;
 
-    public String toString()
-    {
+    public String toString() {
         return "RulesXInvolvedPartySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public RulesXInvolvedParty getBase()
-    {
+    public RulesXInvolvedParty getBase() {
         return this.base;
     }
 
-    public RulesXInvolvedPartySecurityToken setBase(RulesXInvolvedParty base)
-    {
+    public RulesXInvolvedPartySecurityToken setBase(RulesXInvolvedParty base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof RulesXInvolvedPartySecurityToken))
-        {
+        if (!(o instanceof RulesXInvolvedPartySecurityToken)) {
             return false;
         }
         final RulesXInvolvedPartySecurityToken other = (RulesXInvolvedPartySecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -83,13 +69,11 @@ public class RulesXInvolvedPartySecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof RulesXInvolvedPartySecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

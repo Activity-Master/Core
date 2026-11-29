@@ -21,7 +21,6 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Rules", name = "RulesXRulesSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
@@ -29,55 +28,41 @@ import java.util.UUID;
 @AllArgsConstructor
 public class RulesXRulesSecurityToken
         extends WarehouseSecurityTable<RulesXRulesSecurityToken, RulesXRulesSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXRulesSecurityTokenID")
-
+    @Column(nullable = false, name = "RulesXRulesSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "RulesXRulesID",
-            referencedColumnName = "RulesXRulesID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "RulesXRulesID", referencedColumnName = "RulesXRulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private RulesXRules base;
 
-    public String toString()
-    {
+    public String toString() {
         return "RulesXRulesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public RulesXRules getBase()
-    {
+    public RulesXRules getBase() {
         return this.base;
     }
 
-    public RulesXRulesSecurityToken setBase(RulesXRules base)
-    {
+    public RulesXRulesSecurityToken setBase(RulesXRules base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof RulesXRulesSecurityToken))
-        {
+        if (!(o instanceof RulesXRulesSecurityToken)) {
             return false;
         }
         final RulesXRulesSecurityToken other = (RulesXRulesSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -85,13 +70,11 @@ public class RulesXRulesSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof RulesXRulesSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

@@ -84,18 +84,24 @@ public class TestActivityMasterRelationshipSecurity {
         // Provision the enterprise on the stateless pipeline (no bridge). createNewEnterprise creates the
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the canonical security groups/folders + default security. Idempotent: create when absent.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for Relationship Security Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     /** Resolved shared context for a single test. */
@@ -108,26 +114,29 @@ public class TestActivityMasterRelationshipSecurity {
 
     private Ctx provision() {
         final Ctx ctx = new Ctx();
-        sessionFactory.withStatelessTransaction(session -> {
-            IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-            ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
-            IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
-            return es.getEnterprise(session, TestEnterprise.name())
-                    .chain(ent -> {
-                        ctx.enterprise = (IEnterprise<?, ?>) ent;
-                        return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
-                    })
-                    .chain(sys -> {
-                        ctx.system = (ISystems<?, ?>) sys;
-                        return afs.getActiveFlag(session, ctx.enterprise);
-                    })
-                    .chain(af -> {
-                        ctx.activeFlag = (IActiveFlag<?, ?>) af;
-                        return ss.getSecurityIdentityToken(session, ctx.system);
-                    })
-                    .invoke(token -> ctx.systemToken = token)
-                    .replaceWithVoid();
-        }).await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> {
+                    IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
+                    ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
+                    IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
+                    return es.getEnterprise(session, TestEnterprise.name())
+                            .chain(ent -> {
+                                ctx.enterprise = (IEnterprise<?, ?>) ent;
+                                return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
+                            })
+                            .chain(sys -> {
+                                ctx.system = (ISystems<?, ?>) sys;
+                                return afs.getActiveFlag(session, ctx.enterprise);
+                            })
+                            .chain(af -> {
+                                ctx.activeFlag = (IActiveFlag<?, ?>) af;
+                                return ss.getSecurityIdentityToken(session, ctx.system);
+                            })
+                            .invoke(token -> ctx.systemToken = token)
+                            .replaceWithVoid();
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertNotNull(ctx.systemToken, "The system identity token must resolve");
         return ctx;
     }
@@ -136,14 +145,20 @@ public class TestActivityMasterRelationshipSecurity {
     private void assertLinkSecured(Ctx ctx, IWarehouseCoreTable<?, ?, ?, ?> link, String what) {
         assertNotNull(link, what + " link must have been created");
 
-        Long count = sessionFactory.withStatelessTransaction(link::countDefaultSecurity
-        ).await().atMost(Duration.ofMinutes(1));
-        assertEquals((long) RESTRICTED_SECURITY_ROWS_PER_RECORD, count,
-                what + " link must carry exactly " + RESTRICTED_SECURITY_ROWS_PER_RECORD + " secure-by-default (restricted) security rows");
+        Long count = sessionFactory
+                .withStatelessTransaction(link::countDefaultSecurity)
+                .await()
+                .atMost(Duration.ofMinutes(1));
+        assertEquals(
+                (long) RESTRICTED_SECURITY_ROWS_PER_RECORD,
+                count,
+                what + " link must carry exactly " + RESTRICTED_SECURITY_ROWS_PER_RECORD
+                        + " secure-by-default (restricted) security rows");
 
-        Boolean canRead = sessionFactory.withStatelessTransaction(session ->
-                link.canRead(session, ctx.system, ctx.systemToken)
-        ).await().atMost(Duration.ofMinutes(1));
+        Boolean canRead = sessionFactory
+                .withStatelessTransaction(session -> link.canRead(session, ctx.system, ctx.systemToken))
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertTrue(canRead, what + " link must be READABLE by the system identity token once secured");
     }
 
@@ -154,18 +169,34 @@ public class TestActivityMasterRelationshipSecurity {
         final String runId = Long.toHexString(System.nanoTime());
         final Object[] linkHolder = new Object[1];
 
-        sessionFactory.withStatelessTransaction(session -> {
-            IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
-            // primary owns the capability; secondary is the classification it links to (by name).
-            return cs.create(session, "RelSecPrimary_" + runId, "relationship primary",
-                            EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, ctx.system)
-                    .chain(primary -> cs.create(session, "RelSecSecondary_" + runId, "relationship secondary",
-                                    EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, ctx.system)
-                            .chain(secondary -> ((Classification) primary)
-                                    .addClassification(session, secondary.getName(), "link-value", ctx.system, ctx.systemToken)))
-                    .invoke(link -> linkHolder[0] = link)
-                    .replaceWithVoid();
-        }).await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> {
+                    IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
+                    // primary owns the capability; secondary is the classification it links to (by name).
+                    return cs.create(
+                                    session,
+                                    "RelSecPrimary_" + runId,
+                                    "relationship primary",
+                                    EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                    ctx.system)
+                            .chain(primary -> cs.create(
+                                            session,
+                                            "RelSecSecondary_" + runId,
+                                            "relationship secondary",
+                                            EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                            ctx.system)
+                                    .chain(secondary -> ((Classification) primary)
+                                            .addClassification(
+                                                    session,
+                                                    secondary.getName(),
+                                                    "link-value",
+                                                    ctx.system,
+                                                    ctx.systemToken)))
+                            .invoke(link -> linkHolder[0] = link)
+                            .replaceWithVoid();
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertLinkSecured(ctx, (IWarehouseCoreTable<?, ?, ?, ?>) linkHolder[0], "ClassificationXClassification");
     }
@@ -181,33 +212,47 @@ public class TestActivityMasterRelationshipSecurity {
         // Tx1: create the primary classification and a fully-persisted resource item (with its type).
         // Done in its own transaction so the link operation below starts from already-committed rows —
         // exactly how addResourceItem is used in practice (the secondary already exists).
-        sessionFactory.withStatelessTransaction(session -> {
-            IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
-            IResourceItemService<?> ris = IGuiceContext.get(IResourceItemService.class);
-            final String resTypeName = "RelSecResType_" + runId;
-            return cs.create(session, "RelSecRiPrimary_" + runId, "resource-item link primary",
-                            EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, ctx.system)
-                    .invoke(primary -> refs[0] = primary)
-                    .chain(primary -> ris.createType(session, resTypeName, "relationship security resource type", ctx.system)
-                            .chain(type -> ris.create(session, resTypeName, "resource-data-" + runId, ctx.system)))
-                    .invoke(resourceItem -> refs[1] = resourceItem)
-                    .replaceWithVoid();
-        }).await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> {
+                    IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
+                    IResourceItemService<?> ris = IGuiceContext.get(IResourceItemService.class);
+                    final String resTypeName = "RelSecResType_" + runId;
+                    return cs.create(
+                                    session,
+                                    "RelSecRiPrimary_" + runId,
+                                    "resource-item link primary",
+                                    EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                    ctx.system)
+                            .invoke(primary -> refs[0] = primary)
+                            .chain(primary -> ris.createType(
+                                            session, resTypeName, "relationship security resource type", ctx.system)
+                                    .chain(type ->
+                                            ris.create(session, resTypeName, "resource-data-" + runId, ctx.system)))
+                            .invoke(resourceItem -> refs[1] = resourceItem)
+                            .replaceWithVoid();
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertNotNull(refs[0], "primary classification must be created");
         assertNotNull(refs[1], "resource item must be created");
 
         // Tx2: link the (committed) resource item via the previously-broken IManageResourceItems capability.
-        sessionFactory.withStatelessTransaction(session -> {
-            Classification primary = (Classification) refs[0];
-            var resourceItem = (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.resourceitem.IResourceItem<?, ?>) refs[1];
-            return primary.addResourceItem(session, null, resourceItem, "ri-link-value", ctx.system, ctx.systemToken)
-                    .invoke(link -> linkHolder[0] = link)
-                    .replaceWithVoid();
-        }).await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(
+                        session -> {
+                            Classification primary = (Classification) refs[0];
+                            var resourceItem = (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse
+                                                    .resourceitem.IResourceItem<
+                                            ?, ?>)
+                                    refs[1];
+                            return primary.addResourceItem(
+                                            session, null, resourceItem, "ri-link-value", ctx.system, ctx.systemToken)
+                                    .invoke(link -> linkHolder[0] = link)
+                                    .replaceWithVoid();
+                        })
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertLinkSecured(ctx, (IWarehouseCoreTable<?, ?, ?, ?>) linkHolder[0], "ClassificationXResourceItem");
     }
 }
-
-
-

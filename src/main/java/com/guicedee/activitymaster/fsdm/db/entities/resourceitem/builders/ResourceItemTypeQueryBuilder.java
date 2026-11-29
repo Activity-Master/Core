@@ -8,9 +8,7 @@ import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemTyp
 import java.util.UUID;
 
 public class ResourceItemTypeQueryBuilder
-		extends QueryBuilderSCD<ResourceItemTypeQueryBuilder, ResourceItemType, UUID,ResourceItemTypeSecurityTokenQueryBuilder>
-		implements IResourceItemTypeQueryBuilder<ResourceItemTypeQueryBuilder, ResourceItemType>,
-		           IQueryBuilderNamesAndDescriptions<ResourceItemTypeQueryBuilder,ResourceItemType,java.util.UUID>
-{
-
-}
+        extends QueryBuilderSCD<
+                ResourceItemTypeQueryBuilder, ResourceItemType, UUID, ResourceItemTypeSecurityTokenQueryBuilder>
+        implements IResourceItemTypeQueryBuilder<ResourceItemTypeQueryBuilder, ResourceItemType>,
+                IQueryBuilderNamesAndDescriptions<ResourceItemTypeQueryBuilder, ResourceItemType, java.util.UUID> {}

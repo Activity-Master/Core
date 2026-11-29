@@ -14,7 +14,6 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -29,63 +28,47 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddressXAddressSecurityToken
-		extends WarehouseSecurityTable<AddressXAddressSecurityToken, AddressXAddressSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "AddressXAddressSecurityTokenID")
+        extends WarehouseSecurityTable<AddressXAddressSecurityToken, AddressXAddressSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "AddressXAddressID",
-	            referencedColumnName = "AddressXAddressID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private AddressXAddress base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "AddressXAddressSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "AddressXAddressSecurityTokenID")
+    private java.util.UUID id;
 
-	
-	public AddressXAddressSecurityToken setBase(AddressXAddress base)
-	{
-		this.base = base;
-		return this;
-	}
+    @JoinColumn(name = "AddressXAddressID", referencedColumnName = "AddressXAddressID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private AddressXAddress base;
 
-	
-	public AddressXAddress getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		AddressXAddressSecurityToken that = (AddressXAddressSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    public String toString() {
+        return "AddressXAddressSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public AddressXAddressSecurityToken setBase(AddressXAddress base) {
+        this.base = base;
+        return this;
+    }
+
+    public AddressXAddress getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        AddressXAddressSecurityToken that = (AddressXAddressSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

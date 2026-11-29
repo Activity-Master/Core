@@ -27,88 +27,71 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Rules", name = "RulesXClassification")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXClassification
-        extends WarehouseClassificationRelationshipTable<Rules,
-                                Classification,
-                                RulesXClassification,
-                                RulesXClassificationQueryBuilder,
-                                UUID,
-                                RulesXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                Rules,
+                Classification,
+                RulesXClassification,
+                RulesXClassificationQueryBuilder,
+                UUID,
+                RulesXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXClassificationID")
-
+    @Column(nullable = false, name = "RulesXClassificationID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "RulesID",
-            referencedColumnName = "RulesID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Rules rulesID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(RulesXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(RulesXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-
-    public Rules getRulesID()
-    {
+    public Rules getRulesID() {
         return this.rulesID;
     }
 
-    public RulesXClassification setRulesID(Rules rulesID)
-    {
+    public RulesXClassification setRulesID(Rules rulesID) {
         this.rulesID = rulesID;
         return this;
     }
 
-    public List<RulesXClassificationSecurityToken> getSecurities()
-    {
+    public List<RulesXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public RulesXClassification setSecurities(List<RulesXClassificationSecurityToken> securities)
-    {
+    public RulesXClassification setSecurities(List<RulesXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         RulesXClassification that = (RulesXClassification) o;
@@ -116,20 +99,17 @@ public class RulesXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Rules getPrimary()
-    {
+    public Rules getPrimary() {
         return getRulesID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getSecondary();
     }
 }

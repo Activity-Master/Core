@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.geography;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -14,7 +13,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -23,61 +21,52 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Geography", name = "GeographyXClassificationSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class GeographyXClassificationSecurityToken
-        extends WarehouseSecurityTable<GeographyXClassificationSecurityToken, GeographyXClassificationSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                GeographyXClassificationSecurityToken, GeographyXClassificationSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "GeographyXClassificationSecurityTokenID")
-
+    @Column(nullable = false, name = "GeographyXClassificationSecurityTokenID")
     private java.util.UUID id;
-    @JoinColumn(name = "GeographyXClassificationID",
+
+    @JoinColumn(
+            name = "GeographyXClassificationID",
             referencedColumnName = "GeographyXClassificationID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private GeographyXClassification base;
 
-    public String toString()
-    {
+    public String toString() {
         return "GeographyXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public GeographyXClassification getBase()
-    {
+    public GeographyXClassification getBase() {
         return this.base;
     }
 
-    public GeographyXClassificationSecurityToken setBase(GeographyXClassification base)
-    {
+    public GeographyXClassificationSecurityToken setBase(GeographyXClassification base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof GeographyXClassificationSecurityToken))
-        {
+        if (!(o instanceof GeographyXClassificationSecurityToken)) {
             return false;
         }
         final GeographyXClassificationSecurityToken other = (GeographyXClassificationSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -85,13 +74,11 @@ public class GeographyXClassificationSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof GeographyXClassificationSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

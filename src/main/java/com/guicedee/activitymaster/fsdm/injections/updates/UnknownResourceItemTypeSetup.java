@@ -21,26 +21,26 @@ import static com.guicedee.activitymaster.fsdm.client.services.ISystemsService.A
  */
 @SortedUpdate(sortOrder = -201, taskCount = 1)
 @Log4j2
-public class UnknownResourceItemTypeSetup implements ISystemUpdate
-{
-	@Inject
-	private ISystemsService<?> systemsService;
+public class UnknownResourceItemTypeSetup implements ISystemUpdate {
+    @Inject
+    private ISystemsService<?> systemsService;
 
-	@Inject
-	private IResourceItemService<?> resourceItemService;
+    @Inject
+    private IResourceItemService<?> resourceItemService;
 
-	/** Stateless twin of {@link #update(Mutiny.StatelessSession, IEnterprise)}. */
-	@Override
-	public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-	{
-		log.info("Creating 'Unknown' resource item type (stateless)");
-		logProgress("Resource Items", "Loading Unknown Resource Item Type...", 1);
+    /** Stateless twin of {@link #update(Mutiny.StatelessSession, IEnterprise)}. */
+    @Override
+    public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+        log.info("Creating 'Unknown' resource item type (stateless)");
+        logProgress("Resource Items", "Loading Unknown Resource Item Type...", 1);
 
-		return systemsService.findSystem(session, enterprise, ActivityMasterSystemName)
-				.chain(activityMasterSystem ->
-						resourceItemService.createType(session, ResourceItemTypes.Unknown, activityMasterSystem))
-				.map(result -> true)
-				.onFailure()
-				.invoke(error -> log.error("Error creating 'Unknown' resource item type (stateless): {}", error.getMessage(), error));
-	}
+        return systemsService
+                .findSystem(session, enterprise, ActivityMasterSystemName)
+                .chain(activityMasterSystem ->
+                        resourceItemService.createType(session, ResourceItemTypes.Unknown, activityMasterSystem))
+                .map(result -> true)
+                .onFailure()
+                .invoke(error -> log.error(
+                        "Error creating 'Unknown' resource item type (stateless): {}", error.getMessage(), error));
+    }
 }

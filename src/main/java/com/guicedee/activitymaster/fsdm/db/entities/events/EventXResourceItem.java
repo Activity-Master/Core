@@ -26,104 +26,83 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Event", name = "EventXResourceItem")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXResourceItem
-        extends WarehouseClassificationRelationshipTable<Event,
-                                ResourceItem,
-                                EventXResourceItem,
-                                EventXResourceItemQueryBuilder,
-                                UUID,
-                                EventXResourceItemSecurityToken
-                                >
-{
+        extends WarehouseClassificationRelationshipTable<
+                Event,
+                ResourceItem,
+                EventXResourceItem,
+                EventXResourceItemQueryBuilder,
+                UUID,
+                EventXResourceItemSecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXResourceItemID")
-
+    @Column(nullable = false, name = "EventXResourceItemID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXResourceItemSecurityToken> securities;
-    @JoinColumn(name = "EventID",
-            referencedColumnName = "EventID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
 
+    @JoinColumn(name = "EventID", referencedColumnName = "EventID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Event eventID;
-    @JoinColumn(name = "ResourceItemID",
-            referencedColumnName = "ResourceItemID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "ResourceItemID", referencedColumnName = "ResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItem resourceItemID;
 
     @Override
-    public void configureSecurityEntity(EventXResourceItemSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(EventXResourceItemSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<EventXResourceItemSecurityToken> getSecurities()
-    {
+    public List<EventXResourceItemSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public EventXResourceItem setSecurities(List<EventXResourceItemSecurityToken> securities)
-    {
+    public EventXResourceItem setSecurities(List<EventXResourceItemSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Event getEventID()
-    {
+    public Event getEventID() {
         return this.eventID;
     }
 
-    public EventXResourceItem setEventID(Event eventID)
-    {
+    public EventXResourceItem setEventID(Event eventID) {
         this.eventID = eventID;
         return this;
     }
 
-    public ResourceItem getResourceItemID()
-    {
+    public ResourceItem getResourceItemID() {
         return this.resourceItemID;
     }
 
-    public EventXResourceItem setResourceItemID(ResourceItem resourceItemID)
-    {
+    public EventXResourceItem setResourceItemID(ResourceItem resourceItemID) {
         this.resourceItemID = resourceItemID;
         return this;
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventXResourceItem that = (EventXResourceItem) o;
@@ -131,20 +110,17 @@ public class EventXResourceItem
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Event getPrimary()
-    {
+    public Event getPrimary() {
         return getEventID();
     }
 
     @Override
-    public ResourceItem getSecondary()
-    {
+    public ResourceItem getSecondary() {
         return getResourceItemID();
     }
 }

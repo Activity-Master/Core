@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.arrangement;
 
 import com.fasterxml.jackson.annotation.*;
@@ -32,104 +31,85 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementXClassification
-		extends WarehouseClassificationRelationshipTable<Arrangement,
-                                Classification,
-                                ArrangementXClassification,
-                                ArrangementXClassificationQueryBuilder,
-                                UUID,
-                                ArrangementXClassificationSecurityToken
-                                >
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementXClassificationID")
+        extends WarehouseClassificationRelationshipTable<
+                Arrangement,
+                Classification,
+                ArrangementXClassification,
+                ArrangementXClassificationQueryBuilder,
+                UUID,
+                ArrangementXClassificationSecurityToken>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	@JoinColumn(name = "ArrangementID",
-	            referencedColumnName = "ArrangementID",
-	            nullable = false)
-	
-	private Arrangement arrangementID;
-	
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<ArrangementXClassificationSecurityToken> securities;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@Override
-	public void configureSecurityEntity(ArrangementXClassificationSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementXClassificationID")
+    private java.util.UUID id;
 
-	public ArrangementXClassification setArrangementID(Arrangement arrangementID)
-	{
-		this.arrangementID = arrangementID;
-		return this;
-	}
-	
-	public ArrangementXClassification setSecurities(List<ArrangementXClassificationSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	@Override
-	public Arrangement getPrimary()
-	{
-		return getArrangementID();
-	}
-	
-	@Override
-	public Classification getSecondary()
-	{
-		return getClassificationID();
-	}
-	
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "ArrangementID", referencedColumnName = "ArrangementID", nullable = false)
+    private Arrangement arrangementID;
 
-	public Arrangement getArrangementID()
-	{
-		return arrangementID;
-	}
-	
-	public List<ArrangementXClassificationSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementXClassification that = (ArrangementXClassification) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ArrangementXClassificationSecurityToken> securities;
+
+    @Override
+    public void configureSecurityEntity(ArrangementXClassificationSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public ArrangementXClassification setArrangementID(Arrangement arrangementID) {
+        this.arrangementID = arrangementID;
+        return this;
+    }
+
+    public ArrangementXClassification setSecurities(List<ArrangementXClassificationSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    @Override
+    public Arrangement getPrimary() {
+        return getArrangementID();
+    }
+
+    @Override
+    public Classification getSecondary() {
+        return getClassificationID();
+    }
+
+    public Arrangement getArrangementID() {
+        return arrangementID;
+    }
+
+    public List<ArrangementXClassificationSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementXClassification that = (ArrangementXClassification) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

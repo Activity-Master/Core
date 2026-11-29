@@ -79,6 +79,7 @@ public class TestActivityMasterStatelessEnterprise {
 
     /** Resolved once in {@link #setup()} from the stateful provisioning, used as the parity baseline. */
     private UUID enterpriseId;
+
     private UUID activityMasterSystemId;
 
     @BeforeAll
@@ -102,18 +103,25 @@ public class TestActivityMasterStatelessEnterprise {
         newEnt.setName(TestEnterprise.name());
         newEnt.setDescription("Enterprise for Stateless Lifecycle Testing");
 
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.createNewEnterprise(ss, newEnt)
-                        .chain(e -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .createNewEnterprise(ss, newEnt)
+                        .chain(e -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(5));
+                .await()
+                .atMost(Duration.ofMinutes(5));
 
         // Capture the baseline (enterprise id + Activity Master system id) via stateless reads.
-        Object[] baseline = sessionFactory.withStatelessTransaction(session ->
-                enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
-                                .map(sys -> new Object[]{ent.getId(), ((ISystems<?, ?>) sys).getId()}))
-        ).await().atMost(Duration.ofMinutes(1));
+        Object[] baseline = sessionFactory
+                .withStatelessTransaction(session -> enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                                .map(sys -> new Object[] {ent.getId(), ((ISystems<?, ?>) sys).getId()})))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         enterpriseId = (UUID) baseline[0];
         activityMasterSystemId = (UUID) baseline[1];
@@ -125,12 +133,15 @@ public class TestActivityMasterStatelessEnterprise {
     @Order(1)
     public void getEnterpriseByName_stateless_matchesStateful() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-        IEnterprise<?, ?> ent = sessionFactory.withStatelessSession(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-        ).await().atMost(Duration.ofMinutes(1));
+        IEnterprise<?, ?> ent = sessionFactory
+                .withStatelessSession(session -> es.getEnterprise(session, TestEnterprise.name()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(ent, "Stateless getEnterprise(name) must resolve the enterprise");
-        assertEquals(enterpriseId, ent.getId(),
+        assertEquals(
+                enterpriseId,
+                ent.getId(),
                 "Stateless getEnterprise(name) must return the same id as the stateful path");
     }
 
@@ -138,9 +149,10 @@ public class TestActivityMasterStatelessEnterprise {
     @Order(2)
     public void getEnterpriseByUuid_stateless_matchesStateful() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-        IEnterprise<?, ?> ent = sessionFactory.withStatelessSession(session ->
-                es.getEnterprise(session, enterpriseId)
-        ).await().atMost(Duration.ofMinutes(1));
+        IEnterprise<?, ?> ent = sessionFactory
+                .withStatelessSession(session -> es.getEnterprise(session, enterpriseId))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(ent, "Stateless getEnterprise(uuid) must resolve the enterprise");
         assertEquals(enterpriseId, ent.getId(), "Stateless getEnterprise(uuid) must return the requested row");
@@ -152,15 +164,21 @@ public class TestActivityMasterStatelessEnterprise {
     public void create_stateless_isIdempotent() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
 
-        UUID firstId = sessionFactory.withStatelessTransaction(session ->
-                es.create(session, TestEnterprise.name(), TestEnterprise.name()).map(e -> (UUID) e.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+        UUID firstId = sessionFactory
+                .withStatelessTransaction(session -> es.create(session, TestEnterprise.name(), TestEnterprise.name())
+                        .map(e -> (UUID) e.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        UUID secondId = sessionFactory.withStatelessTransaction(session ->
-                es.create(session, TestEnterprise.name(), TestEnterprise.name()).map(e -> (UUID) e.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+        UUID secondId = sessionFactory
+                .withStatelessTransaction(session -> es.create(session, TestEnterprise.name(), TestEnterprise.name())
+                        .map(e -> (UUID) e.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(enterpriseId, firstId,
+        assertEquals(
+                enterpriseId,
+                firstId,
                 "Stateless create must find-or-return the already-provisioned enterprise, not a new row");
         assertEquals(firstId, secondId, "Stateless create must be idempotent across calls (no duplicate row)");
     }
@@ -171,13 +189,15 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
 
-        Boolean[] result = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.doesSystemExist(session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
-                                .chain(exists -> ss.doesSystemExist(session, (IEnterprise<?, ?>) ent,
-                                                "No Such System " + UUID.randomUUID())
-                                        .map(missing -> new Boolean[]{exists, missing})))
-        ).await().atMost(Duration.ofMinutes(1));
+        Boolean[] result = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> ss.doesSystemExist(
+                                        session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
+                                .chain(exists -> ss.doesSystemExist(
+                                                session, (IEnterprise<?, ?>) ent, "No Such System " + UUID.randomUUID())
+                                        .map(missing -> new Boolean[] {exists, missing}))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertTrue(result[0], "Stateless doesSystemExist must report the Activity Master system as installed");
         assertFalse(result[1], "Stateless doesSystemExist must report a non-existent system as absent");
@@ -189,12 +209,15 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
 
-        UUID statelessAmId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.getActivityMasterId(session, (IEnterprise<?, ?>) ent))
-        ).await().atMost(Duration.ofMinutes(1));
+        UUID statelessAmId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> ss.getActivityMasterId(session, (IEnterprise<?, ?>) ent)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(activityMasterSystemId, statelessAmId,
+        assertEquals(
+                activityMasterSystemId,
+                statelessAmId,
                 "Stateless getActivityMasterId must resolve the same system id as the stateful path");
     }
 
@@ -204,13 +227,16 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
 
-        UUID statelessFoundId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.findSystemId(session, (IEnterprise<?, ?>) ent,
-                                ISystemsService.ActivityMasterSystemName))
-        ).await().atMost(Duration.ofMinutes(1));
+        UUID statelessFoundId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> ss.findSystemId(
+                                session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(activityMasterSystemId, statelessFoundId,
+        assertEquals(
+                activityMasterSystemId,
+                statelessFoundId,
                 "Stateless findSystemId must resolve the same Activity Master system id as the stateful path");
     }
 
@@ -227,13 +253,17 @@ public class TestActivityMasterStatelessEnterprise {
     public void startNewEnterprise_statelessEntry_completesFullProcess() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
 
-        IEnterprise<?, ?> result = sessionFactory.openStatelessSession()
+        IEnterprise<?, ?> result = sessionFactory
+                .openStatelessSession()
                 .chain(ss -> es.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin")
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(3));
+                .await()
+                .atMost(Duration.ofMinutes(3));
 
         assertNotNull(result, "Stateless-entry startNewEnterprise must complete and return the enterprise");
-        assertEquals(enterpriseId, result.getId(),
+        assertEquals(
+                enterpriseId,
+                result.getId(),
                 "Stateless-entry startNewEnterprise must resolve the provisioned enterprise");
     }
 
@@ -250,19 +280,23 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
 
-        ISystems<?, ?> prepped = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.findSystem(session, (IEnterprise<?, ?>) ent,
-                                ISystemsService.ActivityMasterSystemName))
-        ).await().atMost(Duration.ofMinutes(1));
+        ISystems<?, ?> prepped = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> ss.findSystem(
+                                session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(prepped, "Stateless findSystem must return a prepped detached Systems");
-        assertEquals(activityMasterSystemId, prepped.getId(),
-                "Prepped Systems id must match the stateful baseline");
-        assertEquals(ISystemsService.ActivityMasterSystemName, prepped.getName(),
+        assertEquals(activityMasterSystemId, prepped.getId(), "Prepped Systems id must match the stateful baseline");
+        assertEquals(
+                ISystemsService.ActivityMasterSystemName,
+                prepped.getName(),
                 "Prepped Systems must carry its own name from the scalar projection");
         assertNotNull(prepped.getEnterprise(), "Prepped Systems must have its enterprise reference wired");
-        assertEquals(enterpriseId, prepped.getEnterprise().getId(),
+        assertEquals(
+                enterpriseId,
+                prepped.getEnterprise().getId(),
                 "Prepped Systems enterprise reference must be the supplied parameter");
     }
 
@@ -280,26 +314,32 @@ public class TestActivityMasterStatelessEnterprise {
         IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
 
         // Stateful baseline: managed session resolve of the identity-type classification.
-        IClassification<?, ?> stateful = sessionFactory.withStatelessSession(session ->
-                session.withTransaction(tx ->
-                        es.getEnterprise(session, TestEnterprise.name())
+        IClassification<?, ?> stateful = sessionFactory
+                .withStatelessSession(session ->
+                        session.withTransaction(tx -> es.getEnterprise(session, TestEnterprise.name())
                                 .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                                .chain(sys -> cs.getIdentityType(session, (ISystems<?, ?>) sys)))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .chain(sys -> cs.getIdentityType(session, (ISystems<?, ?>) sys))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(stateful, "Stateful identity-type classification must resolve (baseline)");
 
         // Stateless prepped path: prepped system → prepped classification, all on one stateless unit.
-        IClassification<?, ?> prepped = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        IClassification<?, ?> prepped = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> cs.getIdentityType(session, (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> cs.getIdentityType(session, (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(prepped, "Stateless getIdentityType must return a prepped detached Classification");
-        assertEquals(stateful.getId(), prepped.getId(),
+        assertEquals(
+                stateful.getId(),
+                prepped.getId(),
                 "Stateless prepped classification id must match the stateful baseline");
-        assertEquals(stateful.getName(), prepped.getName(),
+        assertEquals(
+                stateful.getName(),
+                prepped.getName(),
                 "Stateless prepped classification must carry its own name from the scalar projection");
     }
 
@@ -318,26 +358,32 @@ public class TestActivityMasterStatelessEnterprise {
         ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
 
         // Stateful baseline: managed session resolve of the Administrators folder token.
-        ISecurityToken<?, ?> stateful = sessionFactory.withStatelessSession(session ->
-                session.withTransaction(tx ->
-                        es.getEnterprise(session, TestEnterprise.name())
+        ISecurityToken<?, ?> stateful = sessionFactory
+                .withStatelessSession(session ->
+                        session.withTransaction(tx -> es.getEnterprise(session, TestEnterprise.name())
                                 .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                                .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys)))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(stateful, "Stateful Administrators folder token must resolve (baseline)");
 
         // Stateless prepped path: prepped system → prepped folder token, all on one stateless unit.
-        ISecurityToken<?, ?> prepped = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        ISecurityToken<?, ?> prepped = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(prepped, "Stateless getAdministratorsFolder must return a prepped detached SecurityToken");
-        assertEquals(stateful.getId(), prepped.getId(),
+        assertEquals(
+                stateful.getId(),
+                prepped.getId(),
                 "Stateless prepped Administrators token id must match the stateful baseline");
-        assertEquals(stateful.getName(), prepped.getName(),
+        assertEquals(
+                stateful.getName(),
+                prepped.getName(),
                 "Stateless prepped Administrators token must carry its own name from the scalar projection");
     }
 
@@ -359,19 +405,27 @@ public class TestActivityMasterStatelessEnterprise {
         ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
         IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
 
-        Long inserted = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Long inserted = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent)
                                 .chain(sys -> afs.getActiveFlag(session, (IEnterprise<?, ?>) ent)
                                         .chain(af -> sts.resolveDefaultGroupFolderTokens(session, (ISystems<?, ?>) sys)
                                                 .chain(tokens -> {
-                                                    IWarehouseCoreTable<?, ?, ?, ?> core = (IWarehouseCoreTable<?, ?, ?, ?>) sys;
-                                                    return core.createDefaultSecurity(session, (ISystems<?, ?>) sys,
-                                                            (IEnterprise<?, ?>) ent, (IActiveFlag<?, ?>) af, tokens);
-                                                }))))
-        ).await().atMost(Duration.ofMinutes(2));
+                                                    IWarehouseCoreTable<?, ?, ?, ?> core =
+                                                            (IWarehouseCoreTable<?, ?, ?, ?>) sys;
+                                                    return core.createDefaultSecurity(
+                                                            session,
+                                                            (ISystems<?, ?>) sys,
+                                                            (IEnterprise<?, ?>) ent,
+                                                            (IActiveFlag<?, ?>) af,
+                                                            tokens);
+                                                })))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        assertEquals(7L, inserted,
+        assertEquals(
+                7L,
+                inserted,
                 "Fully stateless createDefaultSecurity must insert the seven canonical grant rows on one stateless unit");
     }
 
@@ -391,36 +445,45 @@ public class TestActivityMasterStatelessEnterprise {
 
         final String name = "StatelessCls_" + Long.toHexString(System.nanoTime());
 
-        IClassification<?, ?> created = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        IClassification<?, ?> created = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> cs.create(session, name, "stateless created classification", (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(2));
+                        .chain(sys ->
+                                cs.create(session, name, "stateless created classification", (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(created, "Stateless create must return the classification");
         assertNotNull(created.getId(), "Stateless-created classification must have an id assigned on insert");
         assertEquals(name, created.getName(), "Stateless-created classification name must match");
 
         // Idempotent: a second create returns the already-existing row (same id), never a duplicate.
-        UUID secondId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID secondId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> cs.create(session, name, "stateless created classification", (ISystems<?, ?>) sys))
-                        .map(c -> (UUID) c.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys ->
+                                cs.create(session, name, "stateless created classification", (ISystems<?, ?>) sys))
+                        .map(c -> (UUID) c.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(created.getId(), secondId,
+        assertEquals(
+                created.getId(),
+                secondId,
                 "Stateless create must be idempotent — second call returns the same id, not a duplicate");
 
         // Findable afterwards via the prepped stateless read.
-        UUID foundId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID foundId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, name, (ISystems<?, ?>) sys))
-                        .map(c -> (UUID) c.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+                        .map(c -> (UUID) c.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(created.getId(), foundId,
+        assertEquals(
+                created.getId(),
+                foundId,
                 "Stateless-created classification must be findable with the same id via the prepped read");
     }
 
@@ -441,20 +504,22 @@ public class TestActivityMasterStatelessEnterprise {
         RulesSystem rules = IGuiceContext.get(RulesSystem.class);
 
         // Run the system's defaults end-to-end on a single stateless transaction.
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> rules.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         // Verify both rule classifications resolve afterwards via the prepped stateless read.
-        Object[] ids = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] ids = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, "Rules", (ISystems<?, ?>) sys)
                                 .chain(rulesCl -> cs.find(session, "RulesType", (ISystems<?, ?>) sys)
-                                        .map(rulesType -> new Object[]{rulesCl.getId(), rulesType.getId()})))
-        ).await().atMost(Duration.ofMinutes(1));
+                                        .map(rulesType -> new Object[] {rulesCl.getId(), rulesType.getId()}))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(ids[0], "Rules classification must resolve after stateless createDefaults");
         assertNotNull(ids[1], "RulesType classification must resolve after stateless createDefaults");
@@ -477,13 +542,14 @@ public class TestActivityMasterStatelessEnterprise {
         final String parentName = "SlParent_" + hex;
         final String childName = "SlChild_" + hex;
 
-        UUID[] ids = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID[] ids = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.create(session, parentName, parentName, (ISystems<?, ?>) sys)
                                 .chain(parent -> cs.create(session, childName, childName, (ISystems<?, ?>) sys, parent)
-                                        .map(child -> new UUID[]{(UUID) parent.getId(), (UUID) child.getId()})))
-        ).await().atMost(Duration.ofMinutes(2));
+                                        .map(child -> new UUID[] {(UUID) parent.getId(), (UUID) child.getId()}))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(ids[0], "Fresh parent classification must be created");
         assertNotNull(ids[1], "Fresh child classification must be created");
@@ -504,20 +570,22 @@ public class TestActivityMasterStatelessEnterprise {
         IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
         ProductsSystem products = IGuiceContext.get(ProductsSystem.class);
 
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> products.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        Object[] ids = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] ids = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, "Products", (ISystems<?, ?>) sys)
                                 .chain(p -> cs.find(session, "ProductGroup", (ISystems<?, ?>) sys)
                                         .chain(pg -> cs.find(session, "ProductBaseCost", (ISystems<?, ?>) sys)
-                                                .map(pbc -> new Object[]{p.getId(), pg.getId(), pbc.getId()}))))
-        ).await().atMost(Duration.ofMinutes(1));
+                                                .map(pbc -> new Object[] {p.getId(), pg.getId(), pbc.getId()})))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(ids[0], "Products classification must resolve after stateless createDefaults");
         assertNotNull(ids[1], "ProductGroup classification must resolve after stateless createDefaults");
@@ -538,19 +606,25 @@ public class TestActivityMasterStatelessEnterprise {
         IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
         ClassificationsSystem classifications = IGuiceContext.get(ClassificationsSystem.class);
 
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> classifications.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> classifications
+                                .createDefaults(session, (IEnterprise<?, ?>) ent)
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        Object[] ids = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] ids = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, DefaultClassifications.Security.toString(), (ISystems<?, ?>) sys)
-                                .chain(sec -> cs.find(session, SystemsClassifications.SystemIdentity.toString(), (ISystems<?, ?>) sys)
-                                        .map(ident -> new Object[]{sec.getId(), ident.getId()})))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .chain(sec -> cs.find(
+                                                session,
+                                                SystemsClassifications.SystemIdentity.toString(),
+                                                (ISystems<?, ?>) sys)
+                                        .map(ident -> new Object[] {sec.getId(), ident.getId()}))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(ids[0], "Security classification must resolve after stateless createDefaults");
         assertNotNull(ids[1], "SystemIdentity classification must resolve after stateless createDefaults");
@@ -571,19 +645,22 @@ public class TestActivityMasterStatelessEnterprise {
         IInvolvedPartyService<?> ips = IGuiceContext.get(IInvolvedPartyService.class);
         InvolvedPartySystem ipSystem = IGuiceContext.get(InvolvedPartySystem.class);
 
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ipSystem.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(3));
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(3));
 
-        Object[] ids = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] ids = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> ips.createType(session, (ISystems<?, ?>) sys, IPTypes.TypeIndividual, "x")
-                                .chain(t -> ips.createNameType(session, NameTypes.FirstNameType, "x", (ISystems<?, ?>) sys)
-                                        .map(n -> new Object[]{t.getId(), n.getId()})))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .chain(t -> ips.createNameType(
+                                                session, NameTypes.FirstNameType, "x", (ISystems<?, ?>) sys)
+                                        .map(n -> new Object[] {t.getId(), n.getId()}))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(ids[0], "InvolvedParty Type must resolve after stateless createDefaults");
         assertNotNull(ids[1], "InvolvedParty NameType must resolve after stateless createDefaults");
@@ -604,20 +681,24 @@ public class TestActivityMasterStatelessEnterprise {
         IResourceItemService<?> ris = IGuiceContext.get(IResourceItemService.class);
         EventsSystem events = IGuiceContext.get(EventsSystem.class);
 
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> events.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(3));
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(3));
 
-        Object[] ids = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] ids = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, "LogItemTypes", (ISystems<?, ?>) sys)
                                 .chain(lit -> cs.find(session, "EventStatus", (ISystems<?, ?>) sys)
-                                        .chain(esCl -> ris.createType(session, "LogItem", "An attached log item", (ISystems<?, ?>) sys)
-                                                .map(rt -> new Object[]{lit.getId(), esCl.getId(), rt.getId()}))))
-        ).await().atMost(Duration.ofMinutes(1));
+                                        .chain(esCl -> ris.createType(
+                                                        session, "LogItem", "An attached log item", (ISystems<?, ?>)
+                                                                sys)
+                                                .map(rt -> new Object[] {lit.getId(), esCl.getId(), rt.getId()})))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(ids[0], "LogItemTypes classification must resolve after stateless createDefaults");
         assertNotNull(ids[1], "EventStatus classification must resolve after stateless createDefaults");
@@ -636,16 +717,19 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         SystemsSystem sys = IGuiceContext.get(SystemsSystem.class);
 
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> sys.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        UUID amId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.findSystemId(session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName))
-        ).await().atMost(Duration.ofMinutes(1));
+        UUID amId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> ss.findSystemId(
+                                session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(amId, "Activity Master system must resolve after stateless SystemsSystem.createDefaults");
     }
@@ -661,16 +745,18 @@ public class TestActivityMasterStatelessEnterprise {
         IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
         ActiveFlagSystem afSystem = IGuiceContext.get(ActiveFlagSystem.class);
 
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> afSystem.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        IActiveFlag<?, ?> active = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> afs.getActiveFlag(session, (IEnterprise<?, ?>) ent))
-        ).await().atMost(Duration.ofMinutes(1));
+        IActiveFlag<?, ?> active = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> afs.getActiveFlag(session, (IEnterprise<?, ?>) ent)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(active, "Active flag must resolve after stateless ActiveFlagSystem.createDefaults");
         assertNotNull(active.getId(), "Resolved Active flag must have an id");
@@ -689,21 +775,26 @@ public class TestActivityMasterStatelessEnterprise {
         ClassificationsDataConceptService dcs = IGuiceContext.get(ClassificationsDataConceptService.class);
         ClassificationsDataConceptSystem dcSystem = IGuiceContext.get(ClassificationsDataConceptSystem.class);
 
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> dcSystem.createDefaults(session, (IEnterprise<?, ?>) ent)
-                                .replaceWith(Uni.createFrom().voidItem()))
-        ).await().atMost(Duration.ofMinutes(3));
+                                .replaceWith(Uni.createFrom().voidItem())))
+                .await()
+                .atMost(Duration.ofMinutes(3));
 
-        Object concept = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object concept = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> dcs.find(session,
-                                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName.classificationValue(),
-                                (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> dcs.find(
+                                session,
+                                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName
+                                        .classificationValue(),
+                                (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertNotNull(concept, "A data concept must resolve after stateless ClassificationsDataConceptSystem.createDefaults");
+        assertNotNull(
+                concept, "A data concept must resolve after stateless ClassificationsDataConceptSystem.createDefaults");
     }
 
     /**
@@ -725,23 +816,30 @@ public class TestActivityMasterStatelessEnterprise {
         ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
         SecurityTokenSystem secSystem = IGuiceContext.get(SecurityTokenSystem.class);
 
-        sessionFactory.openStatelessSession()
+        sessionFactory
+                .openStatelessSession()
                 .chain(stateless -> es.getEnterprise(stateless, TestEnterprise.name())
                         .chain(ent -> secSystem.createDefaults(stateless, (IEnterprise<?, ?>) ent))
                         .eventually(stateless::close))
-                .await().atMost(Duration.ofMinutes(3));
+                .await()
+                .atMost(Duration.ofMinutes(3));
 
         // The canonical group/folder tokens must resolve after the genuinely-stateless bootstrap.
-        Object[] tokens = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] tokens = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys)
                                 .chain(admin -> sts.getEveryoneGroup(session, (ISystems<?, ?>) sys)
-                                        .map(everyone -> new Object[]{admin, everyone})))
-        ).await().atMost(Duration.ofMinutes(1));
+                                        .map(everyone -> new Object[] {admin, everyone}))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertNotNull(tokens[0], "Administrators folder token must resolve after stateless (no-bridge) SecurityTokenSystem.createDefaults");
-        assertNotNull(tokens[1], "Everyone group token must resolve after stateless (no-bridge) SecurityTokenSystem.createDefaults");
+        assertNotNull(
+                tokens[0],
+                "Administrators folder token must resolve after stateless (no-bridge) SecurityTokenSystem.createDefaults");
+        assertNotNull(
+                tokens[1],
+                "Everyone group token must resolve after stateless (no-bridge) SecurityTokenSystem.createDefaults");
     }
 
     /**
@@ -764,23 +862,29 @@ public class TestActivityMasterStatelessEnterprise {
         // Create the classification + tag the Activity Master system with it, twice (idempotency), each on a
         // single stateless unit of work.
         for (int i = 0; i < 2; i++) {
-            sessionFactory.withStatelessTransaction(session ->
-                    es.getEnterprise(session, TestEnterprise.name())
+            sessionFactory
+                    .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                             .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                             .chain(sys -> cs.create(session, clsName, clsName, (ISystems<?, ?>) sys)
-                                    .chain(cl -> sys.addOrReuseClassification(session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys)))
-            ).await().atMost(Duration.ofMinutes(2));
+                                    .chain(cl -> sys.addOrReuseClassification(
+                                            session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys))))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
         }
 
         // Exactly one active link must exist (find-or-insert is idempotent) — counted on a stateless session
         // via the stateless numberOfClassifications mixin (scalar getCount, no canRead gating).
-        Long count = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Long count = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sys.numberOfClassifications(session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> sys.numberOfClassifications(
+                                session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(1L, count,
+        assertEquals(
+                1L,
+                count,
                 "Stateless addOrReuseClassification must insert exactly one link and be idempotent (no duplicate on re-tag)");
     }
 
@@ -800,34 +904,44 @@ public class TestActivityMasterStatelessEnterprise {
         final String clsName = "SlArchive_" + Long.toHexString(System.nanoTime());
 
         // Create the classification + tag the Activity Master system with it.
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.create(session, clsName, clsName, (ISystems<?, ?>) sys)
-                                .chain(cl -> sys.addOrReuseClassification(session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys)))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .chain(cl -> sys.addOrReuseClassification(
+                                        session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        Long before = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Long before = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sys.numberOfClassifications(session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> sys.numberOfClassifications(
+                                session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertEquals(1L, before, "Active tag link must exist before archive");
 
         // Archive (close) the active link on a stateless session.
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sys.archiveClassification(session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> sys.archiveClassification(
+                                session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        Long after = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Long after = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sys.numberOfClassifications(session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> sys.numberOfClassifications(
+                                session, clsName, sys.getId().toString(), (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(0L, after,
+        assertEquals(
+                0L,
+                after,
                 "Stateless archiveClassification must close the active link (in-active-range count drops to zero)");
     }
 
@@ -850,34 +964,39 @@ public class TestActivityMasterStatelessEnterprise {
         final String valB = "valB_" + Long.toHexString(System.nanoTime());
 
         // Create the classification + tag the system with value A.
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.create(session, clsName, clsName, (ISystems<?, ?>) sys)
-                                .chain(cl -> sys.addOrReuseClassification(session, clsName, valA, (ISystems<?, ?>) sys)))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .chain(cl ->
+                                        sys.addOrReuseClassification(session, clsName, valA, (ISystems<?, ?>) sys))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        Long aBefore = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Long aBefore = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sys.numberOfClassifications(session, clsName, valA, (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> sys.numberOfClassifications(session, clsName, valA, (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
         assertEquals(1L, aBefore, "Value-A link must exist before update");
 
         // Update the link to value B (retire A, insert B) on a stateless session.
-        sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sys.updateClassification(session, clsName, valB, (ISystems<?, ?>) sys))
-        ).await().atMost(Duration.ofMinutes(1));
+                        .chain(sys -> sys.updateClassification(session, clsName, valB, (ISystems<?, ?>) sys)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        Object[] counts = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] counts = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> sys.numberOfClassifications(session, clsName, valA, (ISystems<?, ?>) sys)
                                 .chain(a -> sys.numberOfClassifications(session, clsName, valB, (ISystems<?, ?>) sys)
-                                        .map(b -> new Object[]{a, b})))
-        ).await().atMost(Duration.ofMinutes(1));
+                                        .map(b -> new Object[] {a, b}))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertEquals(0L, counts[0], "Stateless updateClassification must retire the old value-A active link");
         assertEquals(1L, counts[1], "Stateless updateClassification must insert a fresh value-B active link");
@@ -892,19 +1011,27 @@ public class TestActivityMasterStatelessEnterprise {
     @Test
     @Order(26)
     public void withActivityMasterStateless_resolvesScopedContext() {
-        Object[] resolved = com.guicedee.activitymaster.fsdm.client.services.SessionUtils.<Object[]>withActivityMasterStateless(
-                TestEnterprise.name(), ISystemsService.ActivityMasterSystemName, tuple -> {
-                    Mutiny.StatelessSession session = tuple.getItem1();
-                    IEnterprise<?, ?> ent = tuple.getItem2();
-                    ISystems<?, ?> sys = tuple.getItem3();
-                    UUID[] tokens = tuple.getItem4();
-                    assertNotNull(session, "Stateless withActivityMaster must supply a stateless session");
-                    return Uni.createFrom().item(new Object[]{ent.getId(), sys.getId(),
-                            tokens != null && tokens.length > 0 ? tokens[0] : null});
-                }).await().atMost(Duration.ofMinutes(1));
+        Object[] resolved =
+                com.guicedee.activitymaster.fsdm.client.services.SessionUtils.<Object[]>withActivityMasterStateless(
+                                TestEnterprise.name(), ISystemsService.ActivityMasterSystemName, tuple -> {
+                                    Mutiny.StatelessSession session = tuple.getItem1();
+                                    IEnterprise<?, ?> ent = tuple.getItem2();
+                                    ISystems<?, ?> sys = tuple.getItem3();
+                                    UUID[] tokens = tuple.getItem4();
+                                    assertNotNull(
+                                            session, "Stateless withActivityMaster must supply a stateless session");
+                                    return Uni.createFrom().item(new Object[] {
+                                        ent.getId(), sys.getId(), tokens != null && tokens.length > 0 ? tokens[0] : null
+                                    });
+                                })
+                        .await()
+                        .atMost(Duration.ofMinutes(1));
 
         assertEquals(enterpriseId, resolved[0], "Stateless withActivityMaster must resolve the same enterprise id");
-        assertEquals(activityMasterSystemId, resolved[1], "Stateless withActivityMaster must resolve the Activity Master system id");
+        assertEquals(
+                activityMasterSystemId,
+                resolved[1],
+                "Stateless withActivityMaster must resolve the Activity Master system id");
         assertNotNull(resolved[2], "Stateless withActivityMaster must supply the system's own identity token");
     }
 
@@ -920,17 +1047,22 @@ public class TestActivityMasterStatelessEnterprise {
         final String name = "SlWAM_" + Long.toHexString(System.nanoTime());
 
         UUID created = com.guicedee.activitymaster.fsdm.client.services.SessionUtils.<UUID>withSystemAndTokenStateless(
-                TestEnterprise.name(), ISystemsService.ActivityMasterSystemName, tuple ->
-                        cs.create(tuple.getItem1(), name, "stateless WAM classification", tuple.getItem3())
-                                .map(c -> (UUID) c.getId())
-        ).await().atMost(Duration.ofMinutes(2));
+                        TestEnterprise.name(),
+                        ISystemsService.ActivityMasterSystemName,
+                        tuple -> cs.create(tuple.getItem1(), name, "stateless WAM classification", tuple.getItem3())
+                                .map(c -> (UUID) c.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(created, "Stateless withSystemAndToken create must assign an id");
 
         UUID foundId = com.guicedee.activitymaster.fsdm.client.services.SessionUtils.<UUID>withSystemAndTokenStateless(
-                TestEnterprise.name(), ISystemsService.ActivityMasterSystemName, tuple ->
-                        cs.find(tuple.getItem1(), name, tuple.getItem3()).map(c -> (UUID) c.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+                        TestEnterprise.name(),
+                        ISystemsService.ActivityMasterSystemName,
+                        tuple -> cs.find(tuple.getItem1(), name, tuple.getItem3())
+                                .map(c -> (UUID) c.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertEquals(created, foundId, "Stateless withSystemAndToken write must commit and be findable");
     }
@@ -949,26 +1081,35 @@ public class TestActivityMasterStatelessEnterprise {
         IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
 
         // System id by name (stateless native SQL) must equal the stateful baseline.
-        UUID statelessSysId = sessionFactory.withStatelessTransaction(session ->
-                ss.resolveSystemIdByName(session, enterpriseId, ISystemsService.ActivityMasterSystemName)
-        ).await().atMost(Duration.ofMinutes(1));
-        assertEquals(activityMasterSystemId, statelessSysId,
+        UUID statelessSysId = sessionFactory
+                .withStatelessTransaction(session ->
+                        ss.resolveSystemIdByName(session, enterpriseId, ISystemsService.ActivityMasterSystemName))
+                .await()
+                .atMost(Duration.ofMinutes(1));
+        assertEquals(
+                activityMasterSystemId,
+                statelessSysId,
                 "Stateless resolveSystemIdByName must resolve the Activity Master system id");
 
         // Create a fresh classification, then resolve its id by name on a stateless session.
         final String clsName = "SlResolve_" + Long.toHexString(System.nanoTime());
-        UUID createdId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID createdId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.create(session, clsName, clsName, (ISystems<?, ?>) sys))
-                        .map(c -> (UUID) c.getId())
-        ).await().atMost(Duration.ofMinutes(2));
+                        .map(c -> (UUID) c.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
-        UUID resolvedId = sessionFactory.withStatelessTransaction(session ->
-                cs.resolveClassificationIdByName(session, enterpriseId, null, null, clsName)
-        ).await().atMost(Duration.ofMinutes(1));
+        UUID resolvedId = sessionFactory
+                .withStatelessTransaction(
+                        session -> cs.resolveClassificationIdByName(session, enterpriseId, null, null, clsName))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(createdId, resolvedId,
+        assertEquals(
+                createdId,
+                resolvedId,
                 "Stateless resolveClassificationIdByName must resolve the freshly-created classification id");
     }
 
@@ -990,22 +1131,31 @@ public class TestActivityMasterStatelessEnterprise {
         final String typeName = "SlProdType_" + hex;
         final String prodName = "SlProd_" + hex;
 
-        UUID productId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID productId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> ps.createProductType(session, typeName, "stateless product type", (ISystems<?, ?>) sys)
-                                .chain(pt -> ps.createProduct(session, typeName, prodName, "stateless product", "CODE-" + hex, (ISystems<?, ?>) sys)))
-                        .map(p -> (UUID) p.getId())
-        ).await().atMost(Duration.ofMinutes(2));
+                        .chain(sys -> ps.createProductType(
+                                        session, typeName, "stateless product type", (ISystems<?, ?>) sys)
+                                .chain(pt -> ps.createProduct(
+                                        session,
+                                        typeName,
+                                        prodName,
+                                        "stateless product",
+                                        "CODE-" + hex,
+                                        (ISystems<?, ?>) sys)))
+                        .map(p -> (UUID) p.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(productId, "Stateless createProduct must persist a product with an id");
 
-        UUID foundId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID foundId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> ps.findProduct(session, prodName, (ISystems<?, ?>) sys))
-                        .map(p -> (UUID) p.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+                        .map(p -> (UUID) p.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertEquals(productId, foundId, "Stateless-created product must be findable with the same id");
     }
@@ -1027,22 +1177,25 @@ public class TestActivityMasterStatelessEnterprise {
         final String typeName = "SlRuleType_" + hex;
         final String ruleName = "SlRule_" + hex;
 
-        Object[] result = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] result = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> rs.createRulesType(session, typeName, (ISystems<?, ?>) sys)
-                                .chain(rt -> rs.createRules(session, typeName, ruleName, "stateless rule", (ISystems<?, ?>) sys)
-                                        .map(r -> new Object[]{rt.getId(), r.getId()})))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .chain(rt -> rs.createRules(
+                                                session, typeName, ruleName, "stateless rule", (ISystems<?, ?>) sys)
+                                        .map(r -> new Object[] {rt.getId(), r.getId()}))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(result[0], "Stateless createRulesType must persist a rules type with an id");
         assertNotNull(result[1], "Stateless createRules must persist a rule with an id");
 
-        UUID foundId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID foundId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> rs.findRules(session, ruleName, (IEnterprise<?, ?>) ent))
-                        .map(r -> (UUID) r.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+                        .map(r -> (UUID) r.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertEquals(result[1], foundId, "Stateless-created rule must be findable with the same id");
     }
@@ -1069,34 +1222,41 @@ public class TestActivityMasterStatelessEnterprise {
         final String nameB = "SlScopeB_" + hex;
 
         // Each create runs on its OWN stateless transaction (independent sessions) → safe to run in parallel.
-        Uni<UUID> createA = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys)
-                                .chain(scope -> cs.createScopeRestricted(session, nameA, nameA, null, (ISystems<?, ?>) sys, null, null, (ISecurityToken<?, ?>) scope)))
-                        .map(c -> (UUID) c.getId()));
+        Uni<UUID> createA = sessionFactory.withStatelessTransaction(session -> es.getEnterprise(
+                        session, TestEnterprise.name())
+                .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
+                .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys)
+                        .chain(scope -> cs.createScopeRestricted(
+                                session, nameA, nameA, null, (ISystems<?, ?>) sys, null, null, (ISecurityToken<?, ?>)
+                                        scope)))
+                .map(c -> (UUID) c.getId()));
 
-        Uni<UUID> createB = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys)
-                                .chain(scope -> cs.createScopeRestricted(session, nameB, nameB, null, (ISystems<?, ?>) sys, null, null, (ISecurityToken<?, ?>) scope)))
-                        .map(c -> (UUID) c.getId()));
+        Uni<UUID> createB = sessionFactory.withStatelessTransaction(session -> es.getEnterprise(
+                        session, TestEnterprise.name())
+                .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
+                .chain(sys -> sts.getAdministratorsFolder(session, (ISystems<?, ?>) sys)
+                        .chain(scope -> cs.createScopeRestricted(
+                                session, nameB, nameB, null, (ISystems<?, ?>) sys, null, null, (ISecurityToken<?, ?>)
+                                        scope)))
+                .map(c -> (UUID) c.getId()));
 
         io.smallrye.mutiny.tuples.Tuple2<UUID, UUID> ids =
-                Uni.combine().all().unis(createA, createB).asTuple()
-                        .await().atMost(Duration.ofMinutes(2));
+                Uni.combine().all().unis(createA, createB).asTuple().await().atMost(Duration.ofMinutes(2));
 
         assertNotNull(ids.getItem1(), "Parallel scope-restricted classification A must persist with an id");
         assertNotNull(ids.getItem2(), "Parallel scope-restricted classification B must persist with an id");
-        assertNotEquals(ids.getItem1(), ids.getItem2(), "The two parallel scope-restricted classifications must be distinct rows");
-        Object[] found = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        assertNotEquals(
+                ids.getItem1(),
+                ids.getItem2(),
+                "The two parallel scope-restricted classifications must be distinct rows");
+        Object[] found = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, nameA, (ISystems<?, ?>) sys)
                                 .chain(a -> cs.find(session, nameB, (ISystems<?, ?>) sys)
-                                        .map(b -> new Object[]{a.getId(), b.getId()})))
-        ).await().atMost(Duration.ofMinutes(1));
+                                        .map(b -> new Object[] {a.getId(), b.getId()}))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(found[0], "Scope-restricted classification A must be findable after the parallel creates");
         assertNotNull(found[1], "Scope-restricted classification B must be findable after the parallel creates");
@@ -1120,18 +1280,21 @@ public class TestActivityMasterStatelessEnterprise {
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlFindType_" + hex;
 
-        UUID typeId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID typeId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                        .chain(sys -> ps.createProductType(session, typeName, "stateless find type", (ISystems<?, ?>) sys))
-                        .map(pt -> (UUID) pt.getId())
-        ).await().atMost(Duration.ofMinutes(2));
+                        .chain(sys ->
+                                ps.createProductType(session, typeName, "stateless find type", (ISystems<?, ?>) sys))
+                        .map(pt -> (UUID) pt.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertNotNull(typeId, "Stateless createProductType must return an id");
 
         // Must complete (previously hung on the @Cacheable ProductType hydrate) and resolve the prepped type.
-        var found = sessionFactory.withStatelessTransaction(session ->
-                ps.findType(session, typeId)
-        ).await().atMost(Duration.ofMinutes(1));
+        var found = sessionFactory
+                .withStatelessTransaction(session -> ps.findType(session, typeId))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(found, "findType(StatelessSession, id) must resolve the product type");
         assertEquals(typeId, found.getId(), "findType must resolve the same product type id");
@@ -1150,28 +1313,32 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
 
-        UUID classificationId = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        UUID classificationId = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.getIdentityType(session, (ISystems<?, ?>) sys))
-                        .map(c -> (UUID) c.getId())
-        ).await().atMost(Duration.ofMinutes(1));
+                        .map(c -> (UUID) c.getId()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        Object[] first = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] first = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, classificationId, (ISystems<?, ?>) sys)
-                                .map(c -> new Object[]{c.getId(), c.getName()}))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .map(c -> new Object[] {c.getId(), c.getName()})))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        Object[] second = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] second = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.find(session, classificationId, (ISystems<?, ?>) sys)
-                                .map(c -> new Object[]{c.getId(), c.getName()}))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .map(c -> new Object[] {c.getId(), c.getName()})))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertEquals(classificationId, first[0], "First stateless classification id lookup must resolve the requested id");
+        assertEquals(
+                classificationId, first[0], "First stateless classification id lookup must resolve the requested id");
         assertEquals(first[0], second[0], "Repeated stateless classification id lookup must resolve the same id");
         assertEquals(first[1], second[1], "Repeated stateless classification id lookup must resolve the same name");
     }
@@ -1188,45 +1355,60 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
 
-        Object[] first = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> ss.findSystemId(session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
-                                .chain(systemId -> ss.findSystem(session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
+        Object[] first = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> ss.findSystemId(
+                                        session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
+                                .chain(systemId -> ss.findSystem(
+                                                session,
+                                                (IEnterprise<?, ?>) ent,
+                                                ISystemsService.ActivityMasterSystemName)
                                         .chain(system -> afs.getActiveFlag(session, (IEnterprise<?, ?>) ent)
                                                 .chain(active -> afs.getArchivedFlag(session, (IEnterprise<?, ?>) ent)
-                                                        .chain(archived -> afs.getDeletedFlag(session, (IEnterprise<?, ?>) ent)
-                                                                .map(deleted -> new Object[]{
-                                                                        ent.getId(),
-                                                                        systemId,
-                                                                        system.getId(),
-                                                                        active.getId(),
-                                                                        archived.getId(),
-                                                                        deleted.getId()
-                                                                }))))))
-        ).await().atMost(Duration.ofMinutes(1));
+                                                        .chain(archived -> afs.getDeletedFlag(
+                                                                        session, (IEnterprise<?, ?>) ent)
+                                                                .map(deleted -> new Object[] {
+                                                                    ent.getId(),
+                                                                    systemId,
+                                                                    system.getId(),
+                                                                    active.getId(),
+                                                                    archived.getId(),
+                                                                    deleted.getId()
+                                                                })))))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        Object[] second = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, enterpriseId)
-                        .chain(ent -> ss.findSystemId(session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
-                                .chain(systemId -> ss.findSystem(session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
+        Object[] second = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, enterpriseId)
+                        .chain(ent -> ss.findSystemId(
+                                        session, (IEnterprise<?, ?>) ent, ISystemsService.ActivityMasterSystemName)
+                                .chain(systemId -> ss.findSystem(
+                                                session,
+                                                (IEnterprise<?, ?>) ent,
+                                                ISystemsService.ActivityMasterSystemName)
                                         .chain(system -> afs.getActiveFlag(session, (IEnterprise<?, ?>) ent)
                                                 .chain(active -> afs.getArchivedFlag(session, (IEnterprise<?, ?>) ent)
-                                                        .chain(archived -> afs.getDeletedFlag(session, (IEnterprise<?, ?>) ent)
-                                                                .map(deleted -> new Object[]{
-                                                                        ent.getId(),
-                                                                        systemId,
-                                                                        system.getId(),
-                                                                        active.getId(),
-                                                                        archived.getId(),
-                                                                        deleted.getId()
-                                                                }))))))
-        ).await().atMost(Duration.ofMinutes(1));
+                                                        .chain(archived -> afs.getDeletedFlag(
+                                                                        session, (IEnterprise<?, ?>) ent)
+                                                                .map(deleted -> new Object[] {
+                                                                    ent.getId(),
+                                                                    systemId,
+                                                                    system.getId(),
+                                                                    active.getId(),
+                                                                    archived.getId(),
+                                                                    deleted.getId()
+                                                                })))))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertArrayEquals(first, second,
+        assertArrayEquals(
+                first,
+                second,
                 "Repeated JCache-backed stateless enterprise/system/active-flag lookups must resolve the same ids");
         assertEquals(enterpriseId, first[0], "Enterprise lookup must resolve the baseline enterprise id");
         assertEquals(activityMasterSystemId, first[1], "System id lookup must resolve the baseline Activity Master id");
-        assertEquals(activityMasterSystemId, first[2], "System entity lookup must resolve the baseline Activity Master id");
+        assertEquals(
+                activityMasterSystemId, first[2], "System entity lookup must resolve the baseline Activity Master id");
     }
 
     /**
@@ -1241,47 +1423,58 @@ public class TestActivityMasterStatelessEnterprise {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IInvolvedPartyService<?> ips = IGuiceContext.get(IInvolvedPartyService.class);
 
-        Object[] first = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] first = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> ips.findType(session, IPTypes.TypeIndividual.toString(), (ISystems<?, ?>) sys)
-                                .chain(type -> ips.findInvolvedPartyNameType(session, NameTypes.FirstNameType.toString(), (ISystems<?, ?>) sys)
-                                        .chain(nameType -> ips.findInvolvedPartyIdentificationType(session, IdentificationTypes.IdentificationTypeUUID.toString(), (ISystems<?, ?>) sys)
-                                                .map(idType -> new Object[]{
-                                                        type.getId(),
-                                                        type.getName(),
-                                                        nameType.getId(),
-                                                        nameType.getName(),
-                                                        idType.getId(),
-                                                        idType.getName()
-                                                }))))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .chain(type -> ips.findInvolvedPartyNameType(
+                                                session, NameTypes.FirstNameType.toString(), (ISystems<?, ?>) sys)
+                                        .chain(nameType -> ips.findInvolvedPartyIdentificationType(
+                                                        session,
+                                                        IdentificationTypes.IdentificationTypeUUID.toString(),
+                                                        (ISystems<?, ?>) sys)
+                                                .map(idType -> new Object[] {
+                                                    type.getId(),
+                                                    type.getName(),
+                                                    nameType.getId(),
+                                                    nameType.getName(),
+                                                    idType.getId(),
+                                                    idType.getName()
+                                                })))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        Object[] second = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Object[] second = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> ips.findType(session, IPTypes.TypeIndividual.toString(), (ISystems<?, ?>) sys)
-                                .chain(type -> ips.findInvolvedPartyNameType(session, NameTypes.FirstNameType.toString(), (ISystems<?, ?>) sys)
-                                        .chain(nameType -> ips.findInvolvedPartyIdentificationType(session, IdentificationTypes.IdentificationTypeUUID.toString(), (ISystems<?, ?>) sys)
-                                                .map(idType -> new Object[]{
-                                                        type.getId(),
-                                                        type.getName(),
-                                                        nameType.getId(),
-                                                        nameType.getName(),
-                                                        idType.getId(),
-                                                        idType.getName()
-                                                }))))
-        ).await().atMost(Duration.ofMinutes(1));
+                                .chain(type -> ips.findInvolvedPartyNameType(
+                                                session, NameTypes.FirstNameType.toString(), (ISystems<?, ?>) sys)
+                                        .chain(nameType -> ips.findInvolvedPartyIdentificationType(
+                                                        session,
+                                                        IdentificationTypes.IdentificationTypeUUID.toString(),
+                                                        (ISystems<?, ?>) sys)
+                                                .map(idType -> new Object[] {
+                                                    type.getId(),
+                                                    type.getName(),
+                                                    nameType.getId(),
+                                                    nameType.getName(),
+                                                    idType.getId(),
+                                                    idType.getName()
+                                                })))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
-        assertArrayEquals(first, second,
+        assertArrayEquals(
+                first,
+                second,
                 "Repeated JCache-backed stateless involved-party reference type lookups must resolve the same ids and names");
-        assertEquals(IPTypes.TypeIndividual.toString(), first[1], "Involved-party type lookup must resolve TypeIndividual");
+        assertEquals(
+                IPTypes.TypeIndividual.toString(), first[1], "Involved-party type lookup must resolve TypeIndividual");
         assertEquals(NameTypes.FirstNameType.toString(), first[3], "Name type lookup must resolve FirstNameType");
-        assertEquals(IdentificationTypes.IdentificationTypeUUID.toString(), first[5], "Identification type lookup must resolve IdentificationTypeUUID");
+        assertEquals(
+                IdentificationTypes.IdentificationTypeUUID.toString(),
+                first[5],
+                "Identification type lookup must resolve IdentificationTypeUUID");
     }
 }
-
-
-
-
-

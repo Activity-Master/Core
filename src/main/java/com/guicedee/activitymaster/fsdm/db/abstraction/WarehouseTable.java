@@ -21,105 +21,80 @@ import java.util.UUID;
  */
 @MappedSuperclass
 public abstract class WarehouseTable<
-		J extends WarehouseTable<J, Q, I,S>,
-		Q extends QueryBuilderTable<Q, J, I,?>,
-		I extends java.util.UUID,
-		S extends WarehouseSecurityTable<S,?,I>
-		>
-		extends WarehouseCoreTable<J, Q, I,S>
-		implements IWarehouseTable<J, Q, I,S>
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
+                J extends WarehouseTable<J, Q, I, S>,
+                Q extends QueryBuilderTable<Q, J, I, ?>,
+                I extends java.util.UUID,
+                S extends WarehouseSecurityTable<S, ?, I>>
+        extends WarehouseCoreTable<J, Q, I, S> implements IWarehouseTable<J, Q, I, S> {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@Basic(optional = false)
-	@NotNull
-	@Column(nullable = true,
-	        name = "OriginalSourceSystemUniqueID")
-	private UUID originalSourceSystemUniqueID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+    @Basic(optional = false)
+    @NotNull
+    @Column(nullable = true, name = "OriginalSourceSystemUniqueID")
+    private UUID originalSourceSystemUniqueID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
-	/*@JoinColumn(name = "OriginalSourceSystemID",
-	            referencedColumnName = "SystemID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)*/
-	@Column(name = "OriginalSourceSystemID",nullable = false)
-	private UUID originalSourceSystemID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+    /*@JoinColumn(name = "OriginalSourceSystemID",
+                referencedColumnName = "SystemID",
+                nullable = false)
+    @ManyToOne(optional = false,
+               fetch = FetchType.LAZY)*/
+    @Column(name = "OriginalSourceSystemID", nullable = false)
+    private UUID originalSourceSystemID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
-	@JoinColumn(name = "EnterpriseID",
-	            referencedColumnName = "EnterpriseID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
+    @JoinColumn(name = "EnterpriseID", referencedColumnName = "EnterpriseID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Enterprise enterpriseID;
 
-	private Enterprise enterpriseID;
+    public WarehouseTable() {}
 
-	public WarehouseTable()
-	{
+    @NotNull
+    public Class<S> findPersistentSecurityClass() {
+        return (Class<S>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[3];
+    }
 
-	}
+    @NotNull
+    @SuppressWarnings("unchecked")
+    protected J configureDefaultsSystemValues(Systems requestingSystem) {
+        setOriginalSourceSystemID(requestingSystem);
+        return (J) this;
+    }
 
-	@NotNull
-	public Class<S> findPersistentSecurityClass()
-	{
-		return (Class<S>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[3];
-	}
+    public @NotNull UUID getOriginalSourceSystemUniqueID() {
+        return this.originalSourceSystemUniqueID;
+    }
 
-	@NotNull
-	@SuppressWarnings("unchecked")
-	protected J configureDefaultsSystemValues(Systems requestingSystem)
-	{
-		setOriginalSourceSystemID(requestingSystem);
-		return (J) this;
-	}
+    public @org.jspecify.annotations.NonNull J setOriginalSourceSystemUniqueID(
+            @NotNull UUID originalSourceSystemUniqueID) {
+        if (originalSourceSystemUniqueID == null) {
+            this.originalSourceSystemUniqueID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+        } else this.originalSourceSystemUniqueID = originalSourceSystemUniqueID;
+        return (J) this;
+    }
 
-	public @NotNull UUID getOriginalSourceSystemUniqueID()
-	{
-		return this.originalSourceSystemUniqueID;
-	}
+    public UUID getOriginalSourceSystemID() {
+        return this.originalSourceSystemID;
+    }
 
-	public @org.jspecify.annotations.NonNull J setOriginalSourceSystemUniqueID(@NotNull UUID originalSourceSystemUniqueID)
-	{
-		if(originalSourceSystemUniqueID == null)
-		{
-			this.originalSourceSystemUniqueID = UUID.fromString("00000000-0000-0000-0000-000000000000");
-		}
-		else
-			this.originalSourceSystemUniqueID = originalSourceSystemUniqueID;
-		return (J) this;
-	}
+    @SuppressWarnings("unchecked")
+    public @org.jspecify.annotations.NonNull J setOriginalSourceSystemID(UUID originalSourceSystemID) {
+        this.originalSourceSystemID = originalSourceSystemID;
+        return (J) this;
+    }
 
-	public UUID getOriginalSourceSystemID()
-	{
-		return this.originalSourceSystemID;
-	}
+    public @org.jspecify.annotations.NonNull J setOriginalSourceSystemID(ISystems<?, ?> originalSourceSystemID) {
+        if (originalSourceSystemID == null) {
+            this.originalSourceSystemID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+        } else this.originalSourceSystemID = originalSourceSystemID.getId();
+        return (J) this;
+    }
 
-	@SuppressWarnings("unchecked")
-	public @org.jspecify.annotations.NonNull J setOriginalSourceSystemID(UUID originalSourceSystemID)
-	{
-		this.originalSourceSystemID = originalSourceSystemID;
-		return (J)this;
-	}
+    public Enterprise getEnterpriseID() {
+        return this.enterpriseID;
+    }
 
-	public @org.jspecify.annotations.NonNull J setOriginalSourceSystemID(ISystems<?, ?> originalSourceSystemID)
-	{
-		if(originalSourceSystemID == null)
-		{
-			this.originalSourceSystemID = UUID.fromString("00000000-0000-0000-0000-000000000000");
-		}else
-			this.originalSourceSystemID = originalSourceSystemID.getId();
-		return (J) this;
-	}
-
-	public Enterprise getEnterpriseID()
-	{
-		return this.enterpriseID;
-	}
-
-	public @org.jspecify.annotations.NonNull J setEnterpriseID(IEnterprise<?, ?> enterpriseID)
-	{
-		this.enterpriseID = (Enterprise) enterpriseID;
-		return (J) this;
-	}
-
+    public @org.jspecify.annotations.NonNull J setEnterpriseID(IEnterprise<?, ?> enterpriseID) {
+        this.enterpriseID = (Enterprise) enterpriseID;
+        return (J) this;
+    }
 }

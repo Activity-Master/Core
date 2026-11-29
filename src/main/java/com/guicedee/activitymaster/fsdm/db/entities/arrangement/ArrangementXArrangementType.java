@@ -23,119 +23,102 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Arrangement",
-       name = "ArrangementXArrangementType")
+@Table(schema = "Arrangement", name = "ArrangementXArrangementType")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementXArrangementType
-		extends WarehouseClassificationRelationshipTypesTable<Arrangement,
-                                ArrangementType,
-                                ArrangementXArrangementType,
-                                ArrangementXArrangementTypeQueryBuilder,
-                                UUID,
-                                ArrangementXArrangementTypeSecurityToken
-                                >
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	@Column(nullable = false,
-	        name = "ArrangementXArrangementTypeID")
+        extends WarehouseClassificationRelationshipTypesTable<
+                Arrangement,
+                ArrangementType,
+                ArrangementXArrangementType,
+                ArrangementXArrangementTypeQueryBuilder,
+                UUID,
+                ArrangementXArrangementTypeSecurityToken> {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	private java.util.UUID id;
-	@ManyToOne
-	@JoinColumn(name = "ArrangementID",
-	            referencedColumnName = "ArrangementID")
-	
-	private Arrangement arrangement;
-	@JoinColumn(name = "ArrangementTypeID",
-	            referencedColumnName = "ArrangementTypeID")
-	@ManyToOne()
-	
-	private ArrangementType type;
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<ArrangementXArrangementTypeSecurityToken> securities;
+    @Id
+    @Column(nullable = false, name = "ArrangementXArrangementTypeID")
+    private java.util.UUID id;
 
-	@Override
-	public void configureSecurityEntity(ArrangementXArrangementTypeSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @ManyToOne
+    @JoinColumn(name = "ArrangementID", referencedColumnName = "ArrangementID")
+    private Arrangement arrangement;
 
-	public ArrangementXArrangementType setArrangement(Arrangement arrangement)
-	{
-		this.arrangement = arrangement;
-		return this;
-	}
-	
-	public ArrangementXArrangementType setType(ArrangementType type)
-	{
-		this.type = type;
-		return this;
-	}
-	
-	public ArrangementXArrangementType setSecurities(List<ArrangementXArrangementTypeSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	@Override
-	public Arrangement getPrimary()
-	{
-		return getArrangement();
-	}
-	
-	@Override
-	public ArrangementType getSecondary()
-	{
-		return getType();
-	}
-	
-	public Arrangement getArrangement()
-	{
-		return arrangement;
-	}
-	
-	public ArrangementType getType()
-	{
-		return type;
-	}
-	
-	public List<ArrangementXArrangementTypeSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementXArrangementType that = (ArrangementXArrangementType) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "ArrangementTypeID", referencedColumnName = "ArrangementTypeID")
+    @ManyToOne()
+    private ArrangementType type;
+
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ArrangementXArrangementTypeSecurityToken> securities;
+
+    @Override
+    public void configureSecurityEntity(ArrangementXArrangementTypeSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public ArrangementXArrangementType setArrangement(Arrangement arrangement) {
+        this.arrangement = arrangement;
+        return this;
+    }
+
+    public ArrangementXArrangementType setType(ArrangementType type) {
+        this.type = type;
+        return this;
+    }
+
+    public ArrangementXArrangementType setSecurities(List<ArrangementXArrangementTypeSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    @Override
+    public Arrangement getPrimary() {
+        return getArrangement();
+    }
+
+    @Override
+    public ArrangementType getSecondary() {
+        return getType();
+    }
+
+    public Arrangement getArrangement() {
+        return arrangement;
+    }
+
+    public ArrangementType getType() {
+        return type;
+    }
+
+    public List<ArrangementXArrangementTypeSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementXArrangementType that = (ArrangementXArrangementType) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

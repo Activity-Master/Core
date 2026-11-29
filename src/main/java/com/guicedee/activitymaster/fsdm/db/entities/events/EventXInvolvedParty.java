@@ -26,104 +26,83 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Event", name = "EventXInvolvedParty")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXInvolvedParty
-        extends WarehouseClassificationRelationshipTable<Event,
-                                InvolvedParty,
-                                EventXInvolvedParty,
-                                EventXInvolvedPartyQueryBuilder,
-                                UUID,
-                                EventXInvolvedPartySecurityToken
-                                >
-{
+        extends WarehouseClassificationRelationshipTable<
+                Event,
+                InvolvedParty,
+                EventXInvolvedParty,
+                EventXInvolvedPartyQueryBuilder,
+                UUID,
+                EventXInvolvedPartySecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXInvolvedPartyID")
-
+    @Column(nullable = false, name = "EventXInvolvedPartyID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "EventID",
-            referencedColumnName = "EventID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "EventID", referencedColumnName = "EventID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Event eventID;
-    @JoinColumn(name = "InvolvedPartyID",
-            referencedColumnName = "InvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedParty involvedPartyID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXInvolvedPartySecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(EventXInvolvedPartySecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(EventXInvolvedPartySecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public Event getEventID()
-    {
+    public Event getEventID() {
         return this.eventID;
     }
 
-    public EventXInvolvedParty setEventID(Event eventID)
-    {
+    public EventXInvolvedParty setEventID(Event eventID) {
         this.eventID = eventID;
         return this;
     }
 
-    public InvolvedParty getInvolvedPartyID()
-    {
+    public InvolvedParty getInvolvedPartyID() {
         return this.involvedPartyID;
     }
 
-    public EventXInvolvedParty setInvolvedPartyID(InvolvedParty involvedPartyID)
-    {
+    public EventXInvolvedParty setInvolvedPartyID(InvolvedParty involvedPartyID) {
         this.involvedPartyID = involvedPartyID;
         return this;
     }
 
-    public List<EventXInvolvedPartySecurityToken> getSecurities()
-    {
+    public List<EventXInvolvedPartySecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public EventXInvolvedParty setSecurities(List<EventXInvolvedPartySecurityToken> securities)
-    {
+    public EventXInvolvedParty setSecurities(List<EventXInvolvedPartySecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventXInvolvedParty that = (EventXInvolvedParty) o;
@@ -131,20 +110,17 @@ public class EventXInvolvedParty
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Event getPrimary()
-    {
+    public Event getPrimary() {
         return getEventID();
     }
 
     @Override
-    public InvolvedParty getSecondary()
-    {
+    public InvolvedParty getSecondary() {
         return getInvolvedPartyID();
     }
 }

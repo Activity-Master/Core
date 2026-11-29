@@ -29,16 +29,20 @@ class ActivityMasterNativeUpdateInjectionTest {
                 .map(ServiceLoader.Provider::type)
                 .filter(type -> type.getModule() == owner && type.isAnnotationPresent(SortedUpdate.class))
                 .sorted(Comparator.<Class<? extends ISystemUpdate>>comparingInt(
-                        type -> type.getAnnotation(SortedUpdate.class).sortOrder()).thenComparing(Class::getName))
+                                type -> type.getAnnotation(SortedUpdate.class).sortOrder())
+                        .thenComparing(Class::getName))
                 .toList();
         for (var type : providers) {
             var injection = InjectionPoint.forInstanceMethodsAndFields(type);
             if (injection.isEmpty()) continue;
 
             // ServiceLoader and the Guice runtime must continue to agree on the provider constructor.
-            assertEquals(type.getDeclaredConstructor(), InjectionPoint.forConstructorOf(type).getMember());
+            assertEquals(
+                    type.getDeclaredConstructor(),
+                    InjectionPoint.forConstructorOf(type).getMember());
             String fields = injection.stream()
-                    .map(point -> assertInstanceOf(Field.class, point.getMember()).getName())
+                    .map(point ->
+                            assertInstanceOf(Field.class, point.getMember()).getName())
                     .sorted()
                     .map(name -> "{\"name\":\"" + name + "\"}")
                     .collect(Collectors.joining(","));

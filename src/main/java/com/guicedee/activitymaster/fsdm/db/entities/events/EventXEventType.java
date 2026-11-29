@@ -23,106 +23,80 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Event",
-        name = "EventXEventType")
+@Table(schema = "Event", name = "EventXEventType")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXEventType
-        extends WarehouseClassificationRelationshipTypesTable<Event,
-                                EventType,
-                                EventXEventType,
-                                EventXEventTypeQueryBuilder,
-                                UUID,
-                                EventXEventTypeSecurityToken>
-{
+        extends WarehouseClassificationRelationshipTypesTable<
+                Event, EventType, EventXEventType, EventXEventTypeQueryBuilder, UUID, EventXEventTypeSecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXEventTypeID")
-
+    @Column(nullable = false, name = "EventXEventTypeID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXEventTypeSecurityToken> securities;
 
-    @JoinColumn(name = "EventID",
-            referencedColumnName = "EventID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "EventID", referencedColumnName = "EventID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Event eventID;
-    @JoinColumn(name = "EventTypeID",
-            referencedColumnName = "EventTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "EventTypeID", referencedColumnName = "EventTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private EventType eventTypeID;
 
     @Override
-    public void configureSecurityEntity(EventXEventTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(EventXEventTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<EventXEventTypeSecurityToken> getSecurities()
-    {
+    public List<EventXEventTypeSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public EventXEventType setSecurities(List<EventXEventTypeSecurityToken> securities)
-    {
+    public EventXEventType setSecurities(List<EventXEventTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Event getEventID()
-    {
+    public Event getEventID() {
         return this.eventID;
     }
 
-    public EventXEventType setEventID(Event eventID)
-    {
+    public EventXEventType setEventID(Event eventID) {
         this.eventID = eventID;
         return this;
     }
 
-    public EventType getEventTypeID()
-    {
+    public EventType getEventTypeID() {
         return this.eventTypeID;
     }
 
-    public EventXEventType setEventTypeID(EventType eventTypeID)
-    {
+    public EventXEventType setEventTypeID(EventType eventTypeID) {
         this.eventTypeID = eventTypeID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventXEventType that = (EventXEventType) o;
@@ -130,20 +104,17 @@ public class EventXEventType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Event getPrimary()
-    {
+    public Event getPrimary() {
         return getEventID();
     }
 
     @Override
-    public EventType getSecondary()
-    {
+    public EventType getSecondary() {
         return getEventTypeID();
     }
 }

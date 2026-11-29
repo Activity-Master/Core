@@ -58,24 +58,31 @@ public class TestActivityMasterManageClassificationsStateless {
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin + post-startups. Idempotent: create only when absent, always start.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for stateless IManage tests");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "adminadmin!@"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(3));
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 
     /** Stateless classification create helper (idempotent find-or-create). */
     private Uni<Void> ensureClassification(Mutiny.StatelessSession session, ISystems<?, ?> sys, String name) {
         IClassificationService<?> classificationService = IGuiceContext.get(IClassificationService.class);
-        return classificationService.create(session, name, "mc", EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys)
+        return classificationService
+                .create(session, name, "mc", EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys)
                 .replaceWithVoid();
     }
 
@@ -93,21 +100,35 @@ public class TestActivityMasterManageClassificationsStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String classyName = "SlMC_Classy_Arrangements_" + hex;
         final String value = "ARR-VAL-CL-" + hex;
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> arrangementsService.createArrangementType(session, "SlMC_OrderType_" + hex, sys)
-                        .chain(type -> arrangementsService.create(session, "SlMC_OrderType_" + hex, null,
-                                DefaultClassifications.NoClassification.name(), "ARR-CL-" + hex, sys))
-                        .chain(arr -> ensureClassification(session, sys, classyName)
-                                .chain(() -> ((IArrangement<?, ?>) arr).addClassification(session, classyName, value, sys))
-                                .chain(() -> ((IArrangement<?, ?>) arr).numberOfClassifications(session, classyName, value, sys)
-                                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "numberOfClassifications stateless == 1")))
-                                .chain(() -> ((IArrangement<?, ?>) arr).findClassification(session, classyName, sys)
-                                        .invoke(found -> {
-                                            Assertions.assertNotNull(found, "findClassification stateless must resolve");
-                                            Assertions.assertEquals(value, ((IRelationshipValue<?, ?, ?>) found).getValue());
-                                        }))
-                                .replaceWithVoid())))
-                .await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> arrangementsService
+                                .createArrangementType(session, "SlMC_OrderType_" + hex, sys)
+                                .chain(type -> arrangementsService.create(
+                                        session,
+                                        "SlMC_OrderType_" + hex,
+                                        null,
+                                        DefaultClassifications.NoClassification.name(),
+                                        "ARR-CL-" + hex,
+                                        sys))
+                                .chain(arr -> ensureClassification(session, sys, classyName)
+                                        .chain(() -> ((IArrangement<?, ?>) arr)
+                                                .addClassification(session, classyName, value, sys))
+                                        .chain(() -> ((IArrangement<?, ?>) arr)
+                                                .numberOfClassifications(session, classyName, value, sys)
+                                                .invoke(cnt -> Assertions.assertEquals(
+                                                        1L, cnt, "numberOfClassifications stateless == 1")))
+                                        .chain(() -> ((IArrangement<?, ?>) arr)
+                                                .findClassification(session, classyName, sys)
+                                                .invoke(found -> {
+                                                    Assertions.assertNotNull(
+                                                            found, "findClassification stateless must resolve");
+                                                    Assertions.assertEquals(
+                                                            value, ((IRelationshipValue<?, ?, ?>) found).getValue());
+                                                }))
+                                        .replaceWithVoid())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     @Test
@@ -116,20 +137,29 @@ public class TestActivityMasterManageClassificationsStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String classyName = "SlMC_Classy_Events_" + hex;
         final String value = "EVT-VAL-CL-" + hex;
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> eventService.createEventType(session, "SlMC_EventType_" + hex, sys)
-                        .chain(et -> eventService.createEvent(session, "SlMC_EventType_" + hex, sys))
-                        .chain(evt -> ensureClassification(session, sys, classyName)
-                                .chain(() -> ((IEvent<?, ?>) evt).addClassification(session, classyName, value, sys))
-                                .chain(() -> ((IEvent<?, ?>) evt).numberOfClassifications(session, classyName, value, sys)
-                                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "numberOfClassifications stateless == 1")))
-                                .chain(() -> ((IEvent<?, ?>) evt).findClassification(session, classyName, sys)
-                                        .invoke(found -> {
-                                            Assertions.assertNotNull(found, "findClassification stateless must resolve");
-                                            Assertions.assertEquals(value, ((IRelationshipValue<?, ?, ?>) found).getValue());
-                                        }))
-                                .replaceWithVoid())))
-                .await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> eventService
+                                .createEventType(session, "SlMC_EventType_" + hex, sys)
+                                .chain(et -> eventService.createEvent(session, "SlMC_EventType_" + hex, sys))
+                                .chain(evt -> ensureClassification(session, sys, classyName)
+                                        .chain(() ->
+                                                ((IEvent<?, ?>) evt).addClassification(session, classyName, value, sys))
+                                        .chain(() -> ((IEvent<?, ?>) evt)
+                                                .numberOfClassifications(session, classyName, value, sys)
+                                                .invoke(cnt -> Assertions.assertEquals(
+                                                        1L, cnt, "numberOfClassifications stateless == 1")))
+                                        .chain(() -> ((IEvent<?, ?>) evt)
+                                                .findClassification(session, classyName, sys)
+                                                .invoke(found -> {
+                                                    Assertions.assertNotNull(
+                                                            found, "findClassification stateless must resolve");
+                                                    Assertions.assertEquals(
+                                                            value, ((IRelationshipValue<?, ?, ?>) found).getValue());
+                                                }))
+                                        .replaceWithVoid())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     @Test
@@ -138,20 +168,35 @@ public class TestActivityMasterManageClassificationsStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String classyName = "SlMC_Classy_Product_" + hex;
         final String value = "PROD-VAL-CL-" + hex;
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> productService.createProductType(session, "SlMC_GadgetType_" + hex, "Gadget Type", sys)
-                        .chain(pt -> productService.createProduct(session, "SlMC_GadgetType_" + hex, "SlMC_Widget_" + hex, "Widget Desc", "WID-CL-" + hex, sys))
-                        .chain(prod -> ensureClassification(session, sys, classyName)
-                                .chain(() -> ((IProduct<?, ?>) prod).addClassification(session, classyName, value, sys))
-                                .chain(() -> ((IProduct<?, ?>) prod).numberOfClassifications(session, classyName, value, sys)
-                                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "numberOfClassifications stateless == 1")))
-                                .chain(() -> ((IProduct<?, ?>) prod).findClassification(session, classyName, sys)
-                                        .invoke(found -> {
-                                            Assertions.assertNotNull(found, "findClassification stateless must resolve");
-                                            Assertions.assertEquals(value, ((IRelationshipValue<?, ?, ?>) found).getValue());
-                                        }))
-                                .replaceWithVoid())))
-                .await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> productService
+                                .createProductType(session, "SlMC_GadgetType_" + hex, "Gadget Type", sys)
+                                .chain(pt -> productService.createProduct(
+                                        session,
+                                        "SlMC_GadgetType_" + hex,
+                                        "SlMC_Widget_" + hex,
+                                        "Widget Desc",
+                                        "WID-CL-" + hex,
+                                        sys))
+                                .chain(prod -> ensureClassification(session, sys, classyName)
+                                        .chain(() -> ((IProduct<?, ?>) prod)
+                                                .addClassification(session, classyName, value, sys))
+                                        .chain(() -> ((IProduct<?, ?>) prod)
+                                                .numberOfClassifications(session, classyName, value, sys)
+                                                .invoke(cnt -> Assertions.assertEquals(
+                                                        1L, cnt, "numberOfClassifications stateless == 1")))
+                                        .chain(() -> ((IProduct<?, ?>) prod)
+                                                .findClassification(session, classyName, sys)
+                                                .invoke(found -> {
+                                                    Assertions.assertNotNull(
+                                                            found, "findClassification stateless must resolve");
+                                                    Assertions.assertEquals(
+                                                            value, ((IRelationshipValue<?, ?, ?>) found).getValue());
+                                                }))
+                                        .replaceWithVoid())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     @Test
@@ -162,21 +207,30 @@ public class TestActivityMasterManageClassificationsStateless {
         final String idValue = "SlMC-PTY-ID-" + hex;
         final String classyName = "SlMC_Classy_Party_" + hex;
         final String value = "IP-VAL-CL-" + hex;
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> partyService.createIdentificationType(session, sys, idType, "National Identification")
-                        .chain(() -> partyService.createType(session, sys, "Person", "Person Type"))
-                        .chain(() -> partyService.create(session, sys, new Pair<>(idType, idValue), true))
-                        .chain(party -> ensureClassification(session, sys, classyName)
-                                .chain(() -> ((IInvolvedParty<?, ?>) party).addClassification(session, classyName, value, sys))
-                                .chain(() -> ((IInvolvedParty<?, ?>) party).numberOfClassifications(session, classyName, value, sys)
-                                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "numberOfClassifications stateless == 1")))
-                                .chain(() -> ((IInvolvedParty<?, ?>) party).findClassification(session, classyName, sys)
-                                        .invoke(found -> {
-                                            Assertions.assertNotNull(found, "findClassification stateless must resolve");
-                                            Assertions.assertEquals(value, ((IRelationshipValue<?, ?, ?>) found).getValue());
-                                        }))
-                                .replaceWithVoid())))
-                .await().atMost(Duration.ofMinutes(3));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> partyService
+                                .createIdentificationType(session, sys, idType, "National Identification")
+                                .chain(() -> partyService.createType(session, sys, "Person", "Person Type"))
+                                .chain(() -> partyService.create(session, sys, new Pair<>(idType, idValue), true))
+                                .chain(party -> ensureClassification(session, sys, classyName)
+                                        .chain(() -> ((IInvolvedParty<?, ?>) party)
+                                                .addClassification(session, classyName, value, sys))
+                                        .chain(() -> ((IInvolvedParty<?, ?>) party)
+                                                .numberOfClassifications(session, classyName, value, sys)
+                                                .invoke(cnt -> Assertions.assertEquals(
+                                                        1L, cnt, "numberOfClassifications stateless == 1")))
+                                        .chain(() -> ((IInvolvedParty<?, ?>) party)
+                                                .findClassification(session, classyName, sys)
+                                                .invoke(found -> {
+                                                    Assertions.assertNotNull(
+                                                            found, "findClassification stateless must resolve");
+                                                    Assertions.assertEquals(
+                                                            value, ((IRelationshipValue<?, ?, ?>) found).getValue());
+                                                }))
+                                        .replaceWithVoid())))
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 
     @Test
@@ -185,19 +239,28 @@ public class TestActivityMasterManageClassificationsStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String classyName = "SlMC_Classy_Rules_" + hex;
         final String value = "R-VAL-CL-" + hex;
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> rulesService.createRules(session, "SlMC_RuleType_" + hex, "SlMC_Rule_" + hex, "desc", sys)
-                        .chain(rule -> ensureClassification(session, sys, classyName)
-                                .chain(() -> ((IRules<?, ?>) rule).addClassification(session, classyName, value, sys))
-                                .chain(() -> ((IRules<?, ?>) rule).numberOfClassifications(session, classyName, value, sys)
-                                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "numberOfClassifications stateless == 1")))
-                                .chain(() -> ((IRules<?, ?>) rule).findClassification(session, classyName, sys)
-                                        .invoke(found -> {
-                                            Assertions.assertNotNull(found, "findClassification stateless must resolve");
-                                            Assertions.assertEquals(value, ((IRelationshipValue<?, ?, ?>) found).getValue());
-                                        }))
-                                .replaceWithVoid())))
-                .await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> rulesService
+                                .createRules(session, "SlMC_RuleType_" + hex, "SlMC_Rule_" + hex, "desc", sys)
+                                .chain(rule -> ensureClassification(session, sys, classyName)
+                                        .chain(() -> ((IRules<?, ?>) rule)
+                                                .addClassification(session, classyName, value, sys))
+                                        .chain(() -> ((IRules<?, ?>) rule)
+                                                .numberOfClassifications(session, classyName, value, sys)
+                                                .invoke(cnt -> Assertions.assertEquals(
+                                                        1L, cnt, "numberOfClassifications stateless == 1")))
+                                        .chain(() -> ((IRules<?, ?>) rule)
+                                                .findClassification(session, classyName, sys)
+                                                .invoke(found -> {
+                                                    Assertions.assertNotNull(
+                                                            found, "findClassification stateless must resolve");
+                                                    Assertions.assertEquals(
+                                                            value, ((IRelationshipValue<?, ?, ?>) found).getValue());
+                                                }))
+                                        .replaceWithVoid())))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     @Test
@@ -206,22 +269,35 @@ public class TestActivityMasterManageClassificationsStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String classyName = "SlMC_Classy_ActiveFlag_" + hex;
         final String value = "AF-VAL-CL-" + hex;
-        sessionFactory.withStatelessTransaction(session -> {
-            IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-            return es.getEnterprise(session, TestEnterprise.name())
-                    .chain(ent -> activityMaster(session)
-                            .chain(sys -> activeFlagService.getActiveFlag(session, (IEnterprise<?, ?>) ent)
-                                    .chain(active -> ensureClassification(session, sys, classyName)
-                                            .chain(() -> ((IActiveFlag<?, ?>) active).addClassification(session, classyName, value, sys))
-                                            .chain(() -> ((IActiveFlag<?, ?>) active).numberOfClassifications(session, classyName, value, sys)
-                                                    .invoke(cnt -> Assertions.assertEquals(1L, cnt, "numberOfClassifications stateless == 1")))
-                                            .chain(() -> ((IActiveFlag<?, ?>) active).findClassification(session, classyName, sys)
-                                                    .invoke(found -> {
-                                                        Assertions.assertNotNull(found, "findClassification stateless must resolve");
-                                                        Assertions.assertEquals(value, ((IRelationshipValue<?, ?, ?>) found).getValue());
-                                                    }))
-                                            .replaceWithVoid())));
-        }).await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> {
+                    IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
+                    return es.getEnterprise(session, TestEnterprise.name())
+                            .chain(ent -> activityMaster(session)
+                                    .chain(sys -> activeFlagService
+                                            .getActiveFlag(session, (IEnterprise<?, ?>) ent)
+                                            .chain(active -> ensureClassification(session, sys, classyName)
+                                                    .chain(() -> ((IActiveFlag<?, ?>) active)
+                                                            .addClassification(session, classyName, value, sys))
+                                                    .chain(() -> ((IActiveFlag<?, ?>) active)
+                                                            .numberOfClassifications(session, classyName, value, sys)
+                                                            .invoke(cnt -> Assertions.assertEquals(
+                                                                    1L, cnt, "numberOfClassifications stateless == 1")))
+                                                    .chain(() -> ((IActiveFlag<?, ?>) active)
+                                                            .findClassification(session, classyName, sys)
+                                                            .invoke(found -> {
+                                                                Assertions.assertNotNull(
+                                                                        found,
+                                                                        "findClassification stateless must resolve");
+                                                                Assertions.assertEquals(
+                                                                        value,
+                                                                        ((IRelationshipValue<?, ?, ?>) found)
+                                                                                .getValue());
+                                                            }))
+                                                    .replaceWithVoid())));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     @Test
@@ -230,23 +306,41 @@ public class TestActivityMasterManageClassificationsStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String parentName = "SlMC_ClassParent_" + hex;
         final String childName = "SlMC_ClassChild_" + hex;
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> classificationService.create(session, parentName, "descP", EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys)
-                        .chain(parent -> classificationService.create(session, childName, "descC", EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys, 1,
-                                        (IClassification<?, ?>) parent)
-                                .replaceWith(parent))
-                        // Stateless findChildren returns the hierarchy link rows. The link's secondary
-                        // @ManyToOne is lazy and cannot be initialised on a detached stateless entity, so we
-                        // assert the link EXISTS (fresh parent had no children) rather than navigating
-                        // secondary.getName() — the link presence proves the stateless addChild ran.
-                        .chain(parent -> ((IClassification<?, ?>) parent)
-                                .findChildren(session, DefaultClassifications.NoClassification.name(), null, sys)
-                                .invoke(children -> {
-                                    Assertions.assertNotNull(children, "Children list should not be null");
-                                    Assertions.assertFalse(children.isEmpty(), "Stateless findChildren must return the freshly-linked child");
-                                }))
-                        .replaceWithVoid()))
-                .await().atMost(Duration.ofMinutes(2));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> classificationService
+                                .create(
+                                        session,
+                                        parentName,
+                                        "descP",
+                                        EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                        sys)
+                                .chain(parent -> classificationService
+                                        .create(
+                                                session,
+                                                childName,
+                                                "descC",
+                                                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                                sys,
+                                                1,
+                                                (IClassification<?, ?>) parent)
+                                        .replaceWith(parent))
+                                // Stateless findChildren returns the hierarchy link rows. The link's secondary
+                                // @ManyToOne is lazy and cannot be initialised on a detached stateless entity, so we
+                                // assert the link EXISTS (fresh parent had no children) rather than navigating
+                                // secondary.getName() — the link presence proves the stateless addChild ran.
+                                .chain(parent -> ((IClassification<?, ?>) parent)
+                                        .findChildren(
+                                                session, DefaultClassifications.NoClassification.name(), null, sys)
+                                        .invoke(children -> {
+                                            Assertions.assertNotNull(children, "Children list should not be null");
+                                            Assertions.assertFalse(
+                                                    children.isEmpty(),
+                                                    "Stateless findChildren must return the freshly-linked child");
+                                        }))
+                                .replaceWithVoid()))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     /**
@@ -265,33 +359,46 @@ public class TestActivityMasterManageClassificationsStateless {
     public void testMultipleClassifications_PerFieldRead_Stateless() {
         IArrangementsService<?> arrangementsService = IGuiceContext.get(IArrangementsService.class);
         final String hex = Long.toHexString(System.nanoTime());
-        final String n1 = "SlMC_FCV_Alpha_" + hex; final String v1 = "alpha-" + hex;
-        final String n2 = "SlMC_FCV_Beta_" + hex;  final String v2 = "beta-" + hex;
-        final String n3 = "SlMC_FCV_Gamma_" + hex; final String v3 = "gamma-" + hex;
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> arrangementsService.createArrangementType(session, "SlMC_OrderType_FCV_" + hex, sys)
-                        .chain(type -> arrangementsService.create(session, "SlMC_OrderType_FCV_" + hex, null,
-                                DefaultClassifications.NoClassification.name(), "ARR-FCV-" + hex, sys))
-                        .chain(arr -> {
-                            IArrangement<?, ?> a = (IArrangement<?, ?>) arr;
-                            return ensureClassification(session, sys, n1)
-                                    .chain(() -> ensureClassification(session, sys, n2))
-                                    .chain(() -> ensureClassification(session, sys, n3))
-                                    .chain(() -> a.addClassification(session, n1, v1, sys))
-                                    .chain(() -> a.addClassification(session, n2, v2, sys))
-                                    .chain(() -> a.addClassification(session, n3, v3, sys))
-                                    .chain(() -> a.numberOfClassifications(session, n1, v1, sys)
-                                            .invoke(c -> Assertions.assertEquals(1L, c, "Alpha link count")))
-                                    .chain(() -> a.numberOfClassifications(session, n2, v2, sys)
-                                            .invoke(c -> Assertions.assertEquals(1L, c, "Beta link count")))
-                                    .chain(() -> a.numberOfClassifications(session, n3, v3, sys)
-                                            .invoke(c -> Assertions.assertEquals(1L, c, "Gamma link count")))
-                                    .chain(() -> a.findClassification(session, n2, sys)
-                                            .invoke(rel -> Assertions.assertEquals(v2, ((IRelationshipValue<?, ?, ?>) rel).getValue(),
-                                                    "Stateless per-field read must return the tagged value")))
-                                    .replaceWithVoid();
-                        })))
-                .await().atMost(Duration.ofMinutes(2));
+        final String n1 = "SlMC_FCV_Alpha_" + hex;
+        final String v1 = "alpha-" + hex;
+        final String n2 = "SlMC_FCV_Beta_" + hex;
+        final String v2 = "beta-" + hex;
+        final String n3 = "SlMC_FCV_Gamma_" + hex;
+        final String v3 = "gamma-" + hex;
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> arrangementsService
+                                .createArrangementType(session, "SlMC_OrderType_FCV_" + hex, sys)
+                                .chain(type -> arrangementsService.create(
+                                        session,
+                                        "SlMC_OrderType_FCV_" + hex,
+                                        null,
+                                        DefaultClassifications.NoClassification.name(),
+                                        "ARR-FCV-" + hex,
+                                        sys))
+                                .chain(arr -> {
+                                    IArrangement<?, ?> a = (IArrangement<?, ?>) arr;
+                                    return ensureClassification(session, sys, n1)
+                                            .chain(() -> ensureClassification(session, sys, n2))
+                                            .chain(() -> ensureClassification(session, sys, n3))
+                                            .chain(() -> a.addClassification(session, n1, v1, sys))
+                                            .chain(() -> a.addClassification(session, n2, v2, sys))
+                                            .chain(() -> a.addClassification(session, n3, v3, sys))
+                                            .chain(() -> a.numberOfClassifications(session, n1, v1, sys)
+                                                    .invoke(c -> Assertions.assertEquals(1L, c, "Alpha link count")))
+                                            .chain(() -> a.numberOfClassifications(session, n2, v2, sys)
+                                                    .invoke(c -> Assertions.assertEquals(1L, c, "Beta link count")))
+                                            .chain(() -> a.numberOfClassifications(session, n3, v3, sys)
+                                                    .invoke(c -> Assertions.assertEquals(1L, c, "Gamma link count")))
+                                            .chain(() -> a.findClassification(session, n2, sys)
+                                                    .invoke(rel -> Assertions.assertEquals(
+                                                            v2,
+                                                            ((IRelationshipValue<?, ?, ?>) rel).getValue(),
+                                                            "Stateless per-field read must return the tagged value")))
+                                            .replaceWithVoid();
+                                })))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     /**
@@ -308,39 +415,56 @@ public class TestActivityMasterManageClassificationsStateless {
     public void testParallelAddClassifications_Stateless() {
         IArrangementsService<?> arrangementsService = IGuiceContext.get(IArrangementsService.class);
         final String hex = Long.toHexString(System.nanoTime());
-        final String n1 = "SlMC_Para_A_" + hex; final String v1 = "val-a-" + hex;
-        final String n2 = "SlMC_Para_B_" + hex; final String v2 = "val-b-" + hex;
-        final String n3 = "SlMC_Para_C_" + hex; final String v3 = "val-c-" + hex;
+        final String n1 = "SlMC_Para_A_" + hex;
+        final String v1 = "val-a-" + hex;
+        final String n2 = "SlMC_Para_B_" + hex;
+        final String v2 = "val-b-" + hex;
+        final String n3 = "SlMC_Para_C_" + hex;
+        final String v3 = "val-c-" + hex;
 
         // 1. Setup: Create arrangement and classifications sequentially.
-        IArrangement<?, ?> arrangement = sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> arrangementsService.createArrangementType(session, "SlMC_ParaType_" + hex, sys)
-                        .chain(type -> arrangementsService.create(session, "SlMC_ParaType_" + hex, null,
-                                DefaultClassifications.NoClassification.name(), "ARR-PARA-" + hex, sys))
-                        .chain(arr -> ensureClassification(session, sys, n1)
-                                .chain(() -> ensureClassification(session, sys, n2))
-                                .chain(() -> ensureClassification(session, sys, n3))
-                                .replaceWith((IArrangement<?, ?>) arr))
-                )).await().atMost(Duration.ofMinutes(2));
+        IArrangement<?, ?> arrangement = sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> arrangementsService
+                                .createArrangementType(session, "SlMC_ParaType_" + hex, sys)
+                                .chain(type -> arrangementsService.create(
+                                        session,
+                                        "SlMC_ParaType_" + hex,
+                                        null,
+                                        DefaultClassifications.NoClassification.name(),
+                                        "ARR-PARA-" + hex,
+                                        sys))
+                                .chain(arr -> ensureClassification(session, sys, n1)
+                                        .chain(() -> ensureClassification(session, sys, n2))
+                                        .chain(() -> ensureClassification(session, sys, n3))
+                                        .replaceWith((IArrangement<?, ?>) arr))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         // 2. Parallel add: Each branch runs in its own stateless transaction/session.
-        Multi.createFrom().items(new Pair<>(n1, v1), new Pair<>(n2, v2), new Pair<>(n3, v3))
-                .onItem().transformToUniAndMerge(pair -> sessionFactory.withStatelessTransaction(session ->
-                        activityMaster(session).chain(sys -> arrangement.addClassification(session, pair.getKey(), pair.getValue(), sys))))
-                .collect().asList()
-                .await().atMost(Duration.ofMinutes(2));
+        Multi.createFrom()
+                .items(new Pair<>(n1, v1), new Pair<>(n2, v2), new Pair<>(n3, v3))
+                .onItem()
+                .transformToUniAndMerge(pair -> sessionFactory.withStatelessTransaction(session -> activityMaster(
+                                session)
+                        .chain(sys -> arrangement.addClassification(session, pair.getKey(), pair.getValue(), sys))))
+                .collect()
+                .asList()
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         // 3. Verify: Join and check expected counts for each link.
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> arrangement.numberOfClassifications(session, n1, v1, sys)
-                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "Parallel add n1 failed"))
-                        .chain(() -> arrangement.numberOfClassifications(session, n2, v2, sys))
-                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "Parallel add n2 failed"))
-                        .chain(() -> arrangement.numberOfClassifications(session, n3, v3, sys))
-                        .invoke(cnt -> Assertions.assertEquals(1L, cnt, "Parallel add n3 failed"))
-                        .replaceWithVoid()
-                )).await().atMost(Duration.ofMinutes(1));
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> arrangement
+                                .numberOfClassifications(session, n1, v1, sys)
+                                .invoke(cnt -> Assertions.assertEquals(1L, cnt, "Parallel add n1 failed"))
+                                .chain(() -> arrangement.numberOfClassifications(session, n2, v2, sys))
+                                .invoke(cnt -> Assertions.assertEquals(1L, cnt, "Parallel add n2 failed"))
+                                .chain(() -> arrangement.numberOfClassifications(session, n3, v3, sys))
+                                .invoke(cnt -> Assertions.assertEquals(1L, cnt, "Parallel add n3 failed"))
+                                .replaceWithVoid()))
+                .await()
+                .atMost(Duration.ofMinutes(1));
     }
 }
-
-

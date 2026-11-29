@@ -20,8 +20,7 @@ import java.util.UUID;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "EnterpriseXClassificationSecurityToken",
-        schema = "dbo")
+@Table(name = "EnterpriseXClassificationSecurityToken", schema = "dbo")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Getter
@@ -29,53 +28,43 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EnterpriseXClassificationSecurityToken
-        extends WarehouseSecurityTable<EnterpriseXClassificationSecurityToken, EnterpriseXClassificationSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                EnterpriseXClassificationSecurityToken, EnterpriseXClassificationSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EnterpriseXClassificationSecurityTokenID")
-
+    @Column(nullable = false, name = "EnterpriseXClassificationSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "EnterpriseXClassificationID",
+    @JoinColumn(
+            name = "EnterpriseXClassificationID",
             referencedColumnName = "EnterpriseXClassificationID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private EnterpriseXClassification base;
 
-    public String toString()
-    {
+    public String toString() {
         return "EnterpriseXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-
-    public EnterpriseXClassificationSecurityToken setBase(EnterpriseXClassification base)
-    {
+    public EnterpriseXClassificationSecurityToken setBase(EnterpriseXClassification base) {
         this.base = base;
         return this;
     }
 
-    public EnterpriseXClassification getBase()
-    {
+    public EnterpriseXClassification getBase() {
         return base;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EnterpriseXClassificationSecurityToken that = (EnterpriseXClassificationSecurityToken) o;
@@ -83,8 +72,7 @@ public class EnterpriseXClassificationSecurityToken
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hashCode(getId());
     }
 }

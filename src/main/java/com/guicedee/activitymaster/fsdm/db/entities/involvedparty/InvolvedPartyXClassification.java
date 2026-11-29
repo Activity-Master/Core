@@ -27,86 +27,71 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyXClassification")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyXClassification
-        extends WarehouseClassificationRelationshipTable<InvolvedParty,
-                                Classification,
-                                InvolvedPartyXClassification,
-                                InvolvedPartyXClassificationQueryBuilder,
-                                UUID,
-                                InvolvedPartyXClassificationSecurityToken
-                                >
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                InvolvedParty,
+                Classification,
+                InvolvedPartyXClassification,
+                InvolvedPartyXClassificationQueryBuilder,
+                UUID,
+                InvolvedPartyXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyXClassificationID")
-
+    @Column(nullable = false, name = "InvolvedPartyXClassificationID")
     private java.util.UUID id;
-    @JoinColumn(name = "InvolvedPartyID",
-            referencedColumnName = "InvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.EAGER)
+
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     private InvolvedParty involvedPartyID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public InvolvedParty getInvolvedPartyID()
-    {
+    public InvolvedParty getInvolvedPartyID() {
         return this.involvedPartyID;
     }
 
-    public InvolvedPartyXClassification setInvolvedPartyID(InvolvedParty involvedPartyID)
-    {
+    public InvolvedPartyXClassification setInvolvedPartyID(InvolvedParty involvedPartyID) {
         this.involvedPartyID = involvedPartyID;
         return this;
     }
 
-    public List<InvolvedPartyXClassificationSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public InvolvedPartyXClassification setSecurities(List<InvolvedPartyXClassificationSecurityToken> securities)
-    {
+    public InvolvedPartyXClassification setSecurities(List<InvolvedPartyXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         InvolvedPartyXClassification that = (InvolvedPartyXClassification) o;
@@ -114,20 +99,17 @@ public class InvolvedPartyXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public InvolvedParty getPrimary()
-    {
+    public InvolvedParty getPrimary() {
         return getInvolvedPartyID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getClassificationID();
     }
 }

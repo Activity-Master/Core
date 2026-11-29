@@ -23,106 +23,85 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Party",
-        name = "InvolvedPartyXInvolvedPartyType")
+@Table(schema = "Party", name = "InvolvedPartyXInvolvedPartyType")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyXInvolvedPartyType
-        extends WarehouseClassificationRelationshipTypesTable<InvolvedParty,
-                                InvolvedPartyType,
-                                InvolvedPartyXInvolvedPartyType,
-                                InvolvedPartyXInvolvedPartyTypeQueryBuilder,
-                                UUID,
-                                InvolvedPartyXInvolvedPartyTypeSecurityToken>
-{
+        extends WarehouseClassificationRelationshipTypesTable<
+                InvolvedParty,
+                InvolvedPartyType,
+                InvolvedPartyXInvolvedPartyType,
+                InvolvedPartyXInvolvedPartyTypeQueryBuilder,
+                UUID,
+                InvolvedPartyXInvolvedPartyTypeSecurityToken> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyXInvolvedPartyTypeID")
-
+    @Column(nullable = false, name = "InvolvedPartyXInvolvedPartyTypeID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "InvolvedPartyID",
-            referencedColumnName = "InvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedParty involvedPartyID;
-    @JoinColumn(name = "InvolvedPartyTypeID",
-            referencedColumnName = "InvolvedPartyTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "InvolvedPartyTypeID", referencedColumnName = "InvolvedPartyTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedPartyType involvedPartyTypeID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyXInvolvedPartyTypeSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyXInvolvedPartyTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyXInvolvedPartyTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-
-    public InvolvedParty getInvolvedPartyID()
-    {
+    public InvolvedParty getInvolvedPartyID() {
         return this.involvedPartyID;
     }
 
-    public InvolvedPartyXInvolvedPartyType setInvolvedPartyID(InvolvedParty involvedPartyID)
-    {
+    public InvolvedPartyXInvolvedPartyType setInvolvedPartyID(InvolvedParty involvedPartyID) {
         this.involvedPartyID = involvedPartyID;
         return this;
     }
 
-    public InvolvedPartyType getInvolvedPartyTypeID()
-    {
+    public InvolvedPartyType getInvolvedPartyTypeID() {
         return this.involvedPartyTypeID;
     }
 
-    public InvolvedPartyXInvolvedPartyType setInvolvedPartyTypeID(InvolvedPartyType involvedPartyTypeID)
-    {
+    public InvolvedPartyXInvolvedPartyType setInvolvedPartyTypeID(InvolvedPartyType involvedPartyTypeID) {
         this.involvedPartyTypeID = involvedPartyTypeID;
         return this;
     }
 
-    public List<InvolvedPartyXInvolvedPartyTypeSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyXInvolvedPartyTypeSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public InvolvedPartyXInvolvedPartyType setSecurities(List<InvolvedPartyXInvolvedPartyTypeSecurityToken> securities)
-    {
+    public InvolvedPartyXInvolvedPartyType setSecurities(
+            List<InvolvedPartyXInvolvedPartyTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         InvolvedPartyXInvolvedPartyType that = (InvolvedPartyXInvolvedPartyType) o;
@@ -130,20 +109,17 @@ public class InvolvedPartyXInvolvedPartyType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public InvolvedParty getPrimary()
-    {
+    public InvolvedParty getPrimary() {
         return getInvolvedPartyID();
     }
 
     @Override
-    public InvolvedPartyType getSecondary()
-    {
+    public InvolvedPartyType getSecondary() {
         return getInvolvedPartyTypeID();
     }
 }

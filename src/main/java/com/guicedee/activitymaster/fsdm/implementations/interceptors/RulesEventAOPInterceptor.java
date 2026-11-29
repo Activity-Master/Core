@@ -31,103 +31,110 @@ import static com.guicedee.activitymaster.fsdm.client.services.classifications.E
 import static com.guicedee.client.IGuiceContext.get;
 
 @Log
-public class RulesEventAOPInterceptor implements MethodInterceptor
-{
-	@Inject
-	private ActivityMasterConfiguration configuration;
-	@Inject
-	private IClassificationService<?> classificationService;
+public class RulesEventAOPInterceptor implements MethodInterceptor {
+    @Inject
+    private ActivityMasterConfiguration configuration;
 
+    @Inject
+    private IClassificationService<?> classificationService;
 
-	@Override
-	public Object invoke(MethodInvocation methodInvocation) throws Throwable
-	{
-		IEvent<?, ?> currentEvent = EventsAOPInterceptor.getCurrentEvent();
-		
-		if (configuration.getApplicationEnterpriseName() == null || currentEvent == null || currentEvent.getId() == null)
-		{
-			return methodInvocation.proceed();
-		}
+    @Override
+    public Object invoke(MethodInvocation methodInvocation) throws Throwable {
+        IEvent<?, ?> currentEvent = EventsAOPInterceptor.getCurrentEvent();
 
-		Object result = methodInvocation.proceed();
+        if (configuration.getApplicationEnterpriseName() == null
+                || currentEvent == null
+                || currentEvent.getId() == null) {
+            return methodInvocation.proceed();
+        }
 
-		if (result instanceof Uni)
-		{
-			return ((Uni<?>) result).onItem().call(() -> processRules(methodInvocation, currentEvent));
-		}
-		else
-		{
-			processRules(methodInvocation, currentEvent)
-				.subscribe().with(
-					item -> log.info("Rules processed successfully"),
-					error -> log.log(Level.SEVERE, "Error processing rules", error)
-				);
-			return result;
-		}
-	}
+        Object result = methodInvocation.proceed();
 
-	private Uni<Void> processRules(MethodInvocation methodInvocation, IEvent<?, ?> currentEvent)
-	{
-		String enterpriseName = configuration.getApplicationEnterpriseName();
-		RulesEvent rulesEvent = methodInvocation.getMethod().getAnnotation(RulesEvent.class);
-		var refObject = getRefObject(methodInvocation);
+        if (result instanceof Uni) {
+            return ((Uni<?>) result).onItem().call(() -> processRules(methodInvocation, currentEvent));
+        } else {
+            processRules(methodInvocation, currentEvent)
+                    .subscribe()
+                    .with(
+                            item -> log.info("Rules processed successfully"),
+                            error -> log.log(Level.SEVERE, "Error processing rules", error));
+            return result;
+        }
+    }
 
-		return SessionUtils.<Void>withActivityMaster(enterpriseName, ActivityMasterSystemName, tuple -> {
-			Mutiny.StatelessSession session = tuple.getItem1();
-			return Uni.createFrom().item((IEnterprise<?, ?>) tuple.getItem2())
-				.chain(enterprise -> {
-					List<Uni<?>> operations = new ArrayList<>();
-					for (Pair<RuleSet, IRules<?, ?>> pair : refObject)
-					{
-						if (pair.getValue() == null) continue;
-						String classification = pair.getKey().value();
-						
-						operations.add(checkClassificationExists(session, classification, enterprise)
-							.chain(() -> getISystem(session, ActivityMasterSystemName, enterprise))
-							.chain(system -> getISystemToken(session, ActivityMasterSystemName, enterprise)
-								.chain(token -> currentEvent.addRules(session, pair.getValue(), classification, rulesEvent.classificationName(), system, token)))
-							.onFailure().invoke(error -> log.log(Level.SEVERE, "Error processing rules: " + classification, error))
-						);
-					}
-					
-					if (operations.isEmpty()) return Uni.createFrom().voidItem();
-					Uni<?> chain = operations.get(0);
-					for (int i = 1; i < operations.size(); i++) {
-						final int idx = i;
-						chain = chain.chain(() -> operations.get(idx));
-					}
-					return chain.replaceWithVoid();
-				});
-		});
-	}
+    private Uni<Void> processRules(MethodInvocation methodInvocation, IEvent<?, ?> currentEvent) {
+        String enterpriseName = configuration.getApplicationEnterpriseName();
+        RulesEvent rulesEvent = methodInvocation.getMethod().getAnnotation(RulesEvent.class);
+        var refObject = getRefObject(methodInvocation);
 
-	private Uni<Void> checkClassificationExists(Mutiny.StatelessSession session, String classificationName, IEnterprise<?, ?> enterprise)
-	{
-		return getISystem(session, ActivityMasterSystemName, enterprise)
-			.chain(system -> getISystemToken(session, ActivityMasterSystemName, enterprise)
-				.chain(token -> {
-					return classificationService.find(session, classificationName, system, token)
-						.onFailure().recoverWithUni(() -> classificationService.create(session, classificationName, classificationName, EventXRules, system, 0, "LogItemTypes", token))
-						.replaceWith(Uni.createFrom().voidItem());
-				}));
-	}
+        return SessionUtils.<Void>withActivityMaster(enterpriseName, ActivityMasterSystemName, tuple -> {
+            Mutiny.StatelessSession session = tuple.getItem1();
+            return Uni.createFrom().item((IEnterprise<?, ?>) tuple.getItem2()).chain(enterprise -> {
+                List<Uni<?>> operations = new ArrayList<>();
+                for (Pair<RuleSet, IRules<?, ?>> pair : refObject) {
+                    if (pair.getValue() == null) continue;
+                    String classification = pair.getKey().value();
 
-	private List<Pair<RuleSet, IRules<?, ?>>> getRefObject(MethodInvocation methodInvocation)
-	{
-		List<Pair<RuleSet, IRules<?, ?>>> output = new ArrayList<>();
-		Parameter[] parameters = methodInvocation.getMethod().getParameters();
-		for (int i = 0; i < parameters.length; i++)
-		{
-			Parameter parameter = parameters[i];
-			if (parameter.isAnnotationPresent(RuleSet.class))
-			{
-				output.add(Pair.of(parameter.getAnnotation(RuleSet.class), (IRules<?, ?>) methodInvocation.getArguments()[i]));
-			}
-		}
-		if (output.isEmpty())
-		{
-			throw new ActivityMasterException("Unable to find any parameter with @Rules to use for listener");
-		}
-		return output;
-	}
+                    operations.add(checkClassificationExists(session, classification, enterprise)
+                            .chain(() -> getISystem(session, ActivityMasterSystemName, enterprise))
+                            .chain(system -> getISystemToken(session, ActivityMasterSystemName, enterprise)
+                                    .chain(token -> currentEvent.addRules(
+                                            session,
+                                            pair.getValue(),
+                                            classification,
+                                            rulesEvent.classificationName(),
+                                            system,
+                                            token)))
+                            .onFailure()
+                            .invoke(error ->
+                                    log.log(Level.SEVERE, "Error processing rules: " + classification, error)));
+                }
+
+                if (operations.isEmpty()) return Uni.createFrom().voidItem();
+                Uni<?> chain = operations.get(0);
+                for (int i = 1; i < operations.size(); i++) {
+                    final int idx = i;
+                    chain = chain.chain(() -> operations.get(idx));
+                }
+                return chain.replaceWithVoid();
+            });
+        });
+    }
+
+    private Uni<Void> checkClassificationExists(
+            Mutiny.StatelessSession session, String classificationName, IEnterprise<?, ?> enterprise) {
+        return getISystem(session, ActivityMasterSystemName, enterprise)
+                .chain(system -> getISystemToken(session, ActivityMasterSystemName, enterprise)
+                        .chain(token -> {
+                            return classificationService
+                                    .find(session, classificationName, system, token)
+                                    .onFailure()
+                                    .recoverWithUni(() -> classificationService.create(
+                                            session,
+                                            classificationName,
+                                            classificationName,
+                                            EventXRules,
+                                            system,
+                                            0,
+                                            "LogItemTypes",
+                                            token))
+                                    .replaceWith(Uni.createFrom().voidItem());
+                        }));
+    }
+
+    private List<Pair<RuleSet, IRules<?, ?>>> getRefObject(MethodInvocation methodInvocation) {
+        List<Pair<RuleSet, IRules<?, ?>>> output = new ArrayList<>();
+        Parameter[] parameters = methodInvocation.getMethod().getParameters();
+        for (int i = 0; i < parameters.length; i++) {
+            Parameter parameter = parameters[i];
+            if (parameter.isAnnotationPresent(RuleSet.class)) {
+                output.add(Pair.of(parameter.getAnnotation(RuleSet.class), (IRules<?, ?>)
+                        methodInvocation.getArguments()[i]));
+            }
+        }
+        if (output.isEmpty()) {
+            throw new ActivityMasterException("Unable to find any parameter with @Rules to use for listener");
+        }
+        return output;
+    }
 }

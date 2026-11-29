@@ -6,7 +6,10 @@ import java.util.UUID;
 
 /** Test-only canonical FSDM rows for scoped provider admission. No space schema. */
 public final class ScopedFsdmFixture {
-    @FunctionalInterface public interface Sql { void run(String statement) throws Exception; }
+    @FunctionalInterface
+    public interface Sql {
+        void run(String statement) throws Exception;
+    }
 
     private final Sql sql;
     private final UUID enterprise;
@@ -27,8 +30,8 @@ public final class ScopedFsdmFixture {
         return event;
     }
 
-    public UUID grant(UUID system, String realm, UUID owner, String provider,
-                      UUID actor, String action) throws Exception {
+    public UUID grant(UUID system, String realm, UUID owner, String provider, UUID actor, String action)
+            throws Exception {
         UUID event = grantId(system, realm, owner, provider, actor, action);
         event(system, event, "Scoped Behavior Grant");
         classify(system, event, "ScopedProvider", provider);
@@ -47,13 +50,22 @@ public final class ScopedFsdmFixture {
                 cross join lateral (select activeflagid from dbo.activeflag where enterpriseid='%s' and allowaccess=1 limit 1) f
                 where c.classificationname='%s' and d.classificationdataconceptname='EventXInvolvedParty'
                   and c.enterpriseid='%s' and c.systemid='%s' limit 1
-                """.formatted(UUID.randomUUID(), event, enterprise, system, system, event, actor,
-                enterprise, FsdmBehaviorAuthority.role(system,"ScopedActor"), enterprise, system));
+                """.formatted(
+                        UUID.randomUUID(),
+                        event,
+                        enterprise,
+                        system,
+                        system,
+                        event,
+                        actor,
+                        enterprise,
+                        FsdmBehaviorAuthority.role(system, "ScopedActor"),
+                        enterprise,
+                        system));
         return event;
     }
 
-    public static UUID grantId(UUID system, String realm, UUID owner, String provider,
-                               UUID actor, String action) {
+    public static UUID grantId(UUID system, String realm, UUID owner, String provider, UUID actor, String action) {
         return id(system, realm, owner, provider, action, actor);
     }
 
@@ -62,7 +74,8 @@ public final class ScopedFsdmFixture {
     }
 
     public void disable(UUID event) throws Exception {
-        sql.run("update event.event set effectivetodate=statement_timestamp()-interval '1 second' where eventid='" + event + "'");
+        sql.run("update event.event set effectivetodate=statement_timestamp()-interval '1 second' where eventid='"
+                + event + "'");
     }
 
     public void enable(UUID event) throws Exception {
@@ -93,9 +106,18 @@ public final class ScopedFsdmFixture {
                     and d.classificationdataconceptname='EventXEventType'
                 cross join lateral (select activeflagid from dbo.activeflag where enterpriseid='%s' and allowaccess=1 limit 1) f
                 where t.eventtypename='%s' and t.enterpriseid='%s' and t.systemid='%s' limit 1
-                """.formatted(UUID.randomUUID(), id, enterprise, system, system,
-                id, FsdmBehaviorAuthority.role(system,"ScopedEventType"),
-                enterprise, FsdmBehaviorAuthority.type(system,type), enterprise, system));
+                """.formatted(
+                        UUID.randomUUID(),
+                        id,
+                        enterprise,
+                        system,
+                        system,
+                        id,
+                        FsdmBehaviorAuthority.role(system, "ScopedEventType"),
+                        enterprise,
+                        FsdmBehaviorAuthority.type(system, type),
+                        enterprise,
+                        system));
         sql.run("""
                 insert into event.eventsecuritytoken
                     (eventssecuritytokenid,effectivefromdate,effectivetodate,warehousecreatedtimestamp,warehousefromdate,
@@ -107,8 +129,8 @@ public final class ScopedFsdmFixture {
                 from security.securitytoken st
                 cross join lateral (select activeflagid from dbo.activeflag where enterpriseid='%s' and allowaccess=1 limit 1) f
                 where st.securitytoken='%s' and st.enterpriseid='%s' limit 1
-                """.formatted(UUID.randomUUID(), id, enterprise, system, system, id,
-                enterprise, credential, enterprise));
+                """.formatted(
+                        UUID.randomUUID(), id, enterprise, system, system, id, enterprise, credential, enterprise));
     }
 
     private void classify(UUID system, UUID event, String name, String value) throws Exception {
@@ -125,12 +147,23 @@ public final class ScopedFsdmFixture {
                     and d.classificationdataconceptname='EventXClassification'
                 cross join lateral (select activeflagid from dbo.activeflag where enterpriseid='%s' and allowaccess=1 limit 1) f
                 where c.classificationname='%s' and c.enterpriseid='%s' and c.systemid='%s' limit 1
-                """.formatted(UUID.randomUUID(), event, value, enterprise, system, system, event,
-                enterprise, FsdmBehaviorAuthority.role(system,name), enterprise, system));
+                """.formatted(
+                        UUID.randomUUID(),
+                        event,
+                        value,
+                        enterprise,
+                        system,
+                        system,
+                        event,
+                        enterprise,
+                        FsdmBehaviorAuthority.role(system, name),
+                        enterprise,
+                        system));
     }
 
     private static UUID id(UUID system, String realm, UUID owner, String provider, String action, UUID actor) {
-        return UUID.nameUUIDFromBytes(("scoped-fixture:" + system + ':' + realm + ':' + owner + ':' + provider
-                + ':' + action + ':' + actor).getBytes(StandardCharsets.UTF_8));
+        return UUID.nameUUIDFromBytes(
+                ("scoped-fixture:" + system + ':' + realm + ':' + owner + ':' + provider + ':' + action + ':' + actor)
+                        .getBytes(StandardCharsets.UTF_8));
     }
 }

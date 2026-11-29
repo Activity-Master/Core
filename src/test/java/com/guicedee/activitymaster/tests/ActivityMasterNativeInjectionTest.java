@@ -16,13 +16,20 @@ class ActivityMasterNativeInjectionTest {
     @Test
     void registersTheAddressServiceConstructorAndInjectedFields() throws Exception {
         var type = AddressService.class;
-        assertEquals(type.getDeclaredConstructor(), InjectionPoint.forConstructorOf(type).getMember());
-        assertEquals(List.of("classificationServiceProvider", "partyPhones", "structuredAddresses"),
+        assertEquals(
+                type.getDeclaredConstructor(),
+                InjectionPoint.forConstructorOf(type).getMember());
+        assertEquals(
+                List.of("classificationServiceProvider", "partyPhones", "structuredAddresses"),
                 InjectionPoint.forInstanceMethodsAndFields(type).stream()
-                        .map(InjectionPoint::getMember).map(Member::getName).sorted().toList());
+                        .map(InjectionPoint::getMember)
+                        .map(Member::getName)
+                        .sorted()
+                        .toList());
 
-        try (var resource = type.getModule().getResourceAsStream(
-                "META-INF/native-image/com.activity-master/activity-master/injection/reachability-metadata.json")) {
+        try (var resource = type.getModule()
+                .getResourceAsStream(
+                        "META-INF/native-image/com.activity-master/activity-master/injection/reachability-metadata.json")) {
             assertNotNull(resource);
             var metadata = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
             var entry = """

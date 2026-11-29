@@ -31,122 +31,93 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddressXAddress
-		extends WarehouseClassificationRelationshipTable<Address,
-                                Address,
-                                AddressXAddress,
-                                AddressXAddressQueryBuilder,
-                                UUID,
-                                AddressXAddressSecurityToken
-                                >
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "AddressXAddressID")
+        extends WarehouseClassificationRelationshipTable<
+                Address, Address, AddressXAddress, AddressXAddressQueryBuilder, UUID, AddressXAddressSecurityToken>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "AddressID",
-	            referencedColumnName = "AddressID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Address addressID;
-	@JoinColumn(name = "ComponentAddressID",
-	            referencedColumnName = "AddressID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Address componentAddressID;
-	
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<AddressXAddressSecurityToken> securities;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@Override
-	public void configureSecurityEntity(AddressXAddressSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @Id
+    @Column(nullable = false, name = "AddressXAddressID")
+    private java.util.UUID id;
 
-	
-	public AddressXAddress setAddressID(Address addressID)
-	{
-		this.addressID = addressID;
-		return this;
-	}
-	
-	public AddressXAddress setComponentAddressID(Address componentAddressID)
-	{
-		this.componentAddressID = componentAddressID;
-		return this;
-	}
-	
-	public AddressXAddress setSecurities(List<AddressXAddressSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	@Override
-	public Address getPrimary()
-	{
-		return getAddressID();
-	}
-	
-	@Override
-	public Address getSecondary()
-	{
-		return getComponentAddressID();
-	}
+    @JoinColumn(name = "AddressID", referencedColumnName = "AddressID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Address addressID;
 
-	public Address getAddressID()
-	{
-		return addressID;
-	}
-	
-	public Address getComponentAddressID()
-	{
-		return componentAddressID;
-	}
-	
-	public List<AddressXAddressSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		AddressXAddress that = (AddressXAddress) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "ComponentAddressID", referencedColumnName = "AddressID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Address componentAddressID;
+
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<AddressXAddressSecurityToken> securities;
+
+    @Override
+    public void configureSecurityEntity(AddressXAddressSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public AddressXAddress setAddressID(Address addressID) {
+        this.addressID = addressID;
+        return this;
+    }
+
+    public AddressXAddress setComponentAddressID(Address componentAddressID) {
+        this.componentAddressID = componentAddressID;
+        return this;
+    }
+
+    public AddressXAddress setSecurities(List<AddressXAddressSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    @Override
+    public Address getPrimary() {
+        return getAddressID();
+    }
+
+    @Override
+    public Address getSecondary() {
+        return getComponentAddressID();
+    }
+
+    public Address getAddressID() {
+        return addressID;
+    }
+
+    public Address getComponentAddressID() {
+        return componentAddressID;
+    }
+
+    public List<AddressXAddressSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        AddressXAddress that = (AddressXAddress) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

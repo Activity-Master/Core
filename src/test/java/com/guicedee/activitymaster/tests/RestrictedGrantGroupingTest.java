@@ -20,39 +20,69 @@ import static org.mockito.Mockito.mock;
 class RestrictedGrantGroupingTest {
     private static final class Identification extends InvolvedPartyXInvolvedPartyIdentificationType {
         boolean canonical;
-        @Override public Uni<Long> createScopeRestrictedSecurity(Mutiny.StatelessSession session, ISystems<?, ?> system,
-                IEnterprise<?, ?> enterprise, IActiveFlag<?, ?> flag, Map<String, ISecurityToken<?, ?>> groups,
-                ISecurityToken<?, ?> scope, UUID... identity) {
+
+        @Override
+        public Uni<Long> createScopeRestrictedSecurity(
+                Mutiny.StatelessSession session,
+                ISystems<?, ?> system,
+                IEnterprise<?, ?> enterprise,
+                IActiveFlag<?, ?> flag,
+                Map<String, ISecurityToken<?, ?>> groups,
+                ISecurityToken<?, ?> scope,
+                UUID... identity) {
             canonical = true;
             return Uni.createFrom().item(5L);
         }
     }
+
     private static final class OtherRow extends Classification {
         boolean canonical;
-        @Override public Uni<Long> createScopeRestrictedSecurity(Mutiny.StatelessSession session, ISystems<?, ?> system,
-                IEnterprise<?, ?> enterprise, IActiveFlag<?, ?> flag, Map<String, ISecurityToken<?, ?>> groups,
-                ISecurityToken<?, ?> scope, UUID... identity) {
+
+        @Override
+        public Uni<Long> createScopeRestrictedSecurity(
+                Mutiny.StatelessSession session,
+                ISystems<?, ?> system,
+                IEnterprise<?, ?> enterprise,
+                IActiveFlag<?, ?> flag,
+                Map<String, ISecurityToken<?, ?>> groups,
+                ISecurityToken<?, ?> scope,
+                UUID... identity) {
             canonical = true;
             return Uni.createFrom().item(4L);
         }
     }
-    @Test void scopedIdentificationUsesCanonicalPath() {
+
+    @Test
+    void scopedIdentificationUsesCanonicalPath() {
         var row = new Identification();
         var scope = mock(ISecurityToken.class);
-        assertEquals(5L, row.createScopeRestrictedSecurityGrouped(null, null, null, null, Map.of(), scope)
-                .await().atMost(Duration.ofSeconds(1)));
+        assertEquals(
+                5L,
+                row.createScopeRestrictedSecurityGrouped(null, null, null, null, Map.of(), scope)
+                        .await()
+                        .atMost(Duration.ofSeconds(1)));
         assertTrue(row.canonical);
     }
-    @Test void unsupportedRowUsesCanonicalPath() {
+
+    @Test
+    void unsupportedRowUsesCanonicalPath() {
         var row = new OtherRow();
-        assertEquals(4L, row.createScopeRestrictedSecurityGrouped(null, null, null, null, Map.of(), null)
-                .await().atMost(Duration.ofSeconds(1)));
+        assertEquals(
+                4L,
+                row.createScopeRestrictedSecurityGrouped(null, null, null, null, Map.of(), null)
+                        .await()
+                        .atMost(Duration.ofSeconds(1)));
         assertTrue(row.canonical);
     }
-    @Test void eligibleRowRejectsMissingRequiredFoldersBeforeWriting() {
+
+    @Test
+    void eligibleRowRejectsMissingRequiredFoldersBeforeWriting() {
         var row = new Identification();
-        assertThrows(IllegalStateException.class, () -> row.createScopeRestrictedSecurityGrouped(null, null, null, null, Map.of(), null)
-                .await().atMost(Duration.ofSeconds(1)));
+        assertThrows(
+                IllegalStateException.class,
+                () -> row.createScopeRestrictedSecurityGrouped(null, null, null, null, Map.of(), null)
+                        .await()
+                        .atMost(Duration.ofSeconds(1)));
         assertFalse(row.canonical);
     }
 }

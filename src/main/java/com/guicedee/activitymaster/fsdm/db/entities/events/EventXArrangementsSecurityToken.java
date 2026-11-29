@@ -21,59 +21,45 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Event", name = "EventXArrangementsSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXArrangementsSecurityToken
-        extends WarehouseSecurityTable<EventXArrangementsSecurityToken, EventXArrangementSecurityTokenQueryBuilder, UUID>
-{
+        extends WarehouseSecurityTable<
+                EventXArrangementsSecurityToken, EventXArrangementSecurityTokenQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXArrangementsSecurityTokenID")
-
+    @Column(nullable = false, name = "EventXArrangementsSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "EventXArrangementsID",
-            referencedColumnName = "EventXArrangementsID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "EventXArrangementsID", referencedColumnName = "EventXArrangementsID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private EventXArrangement base;
 
-    public String toString()
-    {
+    public String toString() {
         return "EventXArrangementsSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-
-    public EventXArrangementsSecurityToken setBase(EventXArrangement base)
-    {
+    public EventXArrangementsSecurityToken setBase(EventXArrangement base) {
         this.base = base;
         return this;
     }
-	
-    public EventXArrangement getBase()
-    {
+
+    public EventXArrangement getBase() {
         return base;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventXArrangementsSecurityToken that = (EventXArrangementsSecurityToken) o;
@@ -81,8 +67,7 @@ public class EventXArrangementsSecurityToken
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hashCode(getId());
     }
 }

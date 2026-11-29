@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.abstraction.builders;
 
 import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderSecurity;
@@ -21,55 +20,48 @@ import static com.entityassist.enumerations.Operand.*;
  * @param <I> the type parameter
  * @author Marc Magon
  */
-public abstract class QueryBuilderSecurities<J extends QueryBuilderSecurities<J, E, I>,
-		E extends WarehouseSecurityTable<E, J, I>,
-		I extends java.util.UUID>
-		extends QueryBuilderSCD<J, E, I,J>
-		implements IQueryBuilderSecurity<J,E,I>
-{
-	@SuppressWarnings("unchecked")
-	@NotNull
-	public J findLinkedSecurityToken(SecurityToken identityToken, I id)
-	{
-		where(getSecurityTokenAttribute(), Equals, identityToken);
-		where(getMyAttribute(), Equals, id);
-		return (J) this;
-	}
-	
-	protected Attribute getSecurityTokenAttribute()
-	{
-		return getAttribute("securityTokenID");
-	}
-	
-	protected Attribute getBaseEntityAttribute()
-	{
-		return getAttribute("base");
-	}
-	
-	protected abstract Attribute getMyAttribute();
-	
-	public J findBySecurityToken(SecurityToken uuid)
-	{
-		where(getSecurityTokenAttribute(), Equals, uuid);
-		return (J) this;
-	}
-	
-	@SuppressWarnings("unchecked")
-	@NotNull
-	public J findLinkedSecurityToken(SecurityToken identityToken, WarehouseBaseTable id)
-	{
-		findLinkedSecurityTokens(id);
-		Attribute securityAttribute = getSecurityTokenAttribute();
-		where(securityAttribute, Equals, identityToken);
-		return (J) this;
-	}
-	
-	@SuppressWarnings("unchecked")
-	@NotNull
-	public J findLinkedSecurityTokens(WarehouseBaseTable id)
-	{
-		Attribute myAttribute = getMyAttribute();
-		where(myAttribute, Equals, id);
-		return (J) this;
-	}
+public abstract class QueryBuilderSecurities<
+                J extends QueryBuilderSecurities<J, E, I>,
+                E extends WarehouseSecurityTable<E, J, I>,
+                I extends java.util.UUID>
+        extends QueryBuilderSCD<J, E, I, J> implements IQueryBuilderSecurity<J, E, I> {
+    @SuppressWarnings("unchecked")
+    @NotNull
+    public J findLinkedSecurityToken(SecurityToken identityToken, I id) {
+        where(getSecurityTokenAttribute(), Equals, identityToken);
+        where(getMyAttribute(), Equals, id);
+        return (J) this;
+    }
+
+    protected Attribute getSecurityTokenAttribute() {
+        return getAttribute("securityTokenID");
+    }
+
+    protected Attribute getBaseEntityAttribute() {
+        return getAttribute("base");
+    }
+
+    protected abstract Attribute getMyAttribute();
+
+    public J findBySecurityToken(SecurityToken uuid) {
+        where(getSecurityTokenAttribute(), Equals, uuid);
+        return (J) this;
+    }
+
+    @SuppressWarnings("unchecked")
+    @NotNull
+    public J findLinkedSecurityToken(SecurityToken identityToken, WarehouseBaseTable id) {
+        findLinkedSecurityTokens(id);
+        Attribute securityAttribute = getSecurityTokenAttribute();
+        where(securityAttribute, Equals, identityToken);
+        return (J) this;
+    }
+
+    @SuppressWarnings("unchecked")
+    @NotNull
+    public J findLinkedSecurityTokens(WarehouseBaseTable id) {
+        Attribute myAttribute = getMyAttribute();
+        where(myAttribute, Equals, id);
+        return (J) this;
+    }
 }

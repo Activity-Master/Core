@@ -32,87 +32,80 @@ import static jakarta.persistence.FetchType.EAGER;
  */
 @SuppressWarnings("unused")
 @Entity
-@Table(schema = "Security",
-        name = "SecurityToken")
+@Table(schema = "Security", name = "SecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SecurityToken
         extends WarehouseSCDTable<SecurityToken, SecurityTokenQueryBuilder, UUID, SecurityTokensSecurityToken>
-        implements ISecurityToken<SecurityToken, SecurityTokenQueryBuilder>
-{
+        implements ISecurityToken<SecurityToken, SecurityTokenQueryBuilder> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "SecurityTokenID")
+    @Column(nullable = false, name = "SecurityTokenID")
     @JsonValue
-
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = FetchType.EAGER)
+
+    @Basic(optional = false, fetch = FetchType.EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 128)
-    @Column(nullable = false,
-            length = 128,
-            name = "SecurityToken")
+    @Size(min = 1, max = 128)
+    @Column(nullable = false, length = 128, name = "SecurityToken")
     private String securityToken;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Column(nullable = false,
-            name = "SecurityTokenFriendlyName")
+    @Column(nullable = false, name = "SecurityTokenFriendlyName")
     private String name;
-    @Basic(optional = false,
-            fetch = FetchType.EAGER)
+
+    @Basic(optional = false, fetch = FetchType.EAGER)
     @NotNull
-    @Column(nullable = false,
-            name = "SecurityTokenFriendlyDescription")
+    @Column(nullable = false, name = "SecurityTokenFriendlyDescription")
     private String description;
-    @JoinColumn(name = "SecurityTokenClassificationID",
-            referencedColumnName = "ClassificationID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "SecurityTokenClassificationID", referencedColumnName = "ClassificationID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Classification securityTokenClassificationID;
 
     @OneToMany(
             mappedBy = "securityTokenID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<SecurityTokenXClassification> classifications;
+
     @OneToMany(
             mappedBy = "securityTokenID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<SecurityTokensSecurityToken> securities;
 
     @OneToMany(
             mappedBy = "childSecurityTokenID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<SecurityTokenXSecurityToken> securityTokenXSecurityTokenChildList;
 
-
-    //===================================================================================================================================================
+    // ===================================================================================================================================================
 
     @OneToMany(
             mappedBy = "securityTokenID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ActiveFlagSecurityToken> activeFlagSecurityTokens;
 
-
-    public SecurityToken(UUID securityTokenID, String securityToken, String securityTokenFriendlyName, String securityTokenFriendlyDescription, String originalSourceSystemUniqueID)
-    {
+    public SecurityToken(
+            UUID securityTokenID,
+            String securityToken,
+            String securityTokenFriendlyName,
+            String securityTokenFriendlyDescription,
+            String originalSourceSystemUniqueID) {
         this.id = securityTokenID;
         this.securityToken = securityToken;
         this.name = securityTokenFriendlyName;
@@ -120,37 +113,30 @@ public class SecurityToken
     }
 
     @Override
-    public void configureSecurityEntity(SecurityTokensSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(SecurityTokensSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getSecurityToken();
     }
 
-    public List<SecurityTokenXClassification> getClassifications()
-    {
+    public List<SecurityTokenXClassification> getClassifications() {
         return this.classifications;
     }
 
-    public SecurityToken setClassifications(List<SecurityTokenXClassification> classifications)
-    {
+    public SecurityToken setClassifications(List<SecurityTokenXClassification> classifications) {
         this.classifications = classifications;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         SecurityToken that = (SecurityToken) o;
@@ -158,62 +144,54 @@ public class SecurityToken
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getSecurityToken());
     }
 
-    public String getSecurityToken()
-    {
+    public String getSecurityToken() {
         return this.securityToken;
     }
 
-    public SecurityToken setSecurityToken(String securityToken)
-    {
+    public SecurityToken setSecurityToken(String securityToken) {
         this.securityToken = securityToken;
         return this;
     }
 
-    public @NotNull String getName()
-    {
+    public @NotNull String getName() {
         return this.name;
     }
 
-    public SecurityToken setName(@NotNull String name)
-    {
+    public SecurityToken setName(@NotNull String name) {
         this.name = name;
         return this;
     }
 
-    public @NotNull String getDescription()
-    {
+    public @NotNull String getDescription() {
         return this.description;
     }
 
-    public SecurityToken setDescription(@NotNull String description)
-    {
+    public SecurityToken setDescription(@NotNull String description) {
         this.description = description;
         return this;
     }
 
-    public Classification getSecurityTokenClassificationID()
-    {
+    public Classification getSecurityTokenClassificationID() {
         return this.securityTokenClassificationID;
     }
 
-    public SecurityToken setSecurityTokenClassificationID(Classification securityTokenClassificationID)
-    {
+    public SecurityToken setSecurityTokenClassificationID(Classification securityTokenClassificationID) {
         this.securityTokenClassificationID = securityTokenClassificationID;
         return this;
     }
 
-
     @Override
-    public void configureNewHierarchyItem(IWarehouseRelationshipClassificationTable<?, ?, SecurityToken, SecurityToken, UUID, ?> newLink, SecurityToken parent, SecurityToken child, String value)
-    {
+    public void configureNewHierarchyItem(
+            IWarehouseRelationshipClassificationTable<?, ?, SecurityToken, SecurityToken, UUID, ?> newLink,
+            SecurityToken parent,
+            SecurityToken child,
+            String value) {
         ((SecurityTokenXSecurityToken) newLink).setParentSecurityTokenID(parent);
         ((SecurityTokenXSecurityToken) newLink).setChildSecurityTokenID(child);
         newLink.setValue(value);
-
     }
 }

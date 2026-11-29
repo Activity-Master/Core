@@ -40,7 +40,9 @@ public record AgeRating(String code, int minimumAge) {
         Objects.requireNonNull(code, "code");
     }
 
-    public static AgeRating all() { return new AgeRating(ALL, 0); }
+    public static AgeRating all() {
+        return new AgeRating(ALL, 0);
+    }
 
     /** Parses a stored or requested code; null/blank is {@link #ALL}. Rejects unknown codes. */
     public static AgeRating parse(String code) {
@@ -54,7 +56,9 @@ public record AgeRating(String code, int minimumAge) {
         throw new IllegalArgumentException("Unknown age rating: " + code);
     }
 
-    public static String numeric(int age) { return age + "+"; }
+    public static String numeric(int age) {
+        return age + "+";
+    }
 
     /** Numeric ages for a two-letter country code, or the default set when absent or unknown. */
     public static List<Integer> ages(String countryCode) {
@@ -69,7 +73,9 @@ public record AgeRating(String code, int minimumAge) {
         return List.copyOf(options);
     }
 
-    public boolean requiresDateOfBirth() { return !ALL.equals(code); }
+    public boolean requiresDateOfBirth() {
+        return !ALL.equals(code);
+    }
 
     /** Pure decision: missing date of birth denies everything except {@link #ALL}. */
     public boolean permits(LocalDate dateOfBirth, LocalDate today) {

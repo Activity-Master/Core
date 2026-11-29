@@ -94,18 +94,24 @@ public class TestActivityMasterSecurityLifecycle {
         // Provision the enterprise on the stateless pipeline (no bridge). createNewEnterprise creates the
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the canonical security groups/folders + admin. Idempotent: create only when absent.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise Entity for Security Lifecycle Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     /**
@@ -114,13 +120,17 @@ public class TestActivityMasterSecurityLifecycle {
      * the security assertions.
      */
     private <T> T withActivityMasterSystem(BiFunction<Mutiny.StatelessSession, ISystems<?, ?>, Uni<T>> fn) {
-        return sessionFactory.withStatelessTransaction(session -> {
-            IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-            ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
-            return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                    .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                    .chain(sys -> fn.apply(session, (ISystems<?, ?>) sys));
-        }).await().atMost(Duration.ofMinutes(2));
+        return sessionFactory
+                .withStatelessTransaction(session -> {
+                    IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
+                    ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
+                    return enterpriseService
+                            .getEnterprise(session, TestEnterprise.name())
+                            .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent))
+                            .chain(sys -> fn.apply(session, (ISystems<?, ?>) sys));
+                })
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     /**
@@ -129,10 +139,11 @@ public class TestActivityMasterSecurityLifecycle {
      * Mirrors the edge semantics walked by
      * {@link ISecurityTokenService#getApplicableSecurityTokenIds(Mutiny.StatelessSession, ISystems, UUID...)}.
      */
-    private Uni<Boolean> edgeExists(Mutiny.StatelessSession session, UUID enterpriseId, OffsetDateTime now, UUID parentId, UUID childId) {
-        String sql = "select x.childsecuritytokenid from security.securitytokenxsecuritytoken x " +
-                "where x.parentsecuritytokenid = :parent and x.childsecuritytokenid = :child " +
-                "and x.enterpriseid = :ent and x.effectivefromdate <= :now and x.effectivetodate > :now";
+    private Uni<Boolean> edgeExists(
+            Mutiny.StatelessSession session, UUID enterpriseId, OffsetDateTime now, UUID parentId, UUID childId) {
+        String sql = "select x.childsecuritytokenid from security.securitytokenxsecuritytoken x "
+                + "where x.parentsecuritytokenid = :parent and x.childsecuritytokenid = :child "
+                + "and x.enterpriseid = :ent and x.effectivefromdate <= :now and x.effectivetodate > :now";
         return session.createNativeQuery(sql, UUID.class)
                 .setParameter("parent", parentId)
                 .setParameter("child", childId)
@@ -143,10 +154,11 @@ public class TestActivityMasterSecurityLifecycle {
     }
 
     /** Returns the distinct set of parent ids linked above {@code childId} (its immediate parents). */
-    private Uni<java.util.List<UUID>> parentIdsOf(Mutiny.StatelessSession session, UUID enterpriseId, OffsetDateTime now, UUID childId) {
-        String sql = "select distinct x.parentsecuritytokenid from security.securitytokenxsecuritytoken x " +
-                "where x.childsecuritytokenid = :child and x.enterpriseid = :ent " +
-                "and x.effectivefromdate <= :now and x.effectivetodate > :now";
+    private Uni<java.util.List<UUID>> parentIdsOf(
+            Mutiny.StatelessSession session, UUID enterpriseId, OffsetDateTime now, UUID childId) {
+        String sql = "select distinct x.parentsecuritytokenid from security.securitytokenxsecuritytoken x "
+                + "where x.childsecuritytokenid = :child and x.enterpriseid = :ent "
+                + "and x.effectivefromdate <= :now and x.effectivetodate > :now";
         return session.createNativeQuery(sql, UUID.class)
                 .setParameter("child", childId)
                 .setParameter("ent", enterpriseId)
@@ -163,9 +175,11 @@ public class TestActivityMasterSecurityLifecycle {
         public void testSecurityGroupsExistAfterInstall() {
             withActivityMasterSystem((session, sys) -> {
                 ISecurityTokenService<?> securityService = IGuiceContext.get(ISecurityTokenService.class);
-                return securityService.getEveryoneGroup(session, sys)
+                return securityService
+                        .getEveryoneGroup(session, sys)
                         .invoke(tok -> assertNotNull(tok, "'Everyone' group should exist after install"))
-                        .chain(ignored -> securityService.getEverywhereGroup(session, sys)
+                        .chain(ignored -> securityService
+                                .getEverywhereGroup(session, sys)
                                 .invoke(tok -> assertNotNull(tok, "'Everywhere' group should exist after install")));
             });
         }
@@ -175,19 +189,29 @@ public class TestActivityMasterSecurityLifecycle {
         public void testSecurityFoldersExistAfterInstall() {
             withActivityMasterSystem((session, sys) -> {
                 ISecurityTokenService<?> securityService = IGuiceContext.get(ISecurityTokenService.class);
-                return securityService.getGuestsFolder(session, sys)
+                return securityService
+                        .getGuestsFolder(session, sys)
                         .invoke(tok -> assertNotNull(tok, "'Guests' folder should exist after install"))
-                        .chain(ignored -> securityService.getRegisteredGuestsFolder(session, sys)
-                                .invoke(tok -> assertNotNull(tok, "'Registered Guests' folder should exist after install")))
-                        .chain(ignored -> securityService.getVisitorsGuestsFolder(session, sys)
-                                .invoke(tok -> assertNotNull(tok, "'Visitors Guests' folder should exist after install")))
-                        .chain(ignored -> securityService.getAdministratorsFolder(session, sys)
-                                .invoke(tok -> assertNotNull(tok, "'Administrators' folder should exist after install")))
-                        .chain(ignored -> securityService.getSystemsFolder(session, sys)
+                        .chain(ignored -> securityService
+                                .getRegisteredGuestsFolder(session, sys)
+                                .invoke(tok ->
+                                        assertNotNull(tok, "'Registered Guests' folder should exist after install")))
+                        .chain(ignored -> securityService
+                                .getVisitorsGuestsFolder(session, sys)
+                                .invoke(tok ->
+                                        assertNotNull(tok, "'Visitors Guests' folder should exist after install")))
+                        .chain(ignored -> securityService
+                                .getAdministratorsFolder(session, sys)
+                                .invoke(tok ->
+                                        assertNotNull(tok, "'Administrators' folder should exist after install")))
+                        .chain(ignored -> securityService
+                                .getSystemsFolder(session, sys)
                                 .invoke(tok -> assertNotNull(tok, "'Systems' folder should exist after install")))
-                        .chain(ignored -> securityService.getPluginsFolder(session, sys)
+                        .chain(ignored -> securityService
+                                .getPluginsFolder(session, sys)
                                 .invoke(tok -> assertNotNull(tok, "'Plugins' folder should exist after install")))
-                        .chain(ignored -> securityService.getApplicationsFolder(session, sys)
+                        .chain(ignored -> securityService
+                                .getApplicationsFolder(session, sys)
                                 .invoke(tok -> assertNotNull(tok, "'Applications' folder should exist after install")));
             });
         }
@@ -198,14 +222,18 @@ public class TestActivityMasterSecurityLifecycle {
             withActivityMasterSystem((session, sys) -> {
                 ISecurityTokenService<?> securityService = IGuiceContext.get(ISecurityTokenService.class);
                 // The canonical groups/folders must resolve to distinct security tokens.
-                return securityService.getEveryoneGroup(session, sys)
-                        .chain(everyone -> securityService.getAdministratorsFolder(session, sys)
+                return securityService
+                        .getEveryoneGroup(session, sys)
+                        .chain(everyone -> securityService
+                                .getAdministratorsFolder(session, sys)
                                 .invoke(admins -> {
                                     String everyoneTok = ((ISecurityToken<?, ?>) everyone).getSecurityToken();
                                     String adminTok = ((ISecurityToken<?, ?>) admins).getSecurityToken();
                                     assertNotNull(everyoneTok, "'Everyone' group must carry a security token");
                                     assertNotNull(adminTok, "'Administrators' folder must carry a security token");
-                                    Assertions.assertNotEquals(everyoneTok, adminTok,
+                                    Assertions.assertNotEquals(
+                                            everyoneTok,
+                                            adminTok,
                                             "'Everyone' and 'Administrators' must be distinct security tokens");
                                 }));
             });
@@ -223,10 +251,13 @@ public class TestActivityMasterSecurityLifecycle {
         public void testInstallAppliesDefaultSecurityToRecords() {
             withActivityMasterSystem((session, sys) -> {
                 IActiveFlagService<?> activeFlagService = IGuiceContext.get(IActiveFlagService.class);
-                return activeFlagService.getActiveFlag(session, (IEnterprise<?, ?>) sys.getEnterprise())
+                return activeFlagService
+                        .getActiveFlag(session, (IEnterprise<?, ?>) sys.getEnterprise())
                         .invoke(flag -> assertNotNull(flag, "Active flag should exist after install"))
-                        .chain(flag -> ((IWarehouseCoreTable<?, ?, ?, ?>) flag).countDefaultSecurity(session)
-                                .invoke(count -> assertTrue(count != null && count >= 7L,
+                        .chain(flag -> ((IWarehouseCoreTable<?, ?, ?, ?>) flag)
+                                .countDefaultSecurity(session)
+                                .invoke(count -> assertTrue(
+                                        count != null && count >= 7L,
                                         "Install should have applied the canonical default security rows "
                                                 + "(>=7) to the Active Flag record, found: " + count)));
             });
@@ -258,7 +289,8 @@ public class TestActivityMasterSecurityLifecycle {
                 OffsetDateTime now = IQueryBuilderSCD.convertToUTCDateTime(RootEntity.getNow());
 
                 Map<String, ISecurityToken<?, ?>> t = new LinkedHashMap<>();
-                return sec.getEveryoneGroup(session, sys).invoke(x -> t.put("everyone", x))
+                return sec.getEveryoneGroup(session, sys)
+                        .invoke(x -> t.put("everyone", x))
                         .chain(() -> sec.getEverywhereGroup(session, sys).invoke(x -> t.put("everywhere", x)))
                         .chain(() -> sec.getAdministratorsFolder(session, sys).invoke(x -> t.put("administrators", x)))
                         .chain(() -> sec.getGuestsFolder(session, sys).invoke(x -> t.put("guests", x)))
@@ -278,23 +310,33 @@ public class TestActivityMasterSecurityLifecycle {
                                     .chain(() -> edgeExists(session, enterpriseId, now, everyone, guests)
                                             .invoke(ok -> assertTrue(ok, "Everyone -> Guests edge should exist")))
                                     .chain(() -> edgeExists(session, enterpriseId, now, guests, registered)
-                                            .invoke(ok -> assertTrue(ok, "Guests -> Registered Guests edge should exist")))
+                                            .invoke(ok ->
+                                                    assertTrue(ok, "Guests -> Registered Guests edge should exist")))
                                     .chain(() -> edgeExists(session, enterpriseId, now, guests, visitors)
-                                            .invoke(ok -> assertTrue(ok, "Guests -> Visitors Guests edge should exist")))
+                                            .invoke(ok ->
+                                                    assertTrue(ok, "Guests -> Visitors Guests edge should exist")))
                                     // ── Directionality: the reverse edges must NOT exist ──
                                     .chain(() -> edgeExists(session, enterpriseId, now, administrators, everyone)
-                                            .invoke(rev -> assertFalse(rev, "Administrators must NOT be a parent of Everyone")))
+                                            .invoke(rev -> assertFalse(
+                                                    rev, "Administrators must NOT be a parent of Everyone")))
                                     .chain(() -> edgeExists(session, enterpriseId, now, registered, guests)
-                                            .invoke(rev -> assertFalse(rev, "Registered Guests must NOT be a parent of Guests")))
+                                            .invoke(rev -> assertFalse(
+                                                    rev, "Registered Guests must NOT be a parent of Guests")))
                                     // ── Everyone & Everywhere both hang off the single enterprise root ──
                                     .chain(() -> parentIdsOf(session, enterpriseId, now, everyone))
                                     .chain(everyoneParents -> parentIdsOf(session, enterpriseId, now, everywhere)
                                             .invoke(everywhereParents -> {
-                                                assertEquals(1, everyoneParents.size(),
+                                                assertEquals(
+                                                        1,
+                                                        everyoneParents.size(),
                                                         "'Everyone' should have exactly one parent (enterprise root)");
-                                                assertEquals(1, everywhereParents.size(),
+                                                assertEquals(
+                                                        1,
+                                                        everywhereParents.size(),
                                                         "'Everywhere' should have exactly one parent (enterprise root)");
-                                                assertEquals(everyoneParents.get(0), everywhereParents.get(0),
+                                                assertEquals(
+                                                        everyoneParents.get(0),
+                                                        everywhereParents.get(0),
                                                         "'Everyone' and 'Everywhere' must share the same enterprise-root parent");
                                             }))
                                     .replaceWithVoid();
@@ -328,61 +370,85 @@ public class TestActivityMasterSecurityLifecycle {
             final Map<String, ISecurityToken<?, ?>> tokens = new LinkedHashMap<>();
 
             // Phase A — resolve context + the canonical group/folder tokens, create a record to secure.
-            sessionFactory.withStatelessTransaction(session -> {
-                IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-                ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
-                IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
-                IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
-                ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
-                return es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> {
-                            h[0] = ent;
-                            return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
-                        })
-                        .chain(sys -> {
-                            h[1] = sys;
-                            return afs.getActiveFlag(session, (IEnterprise<?, ?>) h[0]);
-                        })
-                        .chain(af -> {
-                            h[2] = af;
-                            return cs.create(session, "GuestRO_" + runId, "guest read-only record",
-                                    EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, (ISystems<?, ?>) h[1]);
-                        })
-                        .chain(rec -> {
-                            h[3] = rec;
-                            return sec.getAdministratorsFolder(session, (ISystems<?, ?>) h[1]).invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_ADMINISTRATORS, t));
-                        })
-                        .chain(() -> sec.getEveryoneGroup(session, (ISystems<?, ?>) h[1]).invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_EVERYONE, t)))
-                        .chain(() -> sec.getEverywhereGroup(session, (ISystems<?, ?>) h[1]).invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_EVERYWHERE, t)))
-                        .chain(() -> sec.getSystemsFolder(session, (ISystems<?, ?>) h[1]).invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_SYSTEMS, t)))
-                        .chain(() -> sec.getApplicationsFolder(session, (ISystems<?, ?>) h[1]).invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_APPLICATIONS, t)))
-                        .chain(() -> sec.getPluginsFolder(session, (ISystems<?, ?>) h[1]).invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_PLUGINS, t)))
-                        .chain(() -> sec.getGuestsFolder(session, (ISystems<?, ?>) h[1]).invoke(t -> {
-                            tokens.put(IWarehouseCoreTable.SECURITY_GUESTS, t);
-                            h[4] = t;
-                        }))
-                        .replaceWithVoid();
-            }).await().atMost(Duration.ofMinutes(2));
+            sessionFactory
+                    .withStatelessTransaction(session -> {
+                        IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
+                        ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
+                        IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
+                        IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
+                        ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
+                        return es.getEnterprise(session, TestEnterprise.name())
+                                .chain(ent -> {
+                                    h[0] = ent;
+                                    return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
+                                })
+                                .chain(sys -> {
+                                    h[1] = sys;
+                                    return afs.getActiveFlag(session, (IEnterprise<?, ?>) h[0]);
+                                })
+                                .chain(af -> {
+                                    h[2] = af;
+                                    return cs.create(
+                                            session,
+                                            "GuestRO_" + runId,
+                                            "guest read-only record",
+                                            EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                            (ISystems<?, ?>) h[1]);
+                                })
+                                .chain(rec -> {
+                                    h[3] = rec;
+                                    return sec.getAdministratorsFolder(session, (ISystems<?, ?>) h[1])
+                                            .invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_ADMINISTRATORS, t));
+                                })
+                                .chain(() -> sec.getEveryoneGroup(session, (ISystems<?, ?>) h[1])
+                                        .invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_EVERYONE, t)))
+                                .chain(() -> sec.getEverywhereGroup(session, (ISystems<?, ?>) h[1])
+                                        .invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_EVERYWHERE, t)))
+                                .chain(() -> sec.getSystemsFolder(session, (ISystems<?, ?>) h[1])
+                                        .invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_SYSTEMS, t)))
+                                .chain(() -> sec.getApplicationsFolder(session, (ISystems<?, ?>) h[1])
+                                        .invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_APPLICATIONS, t)))
+                                .chain(() -> sec.getPluginsFolder(session, (ISystems<?, ?>) h[1])
+                                        .invoke(t -> tokens.put(IWarehouseCoreTable.SECURITY_PLUGINS, t)))
+                                .chain(() -> sec.getGuestsFolder(session, (ISystems<?, ?>) h[1])
+                                        .invoke(t -> {
+                                            tokens.put(IWarehouseCoreTable.SECURITY_GUESTS, t);
+                                            h[4] = t;
+                                        }))
+                                .replaceWithVoid();
+                    })
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
 
             // Phase B — apply the canonical default security to the record (stateless batch).
-            Long inserted = sessionFactory.withStatelessTransaction(session ->
-                    ((IWarehouseCoreTable<?, ?, ?, ?>) h[3]).createDefaultSecurity(session,
-                            (ISystems<?, ?>) h[1], (IEnterprise<?, ?>) h[0], (IActiveFlag<?, ?>) h[2], tokens)
-            ).await().atMost(Duration.ofMinutes(1));
+            Long inserted = sessionFactory
+                    .withStatelessTransaction(session -> ((IWarehouseCoreTable<?, ?, ?, ?>) h[3])
+                            .createDefaultSecurity(
+                                    session,
+                                    (ISystems<?, ?>) h[1],
+                                    (IEnterprise<?, ?>) h[0],
+                                    (IActiveFlag<?, ?>) h[2],
+                                    tokens))
+                    .await()
+                    .atMost(Duration.ofMinutes(1));
             assertNotNull(inserted);
             assertTrue(inserted >= 7L, "Record should have its canonical default security written");
 
             // Phase C — a Guests-folder identity must be read-only: canRead true, canWrite false.
             UUID guestIdentity = UUID.fromString(((ISecurityToken<?, ?>) h[4]).getSecurityToken());
-            boolean[] access = sessionFactory.withStatelessTransaction(session -> {
-                IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) h[3];
-                return rec.canRead(session, (ISystems<?, ?>) h[1], guestIdentity)
-                        .chain(r -> rec.canWrite(session, (ISystems<?, ?>) h[1], guestIdentity)
-                                .map(w -> new boolean[]{r, w}));
-            }).await().atMost(Duration.ofMinutes(1));
+            boolean[] access = sessionFactory
+                    .withStatelessTransaction(session -> {
+                        IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) h[3];
+                        return rec.canRead(session, (ISystems<?, ?>) h[1], guestIdentity)
+                                .chain(r -> rec.canWrite(session, (ISystems<?, ?>) h[1], guestIdentity)
+                                        .map(w -> new boolean[] {r, w}));
+                    })
+                    .await()
+                    .atMost(Duration.ofMinutes(1));
 
             assertTrue(access[0], "A Guests-folder token must be able to READ a default-secured record");
-            assertFalse(access[1], "A Guests-folder token must NOT be able to WRITE a default-secured record (read-only)");
+            assertFalse(
+                    access[1], "A Guests-folder token must NOT be able to WRITE a default-secured record (read-only)");
         }
 
         @Test
@@ -393,7 +459,3 @@ public class TestActivityMasterSecurityLifecycle {
         }
     }
 }
-
-
-
-

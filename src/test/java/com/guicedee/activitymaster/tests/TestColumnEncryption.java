@@ -25,14 +25,12 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
-public class TestColumnEncryption
-{
+public class TestColumnEncryption {
     private static final String CONFIG = "activitymaster.encryption.";
     private final Map<String, String> originals = new LinkedHashMap<>();
 
     @BeforeEach
-    void configure()
-    {
+    void configure() {
         set("encrypt", "true");
         set(CONFIG + "mode", "legacy");
         set(CONFIG + "key-id", "primary");
@@ -41,22 +39,19 @@ public class TestColumnEncryption
         set(CONFIG + "key.next", randomKey());
     }
 
-    private static String randomKey()
-    {
+    private static String randomKey() {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
         return Base64.getEncoder().encodeToString(bytes);
     }
 
-    private void set(String name, String value)
-    {
+    private void set(String name, String value) {
         if (!originals.containsKey(name)) originals.put(name, System.getProperty(name));
         System.setProperty(name, value);
     }
 
     @AfterEach
-    void restore()
-    {
+    void restore() {
         originals.forEach((name, value) -> {
             if (value == null) System.clearProperty(name);
             else System.setProperty(name, value);
@@ -64,8 +59,7 @@ public class TestColumnEncryption
     }
 
     @Test
-    void legacyDefaultsAndPlaintextEscapeHatchRemainUnchanged()
-    {
+    void legacyDefaultsAndPlaintextEscapeHatchRemainUnchanged() {
         String value = "TestFarm";
         String old = new Passwords().integerEncrypt(value.getBytes());
         assertFalse(strongWrites());
@@ -82,11 +76,9 @@ public class TestColumnEncryption
     }
 
     @Test
-    void strongWritesAreRandomizedAndRoundTripUnicodeAndEmptyValues()
-    {
+    void strongWritesAreRandomizedAndRoundTripUnicodeAndEmptyValues() {
         set(CONFIG + "mode", "aes-gcm");
-        for (String value : new String[]{"TestFarm", "München 東京 🔐", ""})
-        {
+        for (String value : new String[] {"TestFarm", "München 東京 🔐", ""}) {
             String first = encrypt(value, ADDRESS);
             String second = encrypt(value, ADDRESS);
             assertTrue(first.startsWith("amenc:1:primary:"));
@@ -99,8 +91,7 @@ public class TestColumnEncryption
     }
 
     @Test
-    void bothEntitiesUseConfiguredProtectionAndLegacyReaders()
-    {
+    void bothEntitiesUseConfiguredProtectionAndLegacyReaders() {
         Address oldAddress = new Address().setValue("old@example.com");
         var oldLink = new InvolvedPartyXInvolvedPartyIdentificationType();
         oldLink.setValue("OldFarm");
@@ -119,41 +110,39 @@ public class TestColumnEncryption
     }
 
     @Test
-    void strongModeCannotBeDisabledByLegacyGate()
-    {
+    void strongModeCannotBeDisabledByLegacyGate() {
         set(CONFIG + "mode", "aes-gcm");
         set("encrypt", "false");
         assertTrue(encrypt("secret", ADDRESS).startsWith("amenc:"));
     }
 
     @Test
-    void tamperingWrongContextAndUnknownVersionsFailClosed()
-    {
+    void tamperingWrongContextAndUnknownVersionsFailClosed() {
         set(CONFIG + "mode", "aes-gcm");
         String stored = encrypt("secret", ADDRESS);
         int delimiter = stored.lastIndexOf(':');
         byte[] payload = Base64.getDecoder().decode(stored.substring(delimiter + 1));
         payload[payload.length - 1] ^= 1;
-        String tampered = stored.substring(0, delimiter + 1) + Base64.getEncoder().encodeToString(payload);
+        String tampered =
+                stored.substring(0, delimiter + 1) + Base64.getEncoder().encodeToString(payload);
         assertThrows(IllegalStateException.class, () -> decrypt(tampered, ADDRESS));
         assertThrows(IllegalStateException.class, () -> decrypt(stored, IDENTIFICATION));
         assertThrows(IllegalStateException.class, () -> decrypt(stored.replace("amenc:1:", "amenc:2:"), ADDRESS));
         assertThrows(IllegalStateException.class, () -> decrypt("amenc:1:broken", ADDRESS));
         int tokenStart = "amenc:1:primary:".length();
         String changedHeader = stored.substring(0, tokenStart)
-                + (stored.charAt(tokenStart) == '0' ? '1' : '0') + stored.substring(tokenStart + 1);
+                + (stored.charAt(tokenStart) == '0' ? '1' : '0')
+                + stored.substring(tokenStart + 1);
         assertThrows(IllegalStateException.class, () -> decrypt(changedHeader, ADDRESS));
         set(CONFIG + "key.primary", randomKey());
         assertThrows(IllegalStateException.class, () -> decrypt(stored, ADDRESS));
     }
 
     @Test
-    void missingInvalidKeysAndUnknownModesNeverDowngrade()
-    {
+    void missingInvalidKeysAndUnknownModesNeverDowngrade() {
         set(CONFIG + "mode", "aes-gcm");
         String stored = encrypt("secret", ADDRESS);
-        for (String key : new String[]{"", "not-base64", Base64.getEncoder().encodeToString(new byte[16])})
-        {
+        for (String key : new String[] {"", "not-base64", Base64.getEncoder().encodeToString(new byte[16])}) {
             set(CONFIG + "key.primary", key);
             assertThrows(IllegalStateException.class, () -> encrypt("secret", ADDRESS));
             assertThrows(IllegalStateException.class, () -> decrypt(stored, ADDRESS));
@@ -165,8 +154,7 @@ public class TestColumnEncryption
     }
 
     @Test
-    void rotationAndRollbackKeepOldRowsReadableAndSearchable()
-    {
+    void rotationAndRollbackKeepOldRowsReadableAndSearchable() {
         set(CONFIG + "mode", "aes-gcm");
         String old = encrypt("same", ADDRESS);
         set(CONFIG + "key-id", "next");
@@ -187,8 +175,7 @@ public class TestColumnEncryption
     }
 
     @Test
-    void columnCapacityIsCheckedBeforePersistence()
-    {
+    void columnCapacityIsCheckedBeforePersistence() {
         set(CONFIG + "mode", "aes-gcm");
         assertTrue(encrypt("x".repeat(101), ADDRESS).length() <= 255);
         assertThrows(IllegalArgumentException.class, () -> encrypt("x".repeat(102), ADDRESS));
@@ -199,8 +186,7 @@ public class TestColumnEncryption
 
     @Test
     @SuppressWarnings("unchecked")
-    void equalityGroupsAllFormatsAndNegationAppliesToTheWholeGroup()
-    {
+    void equalityGroupsAllFormatsAndNegationAppliesToTheWholeGroup() {
         set(CONFIG + "mode", "aes-gcm");
         CriteriaBuilder builder = mock(CriteriaBuilder.class);
         Expression<String> column = mock(Expression.class);
@@ -209,7 +195,8 @@ public class TestColumnEncryption
         Predicate negated = mock(Predicate.class);
         Expression<String> extracted = mock(Expression.class);
         Expression<String> lookupHeader = mock(Expression.class);
-        when(builder.function(eq("regexp_substr"), eq(String.class), any(Expression[].class))).thenReturn(extracted);
+        when(builder.function(eq("regexp_substr"), eq(String.class), any(Expression[].class)))
+                .thenReturn(extracted);
         when(builder.coalesce(extracted, "")).thenReturn(lookupHeader);
         when(builder.equal(eq(column), anyString())).thenReturn(clause);
         when(builder.equal(eq(lookupHeader), anyString())).thenReturn(clause);
@@ -224,7 +211,8 @@ public class TestColumnEncryption
         verify(builder).or(captured.capture());
         assertEquals(3, captured.getValue().length);
         assertSame(negated, EncryptedValuePredicate.create(builder, column, Operand.NotEquals, "same", ADDRESS));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> EncryptedValuePredicate.create(builder, column, Operand.Like, "%same%", ADDRESS));
         EncryptedValuePredicate.create(builder, column, Operand.Null, null, ADDRESS);
         verify(builder).isNull(column);

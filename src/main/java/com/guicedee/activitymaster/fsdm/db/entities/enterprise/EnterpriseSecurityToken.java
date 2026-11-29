@@ -14,15 +14,13 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "EnterpriseSecurityToken",
-       schema = "dbo")
+@Table(name = "EnterpriseSecurityToken", schema = "dbo")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Getter
@@ -30,61 +28,52 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EnterpriseSecurityToken
-		extends WarehouseSecurityTable<EnterpriseSecurityToken, EnterpriseSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "EnterpriseSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "EnterpriseID",
-	            referencedColumnName = "EnterpriseID",
-	            nullable = false, insertable = false, updatable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Enterprise base;
+        extends WarehouseSecurityTable<EnterpriseSecurityToken, EnterpriseSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public String toString()
-	{
-		return "EnterpriseSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
-	
-	public EnterpriseSecurityToken setBase(Enterprise base)
-	{
-		this.base = base;
-		return this;
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public Enterprise getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		EnterpriseSecurityToken that = (EnterpriseSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @Id
+    @Column(nullable = false, name = "EnterpriseSecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(
+            name = "EnterpriseID",
+            referencedColumnName = "EnterpriseID",
+            nullable = false,
+            insertable = false,
+            updatable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Enterprise base;
+
+    public String toString() {
+        return "EnterpriseSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public EnterpriseSecurityToken setBase(Enterprise base) {
+        this.base = base;
+        return this;
+    }
+
+    public Enterprise getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        EnterpriseSecurityToken that = (EnterpriseSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

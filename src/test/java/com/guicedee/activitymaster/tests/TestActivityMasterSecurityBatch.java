@@ -82,18 +82,24 @@ public class TestActivityMasterSecurityBatch {
         // Provision the enterprise on the stateless pipeline (no bridge). createNewEnterprise creates the
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the canonical security groups/folders + admin. Idempotent: create only when absent.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for Security Batch Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     /** Mutable holder for the shared install/security context resolved on a normal session. */
@@ -113,100 +119,129 @@ public class TestActivityMasterSecurityBatch {
         final Ctx ctx = new Ctx();
 
         // ── Phase A: resolve the shared security context + create the owning records (stateful) ──
-        sessionFactory.withStatelessTransaction(session -> {
-            IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-            ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
-            IClassificationDataConceptService<?> dcs = IGuiceContext.get(IClassificationDataConceptService.class);
-            IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
-            ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
+        sessionFactory
+                .withStatelessTransaction(session -> {
+                    IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
+                    ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
+                    IClassificationDataConceptService<?> dcs =
+                            IGuiceContext.get(IClassificationDataConceptService.class);
+                    IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
+                    ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
 
-            return es.getEnterprise(session, TestEnterprise.name())
-                    .chain(ent -> {
-                        ctx.enterprise = (IEnterprise<?, ?>) ent;
-                        return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
-                    })
-                    .chain(sys -> {
-                        ctx.system = (ISystems<?, ?>) sys;
-                        return afs.getActiveFlag(session, ctx.enterprise);
-                    })
-                    .chain(af -> {
-                        ctx.activeFlag = (IActiveFlag<?, ?>) af;
-                        // Resolve the default data concept once; raw records below reference it by FK.
-                        return dcs.find(session, EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, ctx.system);
-                    })
-                    .chain(dataConcept -> {
-                        // Create the owning records RAW — a direct persist that deliberately SKIPS the per-row
-                        // createDefaultSecurity that ClassificationService.create() would run. This mirrors a bulk
-                        // loader (rows in, no per-row security), leaving Phase B's stateless batch as the SOLE
-                        // securer so the 7-rows-per-record assertions are deterministic.
-                        final ClassificationDataConcept concept = (ClassificationDataConcept) dataConcept;
-                        Uni<Void> chain = Uni.createFrom().voidItem();
-                        for (int i = 0; i < recordCount; i++) {
-                            final int idx = i;
-                            chain = chain.chain(() -> {
-                                Classification record = new Classification();
-                                record.setName("BatchSec_" + runId + "_" + idx);
-                                record.setDescription("batch security test record");
-                                record.setClassificationSequenceNumber(1);
-                                record.setSystemID(ctx.system);
-                                record.setOriginalSourceSystemID(ctx.system.getId());
-                                record.setOriginalSourceSystemUniqueID(UUID.fromString("00000000-0000-0000-0000-000000000000"));
-                                record.setEnterpriseID(ctx.enterprise);
-                                record.setConcept(concept);
-                                record.setActiveFlagID(ctx.activeFlag);
-                                return record.builder(session).persist(record)
-                                        .invoke(ctx.records::add)
-                                        .replaceWithVoid();
-                            });
-                        }
-                        return chain;
-                    })
-                    // Resolve the canonical group/folder tokens once and key them by the SECURITY_* constants.
-                    .chain(() -> sec.getAdministratorsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_ADMINISTRATORS, t)))
-                    .chain(() -> sec.getEveryoneGroup(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYONE, t)))
-                    .chain(() -> sec.getEverywhereGroup(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYWHERE, t)))
-                    .chain(() -> sec.getSystemsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_SYSTEMS, t)))
-                    .chain(() -> sec.getApplicationsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_APPLICATIONS, t)))
-                    .chain(() -> sec.getPluginsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_PLUGINS, t)))
-                    .chain(() -> sec.getGuestsFolder(session, ctx.system).invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_GUESTS, t)))
-                    .replaceWithVoid();
-        }).await().atMost(Duration.ofMinutes(3));
+                    return es.getEnterprise(session, TestEnterprise.name())
+                            .chain(ent -> {
+                                ctx.enterprise = (IEnterprise<?, ?>) ent;
+                                return ss.getActivityMaster(session, (IEnterprise<?, ?>) ent);
+                            })
+                            .chain(sys -> {
+                                ctx.system = (ISystems<?, ?>) sys;
+                                return afs.getActiveFlag(session, ctx.enterprise);
+                            })
+                            .chain(af -> {
+                                ctx.activeFlag = (IActiveFlag<?, ?>) af;
+                                // Resolve the default data concept once; raw records below reference it by FK.
+                                return dcs.find(
+                                        session,
+                                        EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                        ctx.system);
+                            })
+                            .chain(dataConcept -> {
+                                // Create the owning records RAW — a direct persist that deliberately SKIPS the per-row
+                                // createDefaultSecurity that ClassificationService.create() would run. This mirrors a
+                                // bulk
+                                // loader (rows in, no per-row security), leaving Phase B's stateless batch as the SOLE
+                                // securer so the 7-rows-per-record assertions are deterministic.
+                                final ClassificationDataConcept concept = (ClassificationDataConcept) dataConcept;
+                                Uni<Void> chain = Uni.createFrom().voidItem();
+                                for (int i = 0; i < recordCount; i++) {
+                                    final int idx = i;
+                                    chain = chain.chain(() -> {
+                                        Classification record = new Classification();
+                                        record.setName("BatchSec_" + runId + "_" + idx);
+                                        record.setDescription("batch security test record");
+                                        record.setClassificationSequenceNumber(1);
+                                        record.setSystemID(ctx.system);
+                                        record.setOriginalSourceSystemID(ctx.system.getId());
+                                        record.setOriginalSourceSystemUniqueID(
+                                                UUID.fromString("00000000-0000-0000-0000-000000000000"));
+                                        record.setEnterpriseID(ctx.enterprise);
+                                        record.setConcept(concept);
+                                        record.setActiveFlagID(ctx.activeFlag);
+                                        return record.builder(session)
+                                                .persist(record)
+                                                .invoke(ctx.records::add)
+                                                .replaceWithVoid();
+                                    });
+                                }
+                                return chain;
+                            })
+                            // Resolve the canonical group/folder tokens once and key them by the SECURITY_* constants.
+                            .chain(() -> sec.getAdministratorsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_ADMINISTRATORS, t)))
+                            .chain(() -> sec.getEveryoneGroup(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYONE, t)))
+                            .chain(() -> sec.getEverywhereGroup(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_EVERYWHERE, t)))
+                            .chain(() -> sec.getSystemsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_SYSTEMS, t)))
+                            .chain(() -> sec.getApplicationsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_APPLICATIONS, t)))
+                            .chain(() -> sec.getPluginsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_PLUGINS, t)))
+                            .chain(() -> sec.getGuestsFolder(session, ctx.system)
+                                    .invoke(t -> ctx.tokens.put(IWarehouseCoreTable.SECURITY_GUESTS, t)))
+                            .replaceWithVoid();
+                })
+                .await()
+                .atMost(Duration.ofMinutes(3));
 
         assertEquals(recordCount, ctx.records.size(), "All records should have been created");
         assertEquals(SECURITY_ROWS_PER_RECORD, ctx.tokens.size(), "All canonical group/folder tokens should resolve");
 
         // ── Phase B: write every record's default security in ONE stateless transaction (batched) ──
         long started = System.nanoTime();
-        Long inserted = sessionFactory.withStatelessTransaction(session -> {
-            Uni<Long> chain = Uni.createFrom().item(0L);
-            for (IClassification<?, ?> record : ctx.records) {
-                final IWarehouseCoreTable<?, ?, ?, ?> core = (IWarehouseCoreTable<?, ?, ?, ?>) record;
-                chain = chain.chain(runningTotal -> core
-                        .createDefaultSecurity(session, ctx.system, ctx.enterprise, ctx.activeFlag, ctx.tokens)
-                        .map(perRecord -> runningTotal + perRecord));
-            }
-            return chain;
-        }).await().atMost(Duration.ofMinutes(3));
+        Long inserted = sessionFactory
+                .withStatelessTransaction(session -> {
+                    Uni<Long> chain = Uni.createFrom().item(0L);
+                    for (IClassification<?, ?> record : ctx.records) {
+                        final IWarehouseCoreTable<?, ?, ?, ?> core = (IWarehouseCoreTable<?, ?, ?, ?>) record;
+                        chain = chain.chain(runningTotal -> core.createDefaultSecurity(
+                                        session, ctx.system, ctx.enterprise, ctx.activeFlag, ctx.tokens)
+                                .map(perRecord -> runningTotal + perRecord));
+                    }
+                    return chain;
+                })
+                .await()
+                .atMost(Duration.ofMinutes(3));
         long elapsedMs = (System.nanoTime() - started) / 1_000_000;
-        log.info("⚡ Batch+stateless inserted {} security rows across {} records in {} ms",
-                inserted, recordCount, elapsedMs);
+        log.info(
+                "⚡ Batch+stateless inserted {} security rows across {} records in {} ms",
+                inserted,
+                recordCount,
+                elapsedMs);
 
-        assertEquals((long) recordCount * SECURITY_ROWS_PER_RECORD, inserted,
+        assertEquals(
+                (long) recordCount * SECURITY_ROWS_PER_RECORD,
+                inserted,
                 "Each record should produce " + SECURITY_ROWS_PER_RECORD + " security rows");
 
         // ── Phase C: assert the rows were actually persisted for every record (stateful read) ──
-        sessionFactory.withStatelessTransaction(session -> {
-            Uni<Void> chain = Uni.createFrom().voidItem();
-            for (IClassification<?, ?> record : ctx.records) {
-                final IWarehouseCoreTable<?, ?, ?, ?> core = (IWarehouseCoreTable<?, ?, ?, ?>) record;
-                chain = chain.chain(() -> core.countDefaultSecurity(session)
-                        .invoke(count -> assertEquals((long) SECURITY_ROWS_PER_RECORD, count,
-                                "Each record should have " + SECURITY_ROWS_PER_RECORD + " persisted security rows"))
-                        .replaceWithVoid());
-            }
-            return chain;
-        }).await().atMost(Duration.ofMinutes(3));
+        sessionFactory
+                .withStatelessTransaction(session -> {
+                    Uni<Void> chain = Uni.createFrom().voidItem();
+                    for (IClassification<?, ?> record : ctx.records) {
+                        final IWarehouseCoreTable<?, ?, ?, ?> core = (IWarehouseCoreTable<?, ?, ?, ?>) record;
+                        chain = chain.chain(() -> core.countDefaultSecurity(session)
+                                .invoke(count -> assertEquals(
+                                        (long) SECURITY_ROWS_PER_RECORD,
+                                        count,
+                                        "Each record should have " + SECURITY_ROWS_PER_RECORD
+                                                + " persisted security rows"))
+                                .replaceWithVoid());
+                    }
+                    return chain;
+                })
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 }
-
-

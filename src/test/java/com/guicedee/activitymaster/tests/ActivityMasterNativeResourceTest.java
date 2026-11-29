@@ -13,8 +13,9 @@ class ActivityMasterNativeResourceTest {
     void nativeImageRegistersTheDescriptorFromItsOwningModule() throws Exception {
         Module activityMaster = EnterpriseService.class.getModule();
         String descriptor = readResource(activityMaster, "META-INF/persistence.xml");
-        String metadata = readResource(activityMaster,
-                "META-INF/native-image/com.activity-master/activity-master/reachability-metadata.json")
+        String metadata = readResource(
+                        activityMaster,
+                        "META-INF/native-image/com.activity-master/activity-master/reachability-metadata.json")
                 .replaceAll("\\s+", "");
 
         assertTrue(descriptor.contains("name=\"ActivityMaster\""));

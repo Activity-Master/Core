@@ -21,63 +21,52 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Resource", name = "ResourceItemXClassificationSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResourceItemXClassificationSecurityToken
-        extends WarehouseSecurityTable<ResourceItemXClassificationSecurityToken, ResourceItemXClassificationSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                ResourceItemXClassificationSecurityToken, ResourceItemXClassificationSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ResourceItemXClassificationSecurityTokenID")
-
+    @Column(nullable = false, name = "ResourceItemXClassificationSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ResourceItemXClassificationID",
+    @JoinColumn(
+            name = "ResourceItemXClassificationID",
             referencedColumnName = "ResourceItemXClassificationID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItemXClassification base;
 
-    public String toString()
-    {
+    public String toString() {
         return "ResourceItemXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public ResourceItemXClassification getBase()
-    {
+    public ResourceItemXClassification getBase() {
         return this.base;
     }
 
-    public ResourceItemXClassificationSecurityToken setBase(ResourceItemXClassification base)
-    {
+    public ResourceItemXClassificationSecurityToken setBase(ResourceItemXClassification base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof ResourceItemXClassificationSecurityToken))
-        {
+        if (!(o instanceof ResourceItemXClassificationSecurityToken)) {
             return false;
         }
         final ResourceItemXClassificationSecurityToken other = (ResourceItemXClassificationSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -85,13 +74,11 @@ public class ResourceItemXClassificationSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof ResourceItemXClassificationSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

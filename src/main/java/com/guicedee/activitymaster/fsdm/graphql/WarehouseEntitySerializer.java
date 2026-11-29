@@ -20,13 +20,10 @@ import java.util.logging.Logger;
  * directly. Relationship fields (other warehouse entities and collections) are skipped to avoid
  * triggering lazy initialisation outside of the active session and to keep the payload flat.</p>
  */
-public final class WarehouseEntitySerializer
-{
+public final class WarehouseEntitySerializer {
     private static final Logger log = Logger.getLogger(WarehouseEntitySerializer.class.getName());
 
-    private WarehouseEntitySerializer()
-    {
-    }
+    private WarehouseEntitySerializer() {}
 
     /**
      * Converts a single entity into a flat {@code name -> value} map of its scalar columns.
@@ -34,41 +31,30 @@ public final class WarehouseEntitySerializer
      * @param entity the entity (may be {@code null})
      * @return the serialised map, never {@code null}
      */
-    public static Map<String, Object> toMap(Object entity)
-    {
+    public static Map<String, Object> toMap(Object entity) {
         Map<String, Object> result = new LinkedHashMap<>();
-        if (entity == null)
-        {
+        if (entity == null) {
             return result;
         }
         Class<?> type = entity.getClass();
-        while (type != null && type != Object.class)
-        {
-            for (Field field : type.getDeclaredFields())
-            {
-                if (field.isSynthetic() || java.lang.reflect.Modifier.isStatic(field.getModifiers()))
-                {
+        while (type != null && type != Object.class) {
+            for (Field field : type.getDeclaredFields()) {
+                if (field.isSynthetic() || java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
                     continue;
                 }
-                if (!isScalar(field.getType()))
-                {
+                if (!isScalar(field.getType())) {
                     continue;
                 }
-                if (result.containsKey(field.getName()))
-                {
+                if (result.containsKey(field.getName())) {
                     continue;
                 }
-                try
-                {
+                try {
                     field.setAccessible(true);
                     Object value = field.get(entity);
-                    if (value != null)
-                    {
+                    if (value != null) {
                         result.put(field.getName(), normalise(value));
                     }
-                }
-                catch (Throwable t)
-                {
+                } catch (Throwable t) {
                     log.log(Level.FINER, "Skipping unreadable field " + field.getName(), t);
                 }
             }
@@ -77,18 +63,14 @@ public final class WarehouseEntitySerializer
         return result;
     }
 
-    private static boolean isScalar(Class<?> fieldType)
-    {
-        if (fieldType.isPrimitive() || fieldType.isEnum())
-        {
+    private static boolean isScalar(Class<?> fieldType) {
+        if (fieldType.isPrimitive() || fieldType.isEnum()) {
             return true;
         }
-        if (Collection.class.isAssignableFrom(fieldType) || Map.class.isAssignableFrom(fieldType))
-        {
+        if (Collection.class.isAssignableFrom(fieldType) || Map.class.isAssignableFrom(fieldType)) {
             return false;
         }
-        if (WarehouseBaseTable.class.isAssignableFrom(fieldType))
-        {
+        if (WarehouseBaseTable.class.isAssignableFrom(fieldType)) {
             return false;
         }
         return CharSequence.class.isAssignableFrom(fieldType)
@@ -100,13 +82,10 @@ public final class WarehouseEntitySerializer
                 || java.util.Date.class.isAssignableFrom(fieldType);
     }
 
-    private static Object normalise(Object value)
-    {
-        if (value instanceof Number || value instanceof Boolean)
-        {
+    private static Object normalise(Object value) {
+        if (value instanceof Number || value instanceof Boolean) {
             return value;
         }
         return value.toString();
     }
 }
-

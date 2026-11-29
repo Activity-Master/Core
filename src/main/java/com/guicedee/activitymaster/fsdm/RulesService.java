@@ -19,411 +19,533 @@ import io.smallrye.mutiny.Uni;
 import lombok.extern.log4j.Log4j2;
 import org.hibernate.reactive.mutiny.Mutiny;
 
-
 import java.util.List;
 import java.util.UUID;
 
-
 @Log4j2
 @Singleton
-public class RulesService
-		implements IRulesService<RulesService>
-{
-	private final java.util.Map<String, java.util.UUID> rulesTypeKeyToId = new java.util.concurrent.ConcurrentHashMap<>();
+public class RulesService implements IRulesService<RulesService> {
+    private final java.util.Map<String, java.util.UUID> rulesTypeKeyToId =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
-	// Stateless detached-prepped reference-type cache (rules type), keyed by enterpriseId → name.
-	// Safe: detached scalar projection, stable install-time reference types; only cached on a real hit.
-	private static final java.util.Map<UUID, java.util.Map<String, IRulesType<?, ?>>> STATELESS_RULES_TYPE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    // Stateless detached-prepped reference-type cache (rules type), keyed by enterpriseId → name.
+    // Safe: detached scalar projection, stable install-time reference types; only cached on a real hit.
+    private static final java.util.Map<UUID, java.util.Map<String, IRulesType<?, ?>>> STATELESS_RULES_TYPE_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
-	// UUID-based lookup to leverage Hibernate 2nd-level cache
-	public io.smallrye.mutiny.Uni<com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.rules.IRulesType<?, ?>> getRulesTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
-		return (io.smallrye.mutiny.Uni) session.get(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType.class, id);
-	}
-	@Inject
-	private IClassificationService<?> classificationService;
+    // UUID-based lookup to leverage Hibernate 2nd-level cache
+    public io.smallrye.mutiny.Uni<
+                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.rules.IRulesType<?, ?>>
+            getRulesTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
+        return (io.smallrye.mutiny.Uni)
+                session.get(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType.class, id);
+    }
 
-	public IRules<?, ?> get()
-	{
-		return new Rules();
-	}
+    @Inject
+    private IClassificationService<?> classificationService;
 
-	private Uni<IRules<?, ?>> createRulesWithSecurity(Mutiny.StatelessSession session, String rulesType, UUID key, String name, String description, ISystems<?, ?> system,
-													  java.util.function.Function<Rules, Uni<?>> securityFn, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
+    public IRules<?, ?> get() {
+        return new Rules();
+    }
 
-		Rules rules = new Rules();
-		if (key != null)
-		{
-			rules.setId(key);
-		}
-		rules.setName(name);
-		rules.setDescription(description);
-		rules.setEnterpriseID(enterprise);
-		rules.setSystemID(system);
-		rules.setOriginalSourceSystemID(system.getId());
+    private Uni<IRules<?, ?>> createRulesWithSecurity(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            java.util.function.Function<Rules, Uni<?>> securityFn,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
 
-		IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
+        Rules rules = new Rules();
+        if (key != null) {
+            rules.setId(key);
+        }
+        rules.setName(name);
+        rules.setDescription(description);
+        rules.setEnterpriseID(enterprise);
+        rules.setSystemID(system);
+        rules.setOriginalSourceSystemID(system.getId());
 
-		return acService.getActiveFlag(session, enterprise, identityToken)
-				.chain(activeFlag -> {
-					rules.setActiveFlagID(activeFlag);
-					return session.insert(rules).replaceWith(Uni.createFrom().item(rules));
-				})
-				.chain(persisted -> {
-					// Chain security creation properly
-					return securityFn.apply(persisted)
-							.onItem().invoke(result -> log.trace("Security setup completed successfully for rules"))
-							.onFailure().invoke(error -> log.error("Error in createRules security", error))
-							.onFailure().recoverWithItem(() -> null)
-							.replaceWith((IRules<?, ?>) rules);
-				});
-	}
+        IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<IRules<?, ?>> find(Mutiny.StatelessSession session, UUID identity)
-	{
-		return (Uni) new Rules().builder(session).find(identity).get();
-	}
+        return acService
+                .getActiveFlag(session, enterprise, identityToken)
+                .chain(activeFlag -> {
+                    rules.setActiveFlagID(activeFlag);
+                    return session.insert(rules).replaceWith(Uni.createFrom().item(rules));
+                })
+                .chain(persisted -> {
+                    // Chain security creation properly
+                    return securityFn
+                            .apply(persisted)
+                            .onItem()
+                            .invoke(result -> log.trace("Security setup completed successfully for rules"))
+                            .onFailure()
+                            .invoke(error -> log.error("Error in createRules security", error))
+                            .onFailure()
+                            .recoverWithItem(() -> null)
+                            .replaceWith((IRules<?, ?>) rules);
+                });
+    }
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<IRulesType<?, ?>> findType(Mutiny.StatelessSession session, UUID identity)
-	{
-		return (Uni) new RulesType().builder(session).find(identity).get();
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<IRules<?, ?>> find(Mutiny.StatelessSession session, UUID identity) {
+        return (Uni) new Rules().builder(session).find(identity).get();
+    }
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<IRules<?, ?>> findRules(Mutiny.StatelessSession session, String name, IEnterprise<?, ?> enterprise, UUID... identityToken)
-	{
-		return (Uni) new Rules().builder(session)
-		                  .withName(name)
-		                  .inActiveRange()
-		                  .inDateRange()
-		                  .withEnterprise(enterprise)
-		                  .get();
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<IRulesType<?, ?>> findType(Mutiny.StatelessSession session, UUID identity) {
+        return (Uni) new RulesType().builder(session).find(identity).get();
+    }
 
-	private Uni<IRulesType<?, ?>> createRulesTypeWithSecurity(Mutiny.StatelessSession session, String rulesType, UUID key, String description, ISystems<?, ?> system,
-															  java.util.function.Function<RulesType, Uni<?>> securityFn, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<IRules<?, ?>> findRules(
+            Mutiny.StatelessSession session, String name, IEnterprise<?, ?> enterprise, UUID... identityToken) {
+        return (Uni) new Rules()
+                .builder(session)
+                .withName(name)
+                .inActiveRange()
+                .inDateRange()
+                .withEnterprise(enterprise)
+                .get();
+    }
 
-		RulesType et = new RulesType();
+    private Uni<IRulesType<?, ?>> createRulesTypeWithSecurity(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            java.util.function.Function<RulesType, Uni<?>> securityFn,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
 
-		// Check if rule type exists
-		return et.builder(session)
-				.withName(rulesType)
-				.withEnterprise(enterprise)
-				.inActiveRange()
-				.inDateRange()
-				.getCount()
-				.onFailure().invoke(error -> log.error("Error checking if rule type exists: {}", error.getMessage(), error))
-				.chain(count -> {
-					boolean exists = count > 0;
-					if (!exists)
-					{
-						// Rule type doesn't exist, create it
-						if (key != null)
-						{
-							et.setId(key);
-						}
-						et.setName(rulesType);
-						et.setDescription(description);
-						et.setSystemID(system);
-						et.setEnterpriseID(enterprise);
-						et.setOriginalSourceSystemID(system.getId());
+        RulesType et = new RulesType();
 
-						IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
+        // Check if rule type exists
+        return et.builder(session)
+                .withName(rulesType)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .getCount()
+                .onFailure()
+                .invoke(error -> log.error("Error checking if rule type exists: {}", error.getMessage(), error))
+                .chain(count -> {
+                    boolean exists = count > 0;
+                    if (!exists) {
+                        // Rule type doesn't exist, create it
+                        if (key != null) {
+                            et.setId(key);
+                        }
+                        et.setName(rulesType);
+                        et.setDescription(description);
+                        et.setSystemID(system);
+                        et.setEnterpriseID(enterprise);
+                        et.setOriginalSourceSystemID(system.getId());
 
-						// Get active flag using reactive pattern
-						return acService.getActiveFlag(session, enterprise, identityToken)
-								.chain(activeFlag -> {
-									et.setActiveFlagID(activeFlag);
-									return session.insert(et).replaceWith(Uni.createFrom().item(et));
-								})
-								.chain(persisted -> {
-									// Chain security creation properly
-									RulesType rulesTypeImpl = (RulesType) persisted;
-									return securityFn.apply(rulesTypeImpl)
-											.onItem().invoke(result -> log.trace("Security setup completed successfully for rule type"))
-											.onFailure().invoke(error -> log.error("Error in createRulesType security", error))
-											.onFailure().recoverWithItem(() -> null)
-											.replaceWith((IRulesType<?, ?>) et);
-								});
-					}
-					else
-					{
-						// Rule type exists, find and return it
-						return findRulesTypes(session, rulesType, system, identityToken);
-					}
-				});
-	}
+                        IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<IRulesType<?, ?>> findRulesTypes(Mutiny.StatelessSession session, String rulesType, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		UUID enterpriseId = enterprise.getId();
-		java.util.Map<String, IRulesType<?, ?>> byName = STATELESS_RULES_TYPE_CACHE.computeIfAbsent(enterpriseId, k -> new java.util.concurrent.ConcurrentHashMap<>());
-		IRulesType<?, ?> cachedHit = byName.get(rulesType);
-		if (cachedHit != null) {
-			return Uni.createFrom().item((IRulesType<?, ?>) cachedHit);
-		}
-		Uni<IRulesType<?, ?>> resolved = new RulesType().builder(session)
-				.withName(rulesType)
-				.withEnterprise(enterprise)
-				.inActiveRange()
-				.inDateRange()
-				.selectColumn(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType_.id)
-				.selectColumn(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType_.name)
-				.selectColumn(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType_.description)
-				.get(Object[].class)
-				.map(row -> {
-					RulesType prepped = new RulesType((UUID) row[0], (String) row[1], (String) row[2]);
-					prepped.setEnterpriseID(enterprise);
-					prepped.setFake(false);
-					return (IRulesType<?, ?>) prepped;
-				});
-		return resolved.onItem().invoke(t -> { if (t != null && t.getId() != null) byName.put(rulesType, t); });
-	}
+                        // Get active flag using reactive pattern
+                        return acService
+                                .getActiveFlag(session, enterprise, identityToken)
+                                .chain(activeFlag -> {
+                                    et.setActiveFlagID(activeFlag);
+                                    return session.insert(et)
+                                            .replaceWith(Uni.createFrom().item(et));
+                                })
+                                .chain(persisted -> {
+                                    // Chain security creation properly
+                                    RulesType rulesTypeImpl = (RulesType) persisted;
+                                    return securityFn
+                                            .apply(rulesTypeImpl)
+                                            .onItem()
+                                            .invoke(result ->
+                                                    log.trace("Security setup completed successfully for rule type"))
+                                            .onFailure()
+                                            .invoke(error -> log.error("Error in createRulesType security", error))
+                                            .onFailure()
+                                            .recoverWithItem(() -> null)
+                                            .replaceWith((IRulesType<?, ?>) et);
+                                });
+                    } else {
+                        // Rule type exists, find and return it
+                        return findRulesTypes(session, rulesType, system, identityToken);
+                    }
+                });
+    }
 
-	@Override
-	public Uni<List<IRulesType<?, ?>>> findRulesTypes(Mutiny.StatelessSession session, String classifications, String value, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		return (Uni) classificationService.find(session, classifications, system, identityToken)
-		        .chain(classification -> {
-		            return new RulesType().builder(session)
-		                                .withClassification((Classification) classification, value)
-		                                .withEnterprise(enterprise)
-		                                .inActiveRange()
-		                                .inDateRange()
-		                                //     .canRead(system, identityToken)
-		                                .getAll();
-		        });
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<IRulesType<?, ?>> findRulesTypes(
+            Mutiny.StatelessSession session, String rulesType, ISystems<?, ?> system, UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        UUID enterpriseId = enterprise.getId();
+        java.util.Map<String, IRulesType<?, ?>> byName = STATELESS_RULES_TYPE_CACHE.computeIfAbsent(
+                enterpriseId, k -> new java.util.concurrent.ConcurrentHashMap<>());
+        IRulesType<?, ?> cachedHit = byName.get(rulesType);
+        if (cachedHit != null) {
+            return Uni.createFrom().item((IRulesType<?, ?>) cachedHit);
+        }
+        Uni<IRulesType<?, ?>> resolved = new RulesType()
+                .builder(session)
+                .withName(rulesType)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType_.id)
+                .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType_.name)
+                .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType_.description)
+                .get(Object[].class)
+                .map(row -> {
+                    RulesType prepped = new RulesType((UUID) row[0], (String) row[1], (String) row[2]);
+                    prepped.setEnterpriseID(enterprise);
+                    prepped.setFake(false);
+                    return (IRulesType<?, ?>) prepped;
+                });
+        return resolved.onItem().invoke(t -> {
+            if (t != null && t.getId() != null) byName.put(rulesType, t);
+        });
+    }
 
-	// ============================================================================================
-	// Stateless finder twins.
-	// ============================================================================================
+    @Override
+    public Uni<List<IRulesType<?, ?>>> findRulesTypes(
+            Mutiny.StatelessSession session,
+            String classifications,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        return (Uni) classificationService
+                .find(session, classifications, system, identityToken)
+                .chain(classification -> {
+                    return new RulesType()
+                            .builder(session)
+                            .withClassification((Classification) classification, value)
+                            .withEnterprise(enterprise)
+                            .inActiveRange()
+                            .inDateRange()
+                            //     .canRead(system, identityToken)
+                            .getAll();
+                });
+    }
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<IRules<?, ?>> findRules(Mutiny.StatelessSession session, String productName, IClassification<?, ?> classification, IEnterprise<?, ?> enterprise, UUID... identityToken)
-	{
-		return (Uni) new Rules().builder(session)
-		                  .withName(productName)
-		                  .withClassification(classification)
-		                  .inActiveRange()
-		                  .inDateRange()
-		                  .withEnterprise(enterprise)
-		                  .get();
-	}
+    // ============================================================================================
+    // Stateless finder twins.
+    // ============================================================================================
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<List<IRules<?, ?>>> findByRulesTypes(Mutiny.StatelessSession session, IRulesType<?, ?> rulesType, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		return (Uni) new RulesXRulesType().builder(session)
-		                                .withClassification(classificationName, value, system, identityToken)
-		                                .findLink(null, (RulesType) rulesType, value)
-		                                .withEnterprise(enterprise)
-		                                .inActiveRange()
-		                                .inDateRange()
-		                                .canRead(system, identityToken)
-		                                .getAll();
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<IRules<?, ?>> findRules(
+            Mutiny.StatelessSession session,
+            String productName,
+            IClassification<?, ?> classification,
+            IEnterprise<?, ?> enterprise,
+            UUID... identityToken) {
+        return (Uni) new Rules()
+                .builder(session)
+                .withName(productName)
+                .withClassification(classification)
+                .inActiveRange()
+                .inDateRange()
+                .withEnterprise(enterprise)
+                .get();
+    }
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<List<IRulesType<?, ?>>> findRuleTypesByRules(Mutiny.StatelessSession session, IRules<?, ?> rulesType, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		return (Uni) new RulesXRulesType().builder(session)
-		                                .withClassification(classificationName, value, system, identityToken)
-		                                .findLink((Rules) rulesType, null, value)
-		                                .withEnterprise(enterprise)
-		                                .inActiveRange()
-		                                .inDateRange()
-		                                .canRead(system, identityToken)
-		                                .getAll();
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<List<IRules<?, ?>>> findByRulesTypes(
+            Mutiny.StatelessSession session,
+            IRulesType<?, ?> rulesType,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        return (Uni) new RulesXRulesType()
+                .builder(session)
+                .withClassification(classificationName, value, system, identityToken)
+                .findLink(null, (RulesType) rulesType, value)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .canRead(system, identityToken)
+                .getAll();
+    }
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<List<IRelationshipValue<IRules<?, ?>, IRulesType<?, ?>, ?>>> findRuleTypeValuesByRules(Mutiny.StatelessSession session, IRules<?, ?> rulesType, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		return (Uni) new RulesXRulesType().builder(session)
-		                                .withClassification(classificationName, value, system, identityToken)
-		                                .findLink((Rules) rulesType, null, value)
-		                                .withEnterprise(enterprise)
-		                                .inActiveRange()
-		                                .inDateRange()
-		                                .canRead(system, identityToken)
-		                                .getAll();
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<List<IRulesType<?, ?>>> findRuleTypesByRules(
+            Mutiny.StatelessSession session,
+            IRules<?, ?> rulesType,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        return (Uni) new RulesXRulesType()
+                .builder(session)
+                .withClassification(classificationName, value, system, identityToken)
+                .findLink((Rules) rulesType, null, value)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .canRead(system, identityToken)
+                .getAll();
+    }
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<List<IRules<?, ?>>> findRulesByProduct(Mutiny.StatelessSession session, IProduct<?, ?> product, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		return (Uni) new RulesXProduct().builder(session)
-		                              .withClassification(classificationName, value, system, identityToken)
-		                              .findLink(null, (Product) product, value)
-		                              .withEnterprise(enterprise)
-		                              .inActiveRange()
-		                              .inDateRange()
-		                              .canRead(system, identityToken)
-		                              .getAll();
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<List<IRelationshipValue<IRules<?, ?>, IRulesType<?, ?>, ?>>> findRuleTypeValuesByRules(
+            Mutiny.StatelessSession session,
+            IRules<?, ?> rulesType,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        return (Uni) new RulesXRulesType()
+                .builder(session)
+                .withClassification(classificationName, value, system, identityToken)
+                .findLink((Rules) rulesType, null, value)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .canRead(system, identityToken)
+                .getAll();
+    }
 
-	@Override
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public Uni<List<IRelationshipValue<IRules<?, ?>, IResourceItem<?, ?>, ?>>> findRulesByResourceItem(Mutiny.StatelessSession session, IResourceItem<?, ?> resourceItem, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
-		return (Uni) new RulesXResourceItem().builder(session)
-		                                   .withClassification(classificationName, system)
-		                                   .findLink(null, (ResourceItem) resourceItem, value)
-		                                   .withEnterprise(enterprise)
-		                                   .inActiveRange()
-		                                   .inDateRange()
-		                                   .canRead(system, identityToken)
-		                                   .getAll();
-	}
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<List<IRules<?, ?>>> findRulesByProduct(
+            Mutiny.StatelessSession session,
+            IProduct<?, ?> product,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        return (Uni) new RulesXProduct()
+                .builder(session)
+                .withClassification(classificationName, value, system, identityToken)
+                .findLink(null, (Product) product, value)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .canRead(system, identityToken)
+                .getAll();
+    }
 
-	// ============================================================================================
-	// Stateless create twins (Rules + RulesType, public + scope-restricted). Each runs entirely on the
-	// supplied Mutiny.StatelessSession (id assigned up front — stateless insert does not fire
-	// @PrePersist — + stateless security matrix), so independent stateless sessions can provision rules
-	// in parallel.
-	// ============================================================================================
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public Uni<List<IRelationshipValue<IRules<?, ?>, IResourceItem<?, ?>, ?>>> findRulesByResourceItem(
+            Mutiny.StatelessSession session,
+            IResourceItem<?, ?> resourceItem,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
+        return (Uni) new RulesXResourceItem()
+                .builder(session)
+                .withClassification(classificationName, system)
+                .findLink(null, (ResourceItem) resourceItem, value)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .canRead(system, identityToken)
+                .getAll();
+    }
 
-	@Override
-	public Uni<IRules<?, ?>> createRules(Mutiny.StatelessSession session, String rulesType, String name, String description, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return createRulesStateless(session, rulesType, null, name, description, system, null, false, identityToken);
-	}
+    // ============================================================================================
+    // Stateless create twins (Rules + RulesType, public + scope-restricted). Each runs entirely on the
+    // supplied Mutiny.StatelessSession (id assigned up front — stateless insert does not fire
+    // @PrePersist — + stateless security matrix), so independent stateless sessions can provision rules
+    // in parallel.
+    // ============================================================================================
 
-	@Override
-	public Uni<IRules<?, ?>> createRules(Mutiny.StatelessSession session, String rulesType, UUID key, String name, String description, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return createRulesStateless(session, rulesType, key, name, description, system, null, false, identityToken);
-	}
+    @Override
+    public Uni<IRules<?, ?>> createRules(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createRulesStateless(session, rulesType, null, name, description, system, null, false, identityToken);
+    }
 
-	/** Stateless scope-restricted rules create — twin of {@link #createRulesScopeRestricted(Mutiny.StatelessSession, String, UUID, String, String, ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken, UUID...)}. */
-	@Override
-	public Uni<IRules<?, ?>> createRulesScopeRestricted(Mutiny.StatelessSession session, String rulesType, UUID key, String name, String description, ISystems<?, ?> system,
-														com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-														UUID... identityToken)
-	{
-		return createRulesStateless(session, rulesType, key, name, description, system, scopeToken, true, identityToken);
-	}
+    @Override
+    public Uni<IRules<?, ?>> createRules(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createRulesStateless(session, rulesType, key, name, description, system, null, false, identityToken);
+    }
 
-	private Uni<IRules<?, ?>> createRulesStateless(Mutiny.StatelessSession session, String rulesType, UUID key, String name, String description, ISystems<?, ?> system,
-												   com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-												   boolean restricted, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
+    /** Stateless scope-restricted rules create — twin of {@link #createRulesScopeRestricted(Mutiny.StatelessSession, String, UUID, String, String, ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken, UUID...)}. */
+    @Override
+    public Uni<IRules<?, ?>> createRulesScopeRestricted(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identityToken) {
+        return createRulesStateless(
+                session, rulesType, key, name, description, system, scopeToken, true, identityToken);
+    }
 
-		Rules rules = new Rules();
-		rules.setId(key == null ? UUID.randomUUID() : key);
-		rules.setName(name);
-		rules.setDescription(description);
-		rules.setEnterpriseID(enterprise);
-		rules.setSystemID(system);
-		rules.setOriginalSourceSystemID(system.getId());
+    private Uni<IRules<?, ?>> createRulesStateless(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
 
-		IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-		ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
+        Rules rules = new Rules();
+        rules.setId(key == null ? UUID.randomUUID() : key);
+        rules.setName(name);
+        rules.setDescription(description);
+        rules.setEnterpriseID(enterprise);
+        rules.setSystemID(system);
+        rules.setOriginalSourceSystemID(system.getId());
 
-		return acService.getActiveFlag(session, enterprise, identityToken)
-				.chain(activeFlag -> {
-					rules.setActiveFlagID(activeFlag);
-					return rules.builder(session).persist(rules)
-							.chain(persisted -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-									.chain(tokens -> restricted
-											? rules.createScopeRestrictedSecurity(session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
-											: rules.createDefaultSecurity(session, system, enterprise, activeFlag, tokens))
-									.onFailure().recoverWithItem(0L)
-									.replaceWith((IRules<?, ?>) rules));
-				});
-	}
+        IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
+        ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
 
-	@Override
-	public Uni<IRulesType<?, ?>> createRulesType(Mutiny.StatelessSession session, String rulesType, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return createRulesTypeStateless(session, rulesType, null, rulesType, system, null, false, identityToken);
-	}
+        return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
+            rules.setActiveFlagID(activeFlag);
+            return rules.builder(session)
+                    .persist(rules)
+                    .chain(persisted -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
+                            .chain(tokens -> restricted
+                                    ? rules.createScopeRestrictedSecurity(
+                                            session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
+                                    : rules.createDefaultSecurity(session, system, enterprise, activeFlag, tokens))
+                            .onFailure()
+                            .recoverWithItem(0L)
+                            .replaceWith((IRules<?, ?>) rules));
+        });
+    }
 
-	@Override
-	public Uni<IRulesType<?, ?>> createRulesType(Mutiny.StatelessSession session, String rulesType, String description, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return createRulesTypeStateless(session, rulesType, null, description, system, null, false, identityToken);
-	}
+    @Override
+    public Uni<IRulesType<?, ?>> createRulesType(
+            Mutiny.StatelessSession session, String rulesType, ISystems<?, ?> system, UUID... identityToken) {
+        return createRulesTypeStateless(session, rulesType, null, rulesType, system, null, false, identityToken);
+    }
 
-	@Override
-	public Uni<IRulesType<?, ?>> createRulesType(Mutiny.StatelessSession session, String rulesType, UUID key, String description, ISystems<?, ?> system, UUID... identityToken)
-	{
-		return createRulesTypeStateless(session, rulesType, key, description, system, null, false, identityToken);
-	}
+    @Override
+    public Uni<IRulesType<?, ?>> createRulesType(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createRulesTypeStateless(session, rulesType, null, description, system, null, false, identityToken);
+    }
 
-	/** Stateless scope-restricted rules-type create — twin of {@link #createRulesTypeScopeRestricted(Mutiny.StatelessSession, String, UUID, String, ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken, UUID...)}. */
-	@Override
-	public Uni<IRulesType<?, ?>> createRulesTypeScopeRestricted(Mutiny.StatelessSession session, String rulesType, UUID key, String description, ISystems<?, ?> system,
-															   com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-															   UUID... identityToken)
-	{
-		return createRulesTypeStateless(session, rulesType, key, description, system, scopeToken, true, identityToken);
-	}
+    @Override
+    public Uni<IRulesType<?, ?>> createRulesType(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createRulesTypeStateless(session, rulesType, key, description, system, null, false, identityToken);
+    }
 
-	private Uni<IRulesType<?, ?>> createRulesTypeStateless(Mutiny.StatelessSession session, String rulesType, UUID key, String description, ISystems<?, ?> system,
-														   com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-														   boolean restricted, UUID... identityToken)
-	{
-		var enterprise = system.getEnterprise();
+    /** Stateless scope-restricted rules-type create — twin of {@link #createRulesTypeScopeRestricted(Mutiny.StatelessSession, String, UUID, String, ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken, UUID...)}. */
+    @Override
+    public Uni<IRulesType<?, ?>> createRulesTypeScopeRestricted(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identityToken) {
+        return createRulesTypeStateless(session, rulesType, key, description, system, scopeToken, true, identityToken);
+    }
 
-		return new RulesType().builder(session)
-				.withName(rulesType)
-				.withEnterprise(enterprise)
-				.inActiveRange()
-				.inDateRange()
-				.getCount()
-				.chain(count -> {
-					if (count != null && count > 0)
-					{
-						// Existing type — return the prepped detached projection.
-						return findRulesTypes(session, rulesType, system, identityToken);
-					}
-					RulesType et = new RulesType();
-					et.setId(key == null ? UUID.randomUUID() : key);
-					et.setName(rulesType);
-					et.setDescription(description);
-					et.setSystemID(system);
-					et.setEnterpriseID(enterprise);
-					et.setOriginalSourceSystemID(system.getId());
+    private Uni<IRulesType<?, ?>> createRulesTypeStateless(
+            Mutiny.StatelessSession session,
+            String rulesType,
+            UUID key,
+            String description,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
+        var enterprise = system.getEnterprise();
 
-					IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-					ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
-					return acService.getActiveFlag(session, enterprise, identityToken)
-							.chain(activeFlag -> {
-								et.setActiveFlagID(activeFlag);
-								return et.builder(session).persist(et)
-										.chain(persisted -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-												.chain(tokens -> restricted
-														? et.createScopeRestrictedSecurity(session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
-														: et.createDefaultSecurity(session, system, enterprise, activeFlag, tokens))
-												.onFailure().recoverWithItem(0L)
-												.replaceWith((IRulesType<?, ?>) et));
-							});
-				});
-	}
+        return new RulesType()
+                .builder(session)
+                .withName(rulesType)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .getCount()
+                .chain(count -> {
+                    if (count != null && count > 0) {
+                        // Existing type — return the prepped detached projection.
+                        return findRulesTypes(session, rulesType, system, identityToken);
+                    }
+                    RulesType et = new RulesType();
+                    et.setId(key == null ? UUID.randomUUID() : key);
+                    et.setName(rulesType);
+                    et.setDescription(description);
+                    et.setSystemID(system);
+                    et.setEnterpriseID(enterprise);
+                    et.setOriginalSourceSystemID(system.getId());
+
+                    IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
+                    ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
+                    return acService
+                            .getActiveFlag(session, enterprise, identityToken)
+                            .chain(activeFlag -> {
+                                et.setActiveFlagID(activeFlag);
+                                return et.builder(session)
+                                        .persist(et)
+                                        .chain(persisted -> sts.resolveDefaultGroupFolderTokens(
+                                                        session, system, identityToken)
+                                                .chain(tokens -> restricted
+                                                        ? et.createScopeRestrictedSecurity(
+                                                                session,
+                                                                system,
+                                                                enterprise,
+                                                                activeFlag,
+                                                                tokens,
+                                                                scopeToken,
+                                                                identityToken)
+                                                        : et.createDefaultSecurity(
+                                                                session, system, enterprise, activeFlag, tokens))
+                                                .onFailure()
+                                                .recoverWithItem(0L)
+                                                .replaceWith((IRulesType<?, ?>) et));
+                            });
+                });
+    }
 }
-

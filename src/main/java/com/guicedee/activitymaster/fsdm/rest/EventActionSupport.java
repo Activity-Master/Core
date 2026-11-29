@@ -86,72 +86,108 @@ public class EventActionSupport {
      *
      * @param created {@code true} for a create action, {@code false} for an update action
      */
-    public void recordResourceItemAction(String enterpriseName, String requestingSystemName,
-                                          EventActionRequest request, boolean created, UUID resourceItemId) {
-        record(enterpriseName, requestingSystemName, request,
+    public void recordResourceItemAction(
+            String enterpriseName,
+            String requestingSystemName,
+            EventActionRequest request,
+            boolean created,
+            UUID resourceItemId) {
+        record(
+                enterpriseName,
+                requestingSystemName,
+                request,
                 created ? RESOURCE_ITEM_CREATED : RESOURCE_ITEM_UPDATED,
                 EnterpriseClassificationDataConcepts.EventXResourceItem,
-                (s, event, action, summary, system, token) ->
-                        resourceItemService.findByUUID(s, resourceItemId)
-                                .chain(ri -> event.addOrUpdateResourceItem(s, action, ri, null, summary, system, token))
-                                .replaceWithVoid());
+                (s, event, action, summary, system, token) -> resourceItemService
+                        .findByUUID(s, resourceItemId)
+                        .chain(ri -> event.addOrUpdateResourceItem(s, action, ri, null, summary, system, token))
+                        .replaceWithVoid());
     }
 
     /**
      * Associates an involved party create/update with the requested event (if any).
      */
-    public void recordPartyAction(String enterpriseName, String requestingSystemName,
-                                  EventActionRequest request, boolean created, UUID partyId) {
-        record(enterpriseName, requestingSystemName, request,
+    public void recordPartyAction(
+            String enterpriseName,
+            String requestingSystemName,
+            EventActionRequest request,
+            boolean created,
+            UUID partyId) {
+        record(
+                enterpriseName,
+                requestingSystemName,
+                request,
                 created ? PARTY_CREATED : PARTY_UPDATED,
                 EnterpriseClassificationDataConcepts.EventXInvolvedParty,
-                (s, event, action, summary, system, token) ->
-                        involvedPartyService.find(s, partyId)
-                                .chain(party -> event.addOrUpdateInvolvedParty(s, action, party, null, summary, system, token))
-                                .replaceWithVoid());
+                (s, event, action, summary, system, token) -> involvedPartyService
+                        .find(s, partyId)
+                        .chain(party -> event.addOrUpdateInvolvedParty(s, action, party, null, summary, system, token))
+                        .replaceWithVoid());
     }
 
     /**
      * Associates an arrangement create/update with the requested event (if any).
      */
-    public void recordArrangementAction(String enterpriseName, String requestingSystemName,
-                                        EventActionRequest request, boolean created, UUID arrangementId) {
-        record(enterpriseName, requestingSystemName, request,
+    public void recordArrangementAction(
+            String enterpriseName,
+            String requestingSystemName,
+            EventActionRequest request,
+            boolean created,
+            UUID arrangementId) {
+        record(
+                enterpriseName,
+                requestingSystemName,
+                request,
                 created ? ARRANGEMENT_CREATED : ARRANGEMENT_UPDATED,
                 EnterpriseClassificationDataConcepts.EventXArrangement,
-                (s, event, action, summary, system, token) ->
-                        arrangementsService.find(s, arrangementId, system, token)
-                                .chain(arr -> event.addOrUpdateArrangement(s, action, arr, null, summary, system, token))
-                                .replaceWithVoid());
+                (s, event, action, summary, system, token) -> arrangementsService
+                        .find(s, arrangementId, system, token)
+                        .chain(arr -> event.addOrUpdateArrangement(s, action, arr, null, summary, system, token))
+                        .replaceWithVoid());
     }
 
     /**
      * Associates a product create/update with the requested event (if any).
      */
-    public void recordProductAction(String enterpriseName, String requestingSystemName,
-                                    EventActionRequest request, boolean created, UUID productId) {
-        record(enterpriseName, requestingSystemName, request,
+    public void recordProductAction(
+            String enterpriseName,
+            String requestingSystemName,
+            EventActionRequest request,
+            boolean created,
+            UUID productId) {
+        record(
+                enterpriseName,
+                requestingSystemName,
+                request,
                 created ? PRODUCT_CREATED : PRODUCT_UPDATED,
                 EnterpriseClassificationDataConcepts.EventXProduct,
-                (s, event, action, summary, system, token) ->
-                        productService.find(s, productId)
-                                .chain(prod -> event.addOrUpdateProduct(s, action, prod, null, summary, system, token))
-                                .replaceWithVoid());
+                (s, event, action, summary, system, token) -> productService
+                        .find(s, productId)
+                        .chain(prod -> event.addOrUpdateProduct(s, action, prod, null, summary, system, token))
+                        .replaceWithVoid());
     }
 
     /**
      * Associates a rule create/update with the requested event (if any).
      */
-    public void recordRulesAction(String enterpriseName, String requestingSystemName,
-                                  EventActionRequest request, boolean created, UUID rulesId) {
-        record(enterpriseName, requestingSystemName, request,
+    public void recordRulesAction(
+            String enterpriseName,
+            String requestingSystemName,
+            EventActionRequest request,
+            boolean created,
+            UUID rulesId) {
+        record(
+                enterpriseName,
+                requestingSystemName,
+                request,
                 created ? RULES_CREATED : RULES_UPDATED,
                 EnterpriseClassificationDataConcepts.EventXRules,
-                (s, event, action, summary, system, token) ->
-                        rulesService.find(s, rulesId)
-                                .chain(rule -> rule == null
-                                        ? Uni.createFrom().voidItem()
-                                        : event.addOrUpdateRules(s, action, rule, null, summary, system, token).replaceWithVoid()));
+                (s, event, action, summary, system, token) -> rulesService
+                        .find(s, rulesId)
+                        .chain(rule -> rule == null
+                                ? Uni.createFrom().voidItem()
+                                : event.addOrUpdateRules(s, action, rule, null, summary, system, token)
+                                        .replaceWithVoid()));
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -160,19 +196,28 @@ public class EventActionSupport {
 
     @FunctionalInterface
     private interface EventLinkOperation {
-        Uni<Void> apply(Mutiny.StatelessSession session, IEvent<?, ?> event, String action, String summary,
-                        ISystems<?, ?> system, UUID[] token);
+        Uni<Void> apply(
+                Mutiny.StatelessSession session,
+                IEvent<?, ?> event,
+                String action,
+                String summary,
+                ISystems<?, ?> system,
+                UUID[] token);
     }
 
-    private void record(String enterpriseName, String requestingSystemName, EventActionRequest request,
-                        String defaultAction, EnterpriseClassificationDataConcepts actionConcept,
-                        EventLinkOperation operation) {
+    private void record(
+            String enterpriseName,
+            String requestingSystemName,
+            EventActionRequest request,
+            String defaultAction,
+            EnterpriseClassificationDataConcepts actionConcept,
+            EventLinkOperation operation) {
         if (request == null || request.eventId == null) {
             return;
         }
         final UUID eventId = request.eventId;
-        final String action = (request.action != null && !request.action.isBlank())
-                ? request.action.trim() : defaultAction;
+        final String action =
+                (request.action != null && !request.action.isBlank()) ? request.action.trim() : defaultAction;
         final String summary = request.summary;
 
         SessionUtils.fireAndForget(
@@ -180,9 +225,11 @@ public class EventActionSupport {
                     Mutiny.StatelessSession s = tuple.getItem1();
                     ISystems<?, ?> system = tuple.getItem3();
                     UUID[] token = tuple.getItem4();
-                    return eventService.find(s, eventId)
+                    return eventService
+                            .find(s, eventId)
                             .chain(event -> ensureActionClassification(s, action, actionConcept, system, token)
-                                    .chain(ignored -> operation.apply(s, (IEvent<?, ?>) event, action, summary, system, token)))
+                                    .chain(ignored ->
+                                            operation.apply(s, (IEvent<?, ?>) event, action, summary, system, token)))
                             .replaceWithVoid();
                 }),
                 "event " + eventId + " action '" + action + "'");
@@ -194,14 +241,15 @@ public class EventActionSupport {
      * so this is a no-op when the classification already exists. Failures are swallowed — a missing
      * action verb must never break the primary operation.
      */
-    private Uni<?> ensureActionClassification(Mutiny.StatelessSession session, String action,
-                                              EnterpriseClassificationDataConcepts concept,
-                                              ISystems<?, ?> system, UUID[] token) {
-        return classificationService.create(session, action, action, concept, system, token)
-                .onFailure().recoverWithNull();
+    private Uni<?> ensureActionClassification(
+            Mutiny.StatelessSession session,
+            String action,
+            EnterpriseClassificationDataConcepts concept,
+            ISystems<?, ?> system,
+            UUID[] token) {
+        return classificationService
+                .create(session, action, action, concept, system, token)
+                .onFailure()
+                .recoverWithNull();
     }
 }
-
-
-
-

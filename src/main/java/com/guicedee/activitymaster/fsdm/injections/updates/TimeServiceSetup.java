@@ -11,18 +11,15 @@ import org.hibernate.reactive.mutiny.Mutiny;
 
 @SortedUpdate(sortOrder = Integer.MAX_VALUE - 200, taskCount = 1)
 @Log4j2
-public class TimeServiceSetup implements ISystemUpdate
-{
-	@Inject
-	private TimeSystem timeSystem;
+public class TimeServiceSetup implements ISystemUpdate {
+    @Inject
+    private TimeSystem timeSystem;
 
-	/** Stateless twin of {@link #update(Mutiny.StatelessSession, IEnterprise)} — no persistence work to perform. */
-	@Override
-	public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise)
-	{
-		log.info("Starting time service setup (stateless)");
-		logProgress("Time Service", "Loading Time Specifications", 1);
-		return Uni.createFrom().item(true);
-	}
-
+    /** Stateless twin of {@link #update(Mutiny.StatelessSession, IEnterprise)} — no persistence work to perform. */
+    @Override
+    public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+        log.info("Starting time service setup (stateless)");
+        logProgress("Time Service", "Loading Time Specifications", 1);
+        return Uni.createFrom().item(true);
+    }
 }

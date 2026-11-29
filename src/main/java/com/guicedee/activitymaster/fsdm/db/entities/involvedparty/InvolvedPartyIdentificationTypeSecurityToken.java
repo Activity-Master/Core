@@ -13,7 +13,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -22,80 +21,70 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyIdentificationTypeSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyIdentificationTypeSecurityToken
-		extends WarehouseSecurityTable<InvolvedPartyIdentificationTypeSecurityToken, InvolvedPartyIdentificationTypeSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "InvolvedPartyIdentificationTypeSecurityTokenID")
+        extends WarehouseSecurityTable<
+                InvolvedPartyIdentificationTypeSecurityToken,
+                InvolvedPartyIdentificationTypeSecurityTokenQueryBuilder,
+                UUID>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "InvolvedPartyIdentificationTypeID",
-	            referencedColumnName = "InvolvedPartyIdentificationTypeID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	private InvolvedPartyIdentificationType base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "InvolvedPartyIdentificationTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
-	
-	public InvolvedPartyIdentificationType getBase()
-	{
-		return this.base;
-	}
-	
-	public InvolvedPartyIdentificationTypeSecurityToken setBase(InvolvedPartyIdentificationType base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof InvolvedPartyIdentificationTypeSecurityToken))
-		{
-			return false;
-		}
-		final InvolvedPartyIdentificationTypeSecurityToken other = (InvolvedPartyIdentificationTypeSecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof InvolvedPartyIdentificationTypeSecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @Id
+    @Column(nullable = false, name = "InvolvedPartyIdentificationTypeSecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(
+            name = "InvolvedPartyIdentificationTypeID",
+            referencedColumnName = "InvolvedPartyIdentificationTypeID",
+            nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private InvolvedPartyIdentificationType base;
+
+    public String toString() {
+        return "InvolvedPartyIdentificationTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public InvolvedPartyIdentificationType getBase() {
+        return this.base;
+    }
+
+    public InvolvedPartyIdentificationTypeSecurityToken setBase(InvolvedPartyIdentificationType base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof InvolvedPartyIdentificationTypeSecurityToken)) {
+            return false;
+        }
+        final InvolvedPartyIdentificationTypeSecurityToken other = (InvolvedPartyIdentificationTypeSecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof InvolvedPartyIdentificationTypeSecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

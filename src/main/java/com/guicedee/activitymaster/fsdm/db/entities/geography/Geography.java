@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.geography;
 
 import com.fasterxml.jackson.annotation.*;
@@ -42,203 +41,171 @@ import static jakarta.persistence.FetchType.*;
 @org.hibernate.annotations.Cache(
         usage = org.hibernate.annotations.CacheConcurrencyStrategy.NONSTRICT_READ_WRITE,
         region = "geography")
-@Table(schema = "Geography",
-        name = "Geography")
+@Table(schema = "Geography", name = "Geography")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Geography
-        extends WarehouseSCDTable<Geography, GeographyQueryBuilder, UUID, GeographySecurityToken>
+public class Geography extends WarehouseSCDTable<Geography, GeographyQueryBuilder, UUID, GeographySecurityToken>
         implements IGeography<Geography, GeographyQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<Geography, GeographyQueryBuilder, UUID>
-{
+                IWarehouseNameAndDescriptionTable<Geography, GeographyQueryBuilder, UUID> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "GeographyID")
+    @Column(nullable = false, name = "GeographyID")
     @JsonValue
-
     private java.util.UUID id;
 
-    @Basic(optional = false,
-            fetch = EAGER)
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 500)
-    @Column(nullable = false,
-            length = 500,
-            name = "GeographyName")
+    @Size(min = 1, max = 500)
+    @Column(nullable = false, length = 500, name = "GeographyName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 500)
-    @Column(nullable = false,
-            length = 500,
-            name = "GeographyDesc")
+    @Size(min = 1, max = 500)
+    @Column(nullable = false, length = 500, name = "GeographyDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "geographyID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<GeographyXClassification> classifications;
 
     @OneToMany(
             mappedBy = "geographyID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<AddressXGeography> addresses;
 
-    @JoinColumn(name = "ClassificationID",
-            referencedColumnName = "ClassificationID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ClassificationID", referencedColumnName = "ClassificationID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Classification classificationID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<GeographySecurityToken> securities;
 
     @OneToMany(
             mappedBy = "geographyID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<GeographyXResourceItem> resources;
+
     @OneToMany(
             mappedBy = "parentGeographyID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<GeographyXGeography> geographyXGeographyList;
+
     @OneToMany(
             mappedBy = "childGeographyID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<GeographyXGeography> geographyXGeographyList1;
 
-    public Geography(UUID geographyID, String geographyName, String geographyDesc)
-    {
+    public Geography(UUID geographyID, String geographyName, String geographyDesc) {
         this.id = geographyID;
         this.name = geographyName;
         this.description = geographyDesc;
-
     }
 
     @Override
-    public void configureSecurityEntity(GeographySecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(GeographySecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<GeographyXClassification> getClassifications()
-    {
+    public List<GeographyXClassification> getClassifications() {
         return this.classifications;
     }
 
-    public Geography setClassifications(List<GeographyXClassification> classifications)
-    {
+    public Geography setClassifications(List<GeographyXClassification> classifications) {
         this.classifications = classifications;
         return this;
     }
 
-    public List<AddressXGeography> getAddresses()
-    {
+    public List<AddressXGeography> getAddresses() {
         return this.addresses;
     }
 
-    public Geography setAddresses(List<AddressXGeography> addresses)
-    {
+    public Geography setAddresses(List<AddressXGeography> addresses) {
         this.addresses = addresses;
         return this;
     }
 
-    public Classification getClassificationID()
-    {
+    public Classification getClassificationID() {
         return this.classificationID;
     }
 
     @Override
-    public Geography setClassificationID(IClassification<?, ?> classificationID)
-    {
+    public Geography setClassificationID(IClassification<?, ?> classificationID) {
         this.classificationID = (Classification) classificationID;
         return this;
     }
 
-    public Geography setClassificationID(Classification classificationID)
-    {
+    public Geography setClassificationID(Classification classificationID) {
         this.classificationID = classificationID;
         return this;
     }
 
-    public List<GeographySecurityToken> getSecurities()
-    {
+    public List<GeographySecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public Geography setSecurities(List<GeographySecurityToken> securities)
-    {
+    public Geography setSecurities(List<GeographySecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public List<GeographyXResourceItem> getResources()
-    {
+    public List<GeographyXResourceItem> getResources() {
         return this.resources;
     }
 
-    public Geography setResources(List<GeographyXResourceItem> resources)
-    {
+    public Geography setResources(List<GeographyXResourceItem> resources) {
         this.resources = resources;
         return this;
     }
 
-    public List<GeographyXGeography> getGeographyXGeographyList()
-    {
+    public List<GeographyXGeography> getGeographyXGeographyList() {
         return this.geographyXGeographyList;
     }
 
-    public Geography setGeographyXGeographyList(List<GeographyXGeography> geographyXGeographyList)
-    {
+    public Geography setGeographyXGeographyList(List<GeographyXGeography> geographyXGeographyList) {
         this.geographyXGeographyList = geographyXGeographyList;
         return this;
     }
 
-    public List<GeographyXGeography> getGeographyXGeographyList1()
-    {
+    public List<GeographyXGeography> getGeographyXGeographyList1() {
         return this.geographyXGeographyList1;
     }
 
-    public Geography setGeographyXGeographyList1(List<GeographyXGeography> geographyXGeographyList1)
-    {
+    public Geography setGeographyXGeographyList1(List<GeographyXGeography> geographyXGeographyList1) {
         this.geographyXGeographyList1 = geographyXGeographyList1;
         return this;
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         Geography geography = (Geography) o;
@@ -246,61 +213,63 @@ public class Geography
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
-    public String getName()
-    {
+    public String getName() {
         return this.name;
     }
 
-    public Geography setName(@NotNull @Size(min = 1,
-            max = 500) String name)
-    {
+    public Geography setName(@NotNull @Size(min = 1, max = 500) String name) {
         this.name = name;
         return this;
     }
 
-    public String getDescription()
-    {
+    public String getDescription() {
         return this.description;
     }
 
-    public Geography setDescription(@NotNull @Size(min = 1,
-            max = 500) String description)
-    {
+    public Geography setDescription(@NotNull @Size(min = 1, max = 500) String description) {
         this.description = description;
         return this;
     }
 
-    public Geography setClassification(Classification classification)
-    {
+    public Geography setClassification(Classification classification) {
         this.classificationID = classification;
         return this;
     }
 
     @Override
-    public void configureNewHierarchyItem(IWarehouseRelationshipClassificationTable<?, ?, Geography, Geography, UUID, ?> newLink, Geography parent, Geography child, String value)
-    {
+    public void configureNewHierarchyItem(
+            IWarehouseRelationshipClassificationTable<?, ?, Geography, Geography, UUID, ?> newLink,
+            Geography parent,
+            Geography child,
+            String value) {
         GeographyXGeography g = (GeographyXGeography) newLink;
         g.setParentGeographyID(parent);
         g.setChildGeographyID(child);
         g.setValue(value);
-
     }
 
     @Override
-    public io.smallrye.mutiny.Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system)
-    {
+    public io.smallrye.mutiny.Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
         ((GeographyXClassification) linkTable).setGeographyID(this);
         return io.smallrye.mutiny.Uni.createFrom().voidItem();
     }
 
     @Override
-    public void configureResourceItemAddable(IWarehouseRelationshipTable linkTable, Geography primary, IResourceItem<?, ?> secondary, IClassification<?, ?> classificationValue, String value, IEnterprise<?,?> enterprise)
-    {
+    public void configureResourceItemAddable(
+            IWarehouseRelationshipTable linkTable,
+            Geography primary,
+            IResourceItem<?, ?> secondary,
+            IClassification<?, ?> classificationValue,
+            String value,
+            IEnterprise<?, ?> enterprise) {
         GeographyXResourceItem g = (GeographyXResourceItem) linkTable;
         g.setGeographyID(primary);
         g.setResourceItemID((ResourceItem) secondary);

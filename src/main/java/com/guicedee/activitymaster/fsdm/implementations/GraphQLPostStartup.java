@@ -10,23 +10,22 @@ import io.vertx.ext.web.handler.graphql.GraphiQLHandlerOptions;
 
 import java.util.List;
 
-public class GraphQLPostStartup implements IGuicePostStartup<GraphQLPostStartup>, VertxRouterConfigurator<GraphQLPostStartup> {
+public class GraphQLPostStartup
+        implements IGuicePostStartup<GraphQLPostStartup>, VertxRouterConfigurator<GraphQLPostStartup> {
     @Override
     public List<Uni<Boolean>> postLoad() {
         return List.of();
     }
 
-
     @Override
     public Router builder(Router router) {
 
-        GraphiQLHandlerOptions options = new GraphiQLHandlerOptions()
-                .setEnabled(true);
+        GraphiQLHandlerOptions options = new GraphiQLHandlerOptions().setEnabled(true);
         GraphiQLHandler handler = GraphiQLHandler.create(VertXPreStartup.getVertx(), options);
         router.route("/graphiql*").subRouter(handler.router());
-        //graph ql needs json adapter
-     //   graphQLBuilder.instrumentation(new JsonObjectAdapter());
-      //  router.route("/graphql").handler(GraphQLHandler.create(graphQL));
+        // graph ql needs json adapter
+        //   graphQLBuilder.instrumentation(new JsonObjectAdapter());
+        //  router.route("/graphql").handler(GraphQLHandler.create(graphQL));
         return router;
     }
 }

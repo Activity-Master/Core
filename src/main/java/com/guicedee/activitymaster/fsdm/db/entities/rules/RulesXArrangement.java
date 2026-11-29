@@ -26,102 +26,83 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Rules", name = "RulesXArrangement")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXArrangement
-        extends WarehouseClassificationRelationshipTable<Rules,
-                                Arrangement,
-                                RulesXArrangement,
-                                RulesXArrangementQueryBuilder,
-                                UUID, RulesXArrangementsSecurityToken>
-{
+        extends WarehouseClassificationRelationshipTable<
+                Rules,
+                Arrangement,
+                RulesXArrangement,
+                RulesXArrangementQueryBuilder,
+                UUID,
+                RulesXArrangementsSecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXArrangementsID")
-
+    @Column(nullable = false, name = "RulesXArrangementsID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesXArrangementsSecurityToken> securities;
 
-    @JoinColumn(name = "ArrangementID",
-            referencedColumnName = "ArrangementID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ArrangementID", referencedColumnName = "ArrangementID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Arrangement arrangementID;
 
-    @JoinColumn(name = "RulesID",
-            referencedColumnName = "RulesID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Rules rulesID;
 
     @Override
-    public void configureSecurityEntity(RulesXArrangementsSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(RulesXArrangementsSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<RulesXArrangementsSecurityToken> getSecurities()
-    {
+    public List<RulesXArrangementsSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public RulesXArrangement setSecurities(List<RulesXArrangementsSecurityToken> securities)
-    {
+    public RulesXArrangement setSecurities(List<RulesXArrangementsSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Arrangement getArrangementID()
-    {
+    public Arrangement getArrangementID() {
         return this.arrangementID;
     }
 
-    public RulesXArrangement setArrangementID(Arrangement arrangementID)
-    {
+    public RulesXArrangement setArrangementID(Arrangement arrangementID) {
         this.arrangementID = arrangementID;
         return this;
     }
 
-    public Rules getRulesID()
-    {
+    public Rules getRulesID() {
         return this.rulesID;
     }
 
-    public RulesXArrangement setRulesID(Rules RulesID)
-    {
+    public RulesXArrangement setRulesID(Rules RulesID) {
         this.rulesID = RulesID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         RulesXArrangement that = (RulesXArrangement) o;
@@ -129,20 +110,17 @@ public class RulesXArrangement
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Rules getPrimary()
-    {
+    public Rules getPrimary() {
         return getRulesID();
     }
 
     @Override
-    public Arrangement getSecondary()
-    {
+    public Arrangement getSecondary() {
         return getArrangementID();
     }
 }

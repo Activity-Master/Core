@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.events;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -13,7 +12,6 @@ import lombok.Setter;
 import java.io.Serial;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -22,80 +20,63 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Event", name = "EventXProductSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXProductSecurityToken
-		extends WarehouseSecurityTable<EventXProductSecurityToken, EventXProductSecurityTokenQueryBuilder, UUID>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "EventXProductSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "EventXProductID",
-	            referencedColumnName = "EventXProductID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private EventXProduct base;
+        extends WarehouseSecurityTable<EventXProductSecurityToken, EventXProductSecurityTokenQueryBuilder, UUID> {
 
-	public String toString()
-	{
-		return "EventXProductSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
-	
-	public EventXProduct getBase()
-	{
-		return this.base;
-	}
-	
-	public EventXProductSecurityToken setBase(EventXProduct base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof EventXProductSecurityToken))
-		{
-			return false;
-		}
-		final EventXProductSecurityToken other = (EventXProductSecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof EventXProductSecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @Column(nullable = false, name = "EventXProductSecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(name = "EventXProductID", referencedColumnName = "EventXProductID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private EventXProduct base;
+
+    public String toString() {
+        return "EventXProductSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public EventXProduct getBase() {
+        return this.base;
+    }
+
+    public EventXProductSecurityToken setBase(EventXProduct base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof EventXProductSecurityToken)) {
+            return false;
+        }
+        final EventXProductSecurityToken other = (EventXProductSecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof EventXProductSecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

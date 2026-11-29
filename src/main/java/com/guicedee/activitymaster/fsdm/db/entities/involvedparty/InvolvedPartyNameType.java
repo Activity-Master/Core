@@ -28,8 +28,7 @@ import static jakarta.persistence.FetchType.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "InvolvedPartyNameType",
-        schema = "Party")
+@Table(name = "InvolvedPartyNameType", schema = "Party")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @Cacheable
@@ -37,112 +36,95 @@ import static jakarta.persistence.FetchType.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyNameType
-        extends WarehouseSCDTable<InvolvedPartyNameType, InvolvedPartyNameTypeQueryBuilder, UUID, InvolvedPartyNameTypeSecurityToken>
+        extends WarehouseSCDTable<
+                InvolvedPartyNameType, InvolvedPartyNameTypeQueryBuilder, UUID, InvolvedPartyNameTypeSecurityToken>
         implements IInvolvedPartyNameType<InvolvedPartyNameType, InvolvedPartyNameTypeQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<InvolvedPartyNameType, InvolvedPartyNameTypeQueryBuilder, UUID>
+                IWarehouseNameAndDescriptionTable<InvolvedPartyNameType, InvolvedPartyNameTypeQueryBuilder, UUID> {
 
-{
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyNameTypeID")
+    @Column(nullable = false, name = "InvolvedPartyNameTypeID")
     @JsonValue
-
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 500)
-    @Column(nullable = false,
-            length = 500,
-            name = "InvolvedPartyNameTypeName")
+    @Size(min = 1, max = 500)
+    @Column(nullable = false, length = 500, name = "InvolvedPartyNameTypeName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 500)
-    @Column(nullable = false,
-            length = 500,
-            name = "InvolvedPartyNameTypeDescr")
+    @Size(min = 1, max = 500)
+    @Column(nullable = false, length = 500, name = "InvolvedPartyNameTypeDescr")
     private String description;
 
     @OneToMany(
             mappedBy = "involvedPartyNameTypeID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyXInvolvedPartyNameType> involvedPartyXInvolvedPartyNameTypeList;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyNameTypeSecurityToken> securities;
 
-    public InvolvedPartyNameType(UUID involvedPartyNameTypeID, String involvedPartyName, String involvedPartyNameDescr)
-    {
+    public InvolvedPartyNameType(
+            UUID involvedPartyNameTypeID, String involvedPartyName, String involvedPartyNameDescr) {
         id = involvedPartyNameTypeID;
         name = involvedPartyName;
         description = involvedPartyNameDescr;
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyNameTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyNameTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<InvolvedPartyXInvolvedPartyNameType> getInvolvedPartyXInvolvedPartyNameTypeList()
-    {
+    public List<InvolvedPartyXInvolvedPartyNameType> getInvolvedPartyXInvolvedPartyNameTypeList() {
         return involvedPartyXInvolvedPartyNameTypeList;
     }
 
-    public InvolvedPartyNameType setInvolvedPartyXInvolvedPartyNameTypeList(List<InvolvedPartyXInvolvedPartyNameType> involvedPartyXInvolvedPartyNameTypeList)
-    {
+    public InvolvedPartyNameType setInvolvedPartyXInvolvedPartyNameTypeList(
+            List<InvolvedPartyXInvolvedPartyNameType> involvedPartyXInvolvedPartyNameTypeList) {
         this.involvedPartyXInvolvedPartyNameTypeList = involvedPartyXInvolvedPartyNameTypeList;
         return this;
     }
 
-    public List<InvolvedPartyNameTypeSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyNameTypeSecurityToken> getSecurities() {
         return securities;
     }
 
-    public InvolvedPartyNameType setSecurities(List<InvolvedPartyNameTypeSecurityToken> securities)
-    {
+    public InvolvedPartyNameType setSecurities(List<InvolvedPartyNameTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof InvolvedPartyNameType))
-        {
+        if (!(o instanceof InvolvedPartyNameType)) {
             return false;
         }
         InvolvedPartyNameType other = (InvolvedPartyNameType) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         Object this$id = getId();
@@ -150,14 +132,12 @@ public class InvolvedPartyNameType
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(Object other)
-    {
+    protected boolean canEqual(Object other) {
         return other instanceof InvolvedPartyNameType;
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         Object $id = getId();
@@ -166,29 +146,23 @@ public class InvolvedPartyNameType
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
     @Override
-    public InvolvedPartyNameType setName(@NotNull @Size(min = 1,
-            max = 500) String name)
-    {
+    public InvolvedPartyNameType setName(@NotNull @Size(min = 1, max = 500) String name) {
         this.name = name;
         return this;
     }
 
     @Override
-    public String getDescription()
-    {
+    public String getDescription() {
         return description;
     }
 
     @Override
-    public InvolvedPartyNameType setDescription(@NotNull @Size(min = 1,
-            max = 500) String description)
-    {
+    public InvolvedPartyNameType setDescription(@NotNull @Size(min = 1, max = 500) String description) {
         this.description = description;
         return this;
     }

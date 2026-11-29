@@ -4,7 +4,4 @@ import com.guicedee.activitymaster.fsdm.db.abstraction.builders.DefaultTimeQuery
 import com.guicedee.activitymaster.fsdm.db.entities.time.HalfHourDayParts;
 
 public class HalfHourDayPartsQueryBuilder
-		extends DefaultTimeQueryBuilder<HalfHourDayPartsQueryBuilder, HalfHourDayParts, Integer>
-{
-
-}
+        extends DefaultTimeQueryBuilder<HalfHourDayPartsQueryBuilder, HalfHourDayParts, Integer> {}

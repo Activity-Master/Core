@@ -23,8 +23,7 @@ import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
-public class TestEnterpriseEncryption
-{
+public class TestEnterpriseEncryption {
     private static final String CONFIG = "activitymaster.encryption.";
     private static final String OLD = "a".repeat(32);
     private static final String NEXT = "b".repeat(32);
@@ -37,8 +36,7 @@ public class TestEnterpriseEncryption
     private EnterpriseEncryptionService service;
 
     @BeforeEach
-    void setup()
-    {
+    void setup() {
         set(CONFIG + "mode", "enterprise");
         set(CONFIG + "read-key-ids", "");
         set(CONFIG + "enterprise-reads", "false");
@@ -47,33 +45,31 @@ public class TestEnterpriseEncryption
         when(wrapper.currentKeyReference()).thenReturn(KEK);
         byte[] key = new byte[32];
         new SecureRandom().nextBytes(key);
-        when(wrapper.unwrap(eq(KEK), any(byte[].class))).thenAnswer(call -> Uni.createFrom().item(key.clone()));
+        when(wrapper.unwrap(eq(KEK), any(byte[].class)))
+                .thenAnswer(call -> Uni.createFrom().item(key.clone()));
         store = mock(EnterpriseKeyStore.class);
         service = new EnterpriseEncryptionService(wrapper, store);
     }
 
-    private void set(String key, String value)
-    {
+    private void set(String key, String value) {
         if (!originals.containsKey(key)) originals.put(key, System.getProperty(key));
         System.setProperty(key, value);
     }
 
     @AfterEach
-    void cleanup()
-    {
+    void cleanup() {
         EnterpriseKeyCache.evict(enterprise);
         EnterpriseKeyCache.evict(other);
         originals.forEach((key, value) -> {
-            if (value == null) System.clearProperty(key); else System.setProperty(key, value);
+            if (value == null) System.clearProperty(key);
+            else System.setProperty(key, value);
         });
     }
 
     @Test
-    void kmsCallbacksResumeOnTheOriginalVertxContext() throws Exception
-    {
+    void kmsCallbacksResumeOnTheOriginalVertxContext() throws Exception {
         Vertx vertx = Vertx.vertx();
-        try
-        {
+        try {
             var original = new AtomicReference<io.vertx.core.Context>();
             var wrappingStarted = new CompletableFuture<Void>();
             var unwrappingStarted = new CompletableFuture<Void>();
@@ -98,43 +94,41 @@ public class TestEnterpriseEncryption
                 service.provision(session, enterprise)
                         .chain(() -> service.prepare(session, enterprise))
                         .invoke(() -> assertSame(original.get(), Vertx.currentContext()))
-                        .subscribe().with(nothing -> finished.complete(null), finished::completeExceptionally);
+                        .subscribe()
+                        .with(nothing -> finished.complete(null), finished::completeExceptionally);
             });
             wrappingStarted.get(5, TimeUnit.SECONDS);
-            wrapped.complete(new byte[]{1, 2, 3}); // Complete off the Vert.x thread.
+            wrapped.complete(new byte[] {1, 2, 3}); // Complete off the Vert.x thread.
             unwrappingStarted.get(5, TimeUnit.SECONDS);
             unwrapped.complete(new byte[32]);
             finished.get(5, TimeUnit.SECONDS);
+        } finally {
+            vertx.close().toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
         }
-        finally { vertx.close().toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS); }
     }
 
-    private EnterpriseDataKey row(UUID tenant, String id, boolean active)
-    {
+    private EnterpriseDataKey row(UUID tenant, String id, boolean active) {
         EnterpriseDataKey row = mock(EnterpriseDataKey.class);
         when(row.getEnterpriseId()).thenReturn(tenant);
         when(row.getId()).thenReturn(id);
         when(row.isActive()).thenReturn(active);
         when(row.getKeyReference()).thenReturn(KEK);
-        when(row.getWrappedKey()).thenReturn(Base64.getEncoder().encodeToString(new byte[]{1, 2, 3}));
+        when(row.getWrappedKey()).thenReturn(Base64.getEncoder().encodeToString(new byte[] {1, 2, 3}));
         return row;
     }
 
-    private Mutiny.Session session(UUID tenant, EnterpriseDataKey... rows)
-    {
+    private Mutiny.Session session(UUID tenant, EnterpriseDataKey... rows) {
         Mutiny.Session session = mock(Mutiny.Session.class);
         when(store.load(session, tenant)).thenReturn(Uni.createFrom().item(List.of(rows)));
         return session;
     }
 
-    private void prepare(UUID tenant, EnterpriseDataKey... rows)
-    {
+    private void prepare(UUID tenant, EnterpriseDataKey... rows) {
         service.prepare(session(tenant, rows), tenant).await().atMost(Duration.ofSeconds(5));
     }
 
     @Test
-    void identicalRawKeysStillCannotCrossEnterpriseBoundaries()
-    {
+    void identicalRawKeysStillCannotCrossEnterpriseBoundaries() {
         // Deliberately use the SAME raw DEK and ID: context binding must still protect isolation.
         prepare(enterprise, row(enterprise, OLD, true));
         prepare(other, row(other, OLD, true));
@@ -148,8 +142,7 @@ public class TestEnterpriseEncryption
     }
 
     @Test
-    void rotationKeepsOldReadsAndBothSearchTokens()
-    {
+    void rotationKeepsOldReadsAndBothSearchTokens() {
         prepare(enterprise, row(enterprise, OLD, true));
         String old = encrypt("value", IDENTIFICATION, enterprise);
         prepare(enterprise, row(enterprise, OLD, false), row(enterprise, NEXT, true));
@@ -168,10 +161,10 @@ public class TestEnterpriseEncryption
     }
 
     @Test
-    void failedUnwrapOrInvalidRingNeverFallsBackToOldCache()
-    {
+    void failedUnwrapOrInvalidRingNeverFallsBackToOldCache() {
         prepare(enterprise, row(enterprise, OLD, true));
-        when(wrapper.unwrap(eq(KEK), any(byte[].class))).thenReturn(Uni.createFrom().failure(new IllegalStateException("KMS unavailable")));
+        when(wrapper.unwrap(eq(KEK), any(byte[].class)))
+                .thenReturn(Uni.createFrom().failure(new IllegalStateException("KMS unavailable")));
         assertThrows(IllegalStateException.class, () -> prepare(enterprise, row(enterprise, NEXT, true)));
         assertFalse(EnterpriseKeyCache.contains(enterprise));
         assertThrows(IllegalStateException.class, () -> encrypt("secret", ADDRESS, enterprise));
@@ -180,8 +173,7 @@ public class TestEnterpriseEncryption
     }
 
     @Test
-    void missingContextAndCapacityAreChecked()
-    {
+    void missingContextAndCapacityAreChecked() {
         assertThrows(IllegalStateException.class, () -> encrypt("value", ADDRESS));
         assertThrows(IllegalStateException.class, () -> encrypt("value", ADDRESS, enterprise));
         prepare(enterprise, row(enterprise, OLD, true));
@@ -192,11 +184,10 @@ public class TestEnterpriseEncryption
     }
 
     @Test
-    void provisioningPersistsWrappedMaterialAndDoesNotPublishUncommittedKeys()
-    {
+    void provisioningPersistsWrappedMaterialAndDoesNotPublishUncommittedKeys() {
         List<byte[]> generated = new ArrayList<>();
         List<byte[]> liveBuffers = new ArrayList<>();
-        byte[] wrapped = new byte[]{42, 43, 44};
+        byte[] wrapped = new byte[] {42, 43, 44};
         when(wrapper.wrap(any(byte[].class))).thenAnswer(call -> {
             byte[] key = call.getArgument(0);
             generated.add(key.clone());
@@ -204,7 +195,8 @@ public class TestEnterpriseEncryption
             return Uni.createFrom().item(wrapped.clone());
         });
         Mutiny.Session session = mock(Mutiny.Session.class);
-        when(store.insert(eq(session), any(EnterpriseDataKey.class))).thenReturn(Uni.createFrom().voidItem());
+        when(store.insert(eq(session), any(EnterpriseDataKey.class)))
+                .thenReturn(Uni.createFrom().voidItem());
         service.provision(session, enterprise).await().atMost(Duration.ofSeconds(5));
         service.provision(session, other).await().atMost(Duration.ofSeconds(5));
         assertEquals(32, generated.getFirst().length);
@@ -222,16 +214,19 @@ public class TestEnterpriseEncryption
     }
 
     @Test
-    void rotationDoesNotDeactivateOnWrapFailureOrPublishBeforeCommit()
-    {
+    void rotationDoesNotDeactivateOnWrapFailureOrPublishBeforeCommit() {
         prepare(enterprise, row(enterprise, OLD, true));
         Mutiny.Session session = mock(Mutiny.Session.class);
-        when(wrapper.wrap(any(byte[].class))).thenReturn(Uni.createFrom().failure(new IllegalStateException("KMS unavailable")));
-        assertThrows(IllegalStateException.class, () -> service.rotate(session, enterprise).await().atMost(Duration.ofSeconds(5)));
+        when(wrapper.wrap(any(byte[].class)))
+                .thenReturn(Uni.createFrom().failure(new IllegalStateException("KMS unavailable")));
+        assertThrows(
+                IllegalStateException.class,
+                () -> service.rotate(session, enterprise).await().atMost(Duration.ofSeconds(5)));
         verify(store, never()).deactivate(session, enterprise);
-        when(wrapper.wrap(any(byte[].class))).thenReturn(Uni.createFrom().item(new byte[]{1, 2, 3}));
+        when(wrapper.wrap(any(byte[].class))).thenReturn(Uni.createFrom().item(new byte[] {1, 2, 3}));
         when(store.deactivate(session, enterprise)).thenReturn(Uni.createFrom().voidItem());
-        when(store.insert(eq(session), any(EnterpriseDataKey.class))).thenReturn(Uni.createFrom().voidItem());
+        when(store.insert(eq(session), any(EnterpriseDataKey.class)))
+                .thenReturn(Uni.createFrom().voidItem());
         service.rotate(session, enterprise).await().atMost(Duration.ofSeconds(5));
         var order = inOrder(store);
         order.verify(store).deactivate(session, enterprise);
@@ -240,8 +235,7 @@ public class TestEnterpriseEncryption
     }
 
     @Test
-    void preparedRingAvoidsRepeatedKmsCallsAndRejectsForeignMetadata()
-    {
+    void preparedRingAvoidsRepeatedKmsCallsAndRejectsForeignMetadata() {
         Mutiny.Session session = session(enterprise, row(enterprise, OLD, true));
         service.ensurePrepared(session, enterprise).await().atMost(Duration.ofSeconds(5));
         service.ensurePrepared(session, enterprise).await().atMost(Duration.ofSeconds(5));
@@ -252,16 +246,18 @@ public class TestEnterpriseEncryption
     }
 
     @Test
-    void rejectsUntrustedVaultUrlsBeforeCredentialOrNetworkUse()
-    {
-        for (String url : List.of("http://example.vault.azure.net/keys/dek/" + OLD,
-                "https://example.com/keys/dek/" + OLD, "https://example.vault.azure.net/keys/dek",
+    void rejectsUntrustedVaultUrlsBeforeCredentialOrNetworkUse() {
+        for (String url : List.of(
+                "http://example.vault.azure.net/keys/dek/" + OLD,
+                "https://example.com/keys/dek/" + OLD,
+                "https://example.vault.azure.net/keys/dek",
                 KEK + "?redirect=evil"))
             assertThrows(IllegalArgumentException.class, () -> new AzureKeyVaultKeyWrapper(url, Set.of(), null));
         AzureKeyVaultKeyWrapper azure = new AzureKeyVaultKeyWrapper(KEK, Set.of(), null);
-        assertThrows(IllegalStateException.class, () -> azure.unwrap("https://untrusted.example/keys/key/version", new byte[32])
-                .await().atMost(Duration.ofSeconds(5)));
+        assertThrows(
+                IllegalStateException.class,
+                () -> azure.unwrap("https://untrusted.example/keys/key/version", new byte[32])
+                        .await()
+                        .atMost(Duration.ofSeconds(5)));
     }
 }
-
-

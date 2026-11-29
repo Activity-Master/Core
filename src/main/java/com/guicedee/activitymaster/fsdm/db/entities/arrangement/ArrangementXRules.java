@@ -1,6 +1,5 @@
 package com.guicedee.activitymaster.fsdm.db.entities.arrangement;
 
-
 import com.fasterxml.jackson.annotation.*;
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseClassificationRelationshipTable;
 import com.guicedee.activitymaster.fsdm.db.entities.arrangement.builders.ArrangementXRulesQueryBuilder;
@@ -32,139 +31,113 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementXRules
-		extends WarehouseClassificationRelationshipTable<Arrangement,
-                                Rules,
-                                ArrangementXRules,
-                                ArrangementXRulesQueryBuilder,
-                                UUID,
-                                ArrangementXRulesSecurityToken
-                                >
-		implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementXRulesID")
+        extends WarehouseClassificationRelationshipTable<
+                Arrangement,
+                Rules,
+                ArrangementXRules,
+                ArrangementXRulesQueryBuilder,
+                UUID,
+                ArrangementXRulesSecurityToken>
+        implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	private java.util.UUID id;
-	
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<ArrangementXRulesSecurityToken> arrangementXRulesSecurityTokenList;
-	
-	@JoinColumn(name = "ArrangementID",
-	            referencedColumnName = "ArrangementID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Arrangement arrangement;
-	
-	@JoinColumn(name = "RulesID",
-	            referencedColumnName = "RulesID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Rules rulesID;
-	
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<ArrangementXRulesSecurityToken> securities;
+    @Id
+    @Column(nullable = false, name = "ArrangementXRulesID")
+    private java.util.UUID id;
 
-	@Override
-	public void configureSecurityEntity(ArrangementXRulesSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ArrangementXRulesSecurityToken> arrangementXRulesSecurityTokenList;
 
-	
-	public ArrangementXRules setArrangementXRulesSecurityTokenList(List<ArrangementXRulesSecurityToken> arrangementXRulesSecurityTokenList)
-	{
-		this.arrangementXRulesSecurityTokenList = arrangementXRulesSecurityTokenList;
-		return this;
-	}
-	
-	public ArrangementXRules setArrangement(Arrangement arrangement)
-	{
-		this.arrangement = arrangement;
-		return this;
-	}
-	
-	public ArrangementXRules setRulesID(Rules resourceItemID)
-	{
-		this.rulesID = resourceItemID;
-		return this;
-	}
-	
-	public ArrangementXRules setSecurities(List<ArrangementXRulesSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	
-	@Override
-	public Arrangement getPrimary()
-	{
-		return getArrangement();
-	}
-	
-	@Override
-	public Rules getSecondary()
-	{
-		return getRulesID();
-	}
+    @JoinColumn(name = "ArrangementID", referencedColumnName = "ArrangementID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Arrangement arrangement;
 
-	public List<ArrangementXRulesSecurityToken> getArrangementXRulesSecurityTokenList()
-	{
-		return arrangementXRulesSecurityTokenList;
-	}
-	
-	public Arrangement getArrangement()
-	{
-		return arrangement;
-	}
-	
-	public Rules getRulesID()
-	{
-		return rulesID;
-	}
-	
-	public List<ArrangementXRulesSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementXRules that = (ArrangementXRules) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Rules rulesID;
+
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ArrangementXRulesSecurityToken> securities;
+
+    @Override
+    public void configureSecurityEntity(ArrangementXRulesSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public ArrangementXRules setArrangementXRulesSecurityTokenList(
+            List<ArrangementXRulesSecurityToken> arrangementXRulesSecurityTokenList) {
+        this.arrangementXRulesSecurityTokenList = arrangementXRulesSecurityTokenList;
+        return this;
+    }
+
+    public ArrangementXRules setArrangement(Arrangement arrangement) {
+        this.arrangement = arrangement;
+        return this;
+    }
+
+    public ArrangementXRules setRulesID(Rules resourceItemID) {
+        this.rulesID = resourceItemID;
+        return this;
+    }
+
+    public ArrangementXRules setSecurities(List<ArrangementXRulesSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    @Override
+    public Arrangement getPrimary() {
+        return getArrangement();
+    }
+
+    @Override
+    public Rules getSecondary() {
+        return getRulesID();
+    }
+
+    public List<ArrangementXRulesSecurityToken> getArrangementXRulesSecurityTokenList() {
+        return arrangementXRulesSecurityTokenList;
+    }
+
+    public Arrangement getArrangement() {
+        return arrangement;
+    }
+
+    public Rules getRulesID() {
+        return rulesID;
+    }
+
+    public List<ArrangementXRulesSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementXRules that = (ArrangementXRules) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

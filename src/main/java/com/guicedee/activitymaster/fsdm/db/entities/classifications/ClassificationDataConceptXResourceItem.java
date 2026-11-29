@@ -31,116 +31,95 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClassificationDataConceptXResourceItem
-        extends WarehouseClassificationRelationshipTable<ClassificationDataConcept,
-                                ResourceItem,
-                                ClassificationDataConceptXResourceItem,
-                                ClassificationDataConceptXResourceItemQueryBuilder,
-                                UUID,
-                                ClassificationDataConceptXResourceItemSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                ClassificationDataConcept,
+                ResourceItem,
+                ClassificationDataConceptXResourceItem,
+                ClassificationDataConceptXResourceItemQueryBuilder,
+                UUID,
+                ClassificationDataConceptXResourceItemSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ClassificationDataConceptXResourceItemID")
-
+    @Column(nullable = false, name = "ClassificationDataConceptXResourceItemID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ClassificationDataConceptID",
+    @JoinColumn(
+            name = "ClassificationDataConceptID",
             referencedColumnName = "ClassificationDataConceptID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ClassificationDataConcept classificationDataConceptID;
 
-
-    @JoinColumn(name = "ResourceItemID",
-            referencedColumnName = "ResourceItemID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "ResourceItemID", referencedColumnName = "ResourceItemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItem resourceItemID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ClassificationDataConceptXResourceItemSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(ClassificationDataConceptXResourceItemSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ClassificationDataConceptXResourceItemSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-
-    public ClassificationDataConceptXResourceItem setClassificationDataConceptID(ClassificationDataConcept classificationDataConceptID)
-    {
+    public ClassificationDataConceptXResourceItem setClassificationDataConceptID(
+            ClassificationDataConcept classificationDataConceptID) {
         this.classificationDataConceptID = classificationDataConceptID;
         return this;
     }
 
-    public ClassificationDataConceptXResourceItem setResourceItemID(ResourceItem resourceItemID)
-    {
+    public ClassificationDataConceptXResourceItem setResourceItemID(ResourceItem resourceItemID) {
         this.resourceItemID = resourceItemID;
         return this;
     }
 
-    public ClassificationDataConceptXResourceItem setSecurities(List<ClassificationDataConceptXResourceItemSecurityToken> securities)
-    {
+    public ClassificationDataConceptXResourceItem setSecurities(
+            List<ClassificationDataConceptXResourceItemSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public ClassificationDataConcept getPrimary()
-    {
+    public ClassificationDataConcept getPrimary() {
         return getClassificationDataConceptID();
     }
 
     @Override
-    public ResourceItem getSecondary()
-    {
+    public ResourceItem getSecondary() {
         return getResourceItemID();
     }
 
-
-    public ClassificationDataConcept getClassificationDataConceptID()
-    {
+    public ClassificationDataConcept getClassificationDataConceptID() {
         return classificationDataConceptID;
     }
 
-    public ResourceItem getResourceItemID()
-    {
+    public ResourceItem getResourceItemID() {
         return resourceItemID;
     }
 
-    public List<ClassificationDataConceptXResourceItemSecurityToken> getSecurities()
-    {
+    public List<ClassificationDataConceptXResourceItemSecurityToken> getSecurities() {
         return securities;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ClassificationDataConceptXResourceItem that = (ClassificationDataConceptXResourceItem) o;
@@ -148,8 +127,7 @@ public class ClassificationDataConceptXResourceItem
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hashCode(getId());
     }
 }

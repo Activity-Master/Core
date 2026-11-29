@@ -28,61 +28,47 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementXRulesSecurityToken
-		extends WarehouseSecurityTable<ArrangementXRulesSecurityToken, ArrangementXRulesSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementXRulesSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ArrangementXRulesID",
-	            referencedColumnName = "ArrangementXRulesID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private ArrangementXRules base;
+        extends WarehouseSecurityTable<ArrangementXRulesSecurityToken, ArrangementXRulesSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public String toString()
-	{
-		return "ArrangementXRulesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public ArrangementXRulesSecurityToken setBase(ArrangementXRules base)
-	{
-		this.base = base;
-		return this;
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementXRulesSecurityTokenID")
+    private java.util.UUID id;
 
-	public ArrangementXRules getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementXRulesSecurityToken that = (ArrangementXRulesSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "ArrangementXRulesID", referencedColumnName = "ArrangementXRulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ArrangementXRules base;
+
+    public String toString() {
+        return "ArrangementXRulesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ArrangementXRulesSecurityToken setBase(ArrangementXRules base) {
+        this.base = base;
+        return this;
+    }
+
+    public ArrangementXRules getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementXRulesSecurityToken that = (ArrangementXRulesSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

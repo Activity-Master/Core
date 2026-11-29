@@ -65,8 +65,7 @@ import java.util.UUID;
  */
 @Log4j2
 @Singleton
-public class ResourceItemJsonStore
-{
+public class ResourceItemJsonStore {
     /** Internal Mongo document key (also the {@code _id}). */
     public static final String RESOURCE_ID_FIELD = "_resourceItemId";
     /** Field used to wrap a non-object JSON payload (array / scalar / non-JSON bytes). */
@@ -109,19 +108,16 @@ public class ResourceItemJsonStore
      *
      * @return {@code true} when {@code RESOURCE_ITEM_JSON_STORE=true}
      */
-    private static boolean isOptedIn()
-    {
+    private static boolean isOptedIn() {
         String enabled = Environment.getProperty("RESOURCE_ITEM_JSON_STORE", "false");
         return enabled != null && "true".equalsIgnoreCase(enabled.trim());
     }
 
-    private static Set<String> parseJsonTypeNames()
-    {
+    private static Set<String> parseJsonTypeNames() {
         Set<String> names = new LinkedHashSet<>();
         names.add(ResourceItemTypes.JsonPacket.name());
         String configured = Environment.getProperty("RESOURCE_ITEM_JSON_TYPES", "");
-        if (configured != null && !configured.isBlank())
-        {
+        if (configured != null && !configured.isBlank()) {
             Arrays.stream(configured.split(","))
                     .map(String::trim)
                     .filter(s -> !s.isEmpty())
@@ -130,17 +126,13 @@ public class ResourceItemJsonStore
         return Collections.unmodifiableSet(names);
     }
 
-    private static Map<String, String> parseTypeCollections()
-    {
+    private static Map<String, String> parseTypeCollections() {
         Map<String, String> map = new LinkedHashMap<>();
         String configured = Environment.getProperty("RESOURCE_ITEM_JSON_COLLECTIONS", "");
-        if (configured != null && !configured.isBlank())
-        {
-            for (String entry : configured.split(","))
-            {
+        if (configured != null && !configured.isBlank()) {
+            for (String entry : configured.split(",")) {
                 String[] kv = entry.split("=", 2);
-                if (kv.length == 2 && !kv[0].isBlank() && !kv[1].isBlank())
-                {
+                if (kv.length == 2 && !kv[0].isBlank() && !kv[1].isBlank()) {
                     map.put(kv[0].trim().toLowerCase(), kv[1].trim());
                 }
             }
@@ -158,44 +150,36 @@ public class ResourceItemJsonStore
      *
      * @return {@code true} when JSON storage is opted in and a {@code MongoClient} is bound
      */
-    public boolean isEnabled()
-    {
-        if (!optedIn)
-        {
+    public boolean isEnabled() {
+        if (!optedIn) {
             return false;
         }
-        if (!resolved)
-        {
+        if (!resolved) {
             resolveClient();
         }
         return mongoClient != null;
     }
 
-    private synchronized void resolveClient()
-    {
-        if (resolved)
-        {
+    private synchronized void resolveClient() {
+        if (resolved) {
             return;
         }
-        if (!optedIn)
-        {
+        if (!optedIn) {
             // Not opted in — never ask Guice for a MongoClient so an unsatisfied binding is never surfaced.
             mongoClient = null;
             resolved = true;
             return;
         }
-        try
-        {
+        try {
             // JIT lookup by fully-qualified name (no import / no reflection); resolves the bound client when present.
             mongoClient = IGuiceContext.get(io.vertx.ext.mongo.MongoClient.class);
-            if (mongoClient != null)
-            {
-                log.info("🍃 ResourceItemJsonStore active — JSON resource items stored in MongoDB (default collection '{}', {} routed type(s))",
-                        collectionName, typeCollections.size());
+            if (mongoClient != null) {
+                log.info(
+                        "🍃 ResourceItemJsonStore active — JSON resource items stored in MongoDB (default collection '{}', {} routed type(s))",
+                        collectionName,
+                        typeCollections.size());
             }
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             log.debug("MongoClient not bound — JSON resource items will use relational storage ({})", t.getMessage());
             mongoClient = null;
         }
@@ -208,21 +192,16 @@ public class ResourceItemJsonStore
      * @param resourceItemTypeName the resource item type name (e.g. {@code JsonPacket})
      * @return {@code true} when the type should be stored as a JSON document in MongoDB
      */
-    public boolean isJsonType(String resourceItemTypeName)
-    {
-        if (resourceItemTypeName == null)
-        {
+    public boolean isJsonType(String resourceItemTypeName) {
+        if (resourceItemTypeName == null) {
             return false;
         }
         String type = resourceItemTypeName.trim();
-        if (type.isEmpty())
-        {
+        if (type.isEmpty()) {
             return false;
         }
-        for (String json : jsonTypeNames)
-        {
-            if (json.equalsIgnoreCase(type))
-            {
+        for (String json : jsonTypeNames) {
+            if (json.equalsIgnoreCase(type)) {
                 return true;
             }
         }
@@ -236,8 +215,7 @@ public class ResourceItemJsonStore
      * @param data                 the payload bytes
      * @return {@code true} when MongoDB is enabled, the type is JSON and there is data to store
      */
-    public boolean shouldStoreJson(String resourceItemTypeName, byte[] data)
-    {
+    public boolean shouldStoreJson(String resourceItemTypeName, byte[] data) {
         return isEnabled() && isJsonType(resourceItemTypeName) && data != null && data.length > 0;
     }
 
@@ -251,13 +229,10 @@ public class ResourceItemJsonStore
      * @param resourceItemType the resource item type name (may be {@code null})
      * @return the configured collection for the type, or the default collection
      */
-    public String collectionForType(String resourceItemType)
-    {
-        if (resourceItemType != null)
-        {
+    public String collectionForType(String resourceItemType) {
+        if (resourceItemType != null) {
             String mapped = typeCollections.get(resourceItemType.trim().toLowerCase());
-            if (mapped != null)
-            {
+            if (mapped != null) {
                 return mapped;
             }
         }
@@ -265,14 +240,12 @@ public class ResourceItemJsonStore
     }
 
     /** @return the default collection used when a type is not explicitly routed. */
-    public String getDefaultCollection()
-    {
+    public String getDefaultCollection() {
         return collectionName;
     }
 
     /** @return every collection this store may write JSON resource items to (default + routed types). */
-    public Set<String> knownCollections()
-    {
+    public Set<String> knownCollections() {
         Set<String> collections = new LinkedHashSet<>();
         collections.add(collectionName);
         collections.addAll(typeCollections.values());
@@ -284,10 +257,8 @@ public class ResourceItemJsonStore
      *
      * @return a Uni emitting the collection names, or an empty list when disabled
      */
-    public Uni<List<String>> listCollections()
-    {
-        if (!isEnabled())
-        {
+    public Uni<List<String>> listCollections() {
+        if (!isEnabled()) {
             return Uni.createFrom().item(Collections.emptyList());
         }
         return toUni(mongoClient.getCollections());
@@ -304,8 +275,7 @@ public class ResourceItemJsonStore
      * @param data           the JSON payload bytes
      * @return a Uni completing when the document has been written
      */
-    public Uni<Void> store(UUID resourceItemId, byte[] data)
-    {
+    public Uni<Void> store(UUID resourceItemId, byte[] data) {
         return store(null, resourceItemId, data);
     }
 
@@ -317,16 +287,15 @@ public class ResourceItemJsonStore
      * @param data             the JSON payload bytes
      * @return a Uni completing when the document has been written
      */
-    public Uni<Void> store(String resourceItemType, UUID resourceItemId, byte[] data)
-    {
-        if (!isEnabled() || resourceItemId == null)
-        {
+    public Uni<Void> store(String resourceItemType, UUID resourceItemId, byte[] data) {
+        if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().voidItem();
         }
         String collection = collectionForType(resourceItemType);
         JsonObject document = toDocument(resourceItemId, data == null ? new byte[0] : data);
         return toUni(mongoClient.save(collection, document))
-                .invoke(() -> log.debug("Stored JSON resource item {} in MongoDB collection '{}'", resourceItemId, collection))
+                .invoke(() -> log.debug(
+                        "Stored JSON resource item {} in MongoDB collection '{}'", resourceItemId, collection))
                 .replaceWithVoid();
     }
 
@@ -339,17 +308,14 @@ public class ResourceItemJsonStore
      * @param data           the JSON payload bytes
      * @return a Uni completing when the document has been written
      */
-    public Uni<Void> storeForResource(Mutiny.StatelessSession session, UUID resourceItemId, byte[] data)
-    {
-        if (!isEnabled() || resourceItemId == null)
-        {
+    public Uni<Void> storeForResource(Mutiny.StatelessSession session, UUID resourceItemId, byte[] data) {
+        if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().voidItem();
         }
-        return resolveCollection(session, resourceItemId)
-                .chain(collection -> {
-                    JsonObject document = toDocument(resourceItemId, data == null ? new byte[0] : data);
-                    return toUni(mongoClient.save(collection, document)).replaceWithVoid();
-                });
+        return resolveCollection(session, resourceItemId).chain(collection -> {
+            JsonObject document = toDocument(resourceItemId, data == null ? new byte[0] : data);
+            return toUni(mongoClient.save(collection, document)).replaceWithVoid();
+        });
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -363,10 +329,8 @@ public class ResourceItemJsonStore
      * @param resourceItemId the resource item id
      * @return a Uni emitting the payload bytes, or {@code null} when there is no MongoDB document
      */
-    public Uni<byte[]> fetch(UUID resourceItemId)
-    {
-        if (!isEnabled() || resourceItemId == null)
-        {
+    public Uni<byte[]> fetch(UUID resourceItemId) {
+        if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().nullItem();
         }
         return fetchDocument(resourceItemId).map(document -> document == null ? null : extractPayload(document));
@@ -379,20 +343,15 @@ public class ResourceItemJsonStore
      * @param resourceItemId the resource item id
      * @return a Uni emitting the payload as a JSON object, or {@code null}
      */
-    public Uni<JsonObject> fetchJson(UUID resourceItemId)
-    {
+    public Uni<JsonObject> fetchJson(UUID resourceItemId) {
         return fetch(resourceItemId).map(bytes -> {
-            if (bytes == null || bytes.length == 0)
-            {
+            if (bytes == null || bytes.length == 0) {
                 return null;
             }
             String json = new String(bytes, StandardCharsets.UTF_8);
-            try
-            {
+            try {
                 return new JsonObject(json);
-            }
-            catch (Exception notAnObject)
-            {
+            } catch (Exception notAnObject) {
                 return new JsonObject().put(RAW_PAYLOAD_FIELD, json);
             }
         });
@@ -405,10 +364,8 @@ public class ResourceItemJsonStore
      * @param id         the document id
      * @return a Uni emitting the document (without the Mongo {@code _id}), or {@code null}
      */
-    public Uni<JsonObject> getById(String collection, String id)
-    {
-        if (!isEnabled() || collection == null || id == null)
-        {
+    public Uni<JsonObject> getById(String collection, String id) {
+        if (!isEnabled() || collection == null || id == null) {
             return Uni.createFrom().nullItem();
         }
         JsonObject query = new JsonObject().put("_id", id);
@@ -422,8 +379,7 @@ public class ResourceItemJsonStore
      * @param name       the name to match
      * @return a Uni emitting the matching document, or {@code null}
      */
-    public Uni<JsonObject> getByName(String collection, String name)
-    {
+    public Uni<JsonObject> getByName(String collection, String name) {
         return getByField(collection, DEFAULT_NAME_FIELD, name);
     }
 
@@ -435,10 +391,8 @@ public class ResourceItemJsonStore
      * @param value      the value to match
      * @return a Uni emitting the matching document, or {@code null}
      */
-    public Uni<JsonObject> getByField(String collection, String field, Object value)
-    {
-        if (!isEnabled() || collection == null || field == null)
-        {
+    public Uni<JsonObject> getByField(String collection, String field, Object value) {
+        if (!isEnabled() || collection == null || field == null) {
             return Uni.createFrom().nullItem();
         }
         JsonObject query = new JsonObject().put(field, value);
@@ -451,10 +405,8 @@ public class ResourceItemJsonStore
      * @param resourceItemId the resource item id
      * @return a Uni emitting {@code true} when a document is present
      */
-    public Uni<Boolean> existsInMongo(UUID resourceItemId)
-    {
-        if (!isEnabled() || resourceItemId == null)
-        {
+    public Uni<Boolean> existsInMongo(UUID resourceItemId) {
+        if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().item(false);
         }
         return fetchDocument(resourceItemId).map(document -> document != null);
@@ -468,10 +420,8 @@ public class ResourceItemJsonStore
      * @param resourceItemId the resource item id
      * @return a Uni emitting {@code true} when MongoDB is the system of record for this item's payload
      */
-    public Uni<Boolean> isJsonResource(Mutiny.StatelessSession session, UUID resourceItemId)
-    {
-        if (!isEnabled() || resourceItemId == null)
-        {
+    public Uni<Boolean> isJsonResource(Mutiny.StatelessSession session, UUID resourceItemId) {
+        if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().item(false);
         }
         return existsInMongo(resourceItemId)
@@ -491,8 +441,7 @@ public class ResourceItemJsonStore
      * @param query the MongoDB query criteria (a {@code null}/empty query matches all documents)
      * @return a Uni emitting the matching documents
      */
-    public Uni<List<JsonObject>> find(JsonObject query)
-    {
+    public Uni<List<JsonObject>> find(JsonObject query) {
         return find(collectionName, query);
     }
 
@@ -503,22 +452,18 @@ public class ResourceItemJsonStore
      * @param query      the MongoDB query criteria (a {@code null}/empty query matches all documents)
      * @return a Uni emitting the matching documents
      */
-    public Uni<List<JsonObject>> find(String collection, JsonObject query)
-    {
-        if (!isEnabled() || collection == null)
-        {
+    public Uni<List<JsonObject>> find(String collection, JsonObject query) {
+        if (!isEnabled() || collection == null) {
             return Uni.createFrom().item(Collections.emptyList());
         }
         JsonObject criteria = query == null ? new JsonObject() : query;
-        return toUni(mongoClient.find(collection, criteria))
-                .map(documents -> {
-                    if (documents == null)
-                    {
-                        return Collections.<JsonObject>emptyList();
-                    }
-                    documents.forEach(document -> document.remove("_id"));
-                    return documents;
-                });
+        return toUni(mongoClient.find(collection, criteria)).map(documents -> {
+            if (documents == null) {
+                return Collections.<JsonObject>emptyList();
+            }
+            documents.forEach(document -> document.remove("_id"));
+            return documents;
+        });
     }
 
     /**
@@ -528,8 +473,7 @@ public class ResourceItemJsonStore
      * @param value the value to match
      * @return a Uni emitting the matching documents
      */
-    public Uni<List<JsonObject>> findByField(String field, Object value)
-    {
+    public Uni<List<JsonObject>> findByField(String field, Object value) {
         return find(new JsonObject().put(field, value));
     }
 
@@ -549,9 +493,9 @@ public class ResourceItemJsonStore
      * @param value          the value to set (any JSON-compatible type — see above)
      * @return a Uni completing when the field has been updated
      */
-    public Uni<Void> setField(UUID resourceItemId, String fieldPath, Object value)
-    {
-        return updateById(resourceItemId, new JsonObject().put("$set", new JsonObject().put(fieldPath, normalizeValue(value))));
+    public Uni<Void> setField(UUID resourceItemId, String fieldPath, Object value) {
+        return updateById(
+                resourceItemId, new JsonObject().put("$set", new JsonObject().put(fieldPath, normalizeValue(value))));
     }
 
     /**
@@ -562,15 +506,12 @@ public class ResourceItemJsonStore
      *                       {@link #setField(UUID, String, Object)})
      * @return a Uni completing when the fields have been updated
      */
-    public Uni<Void> setFields(UUID resourceItemId, JsonObject fields)
-    {
-        if (fields == null || fields.isEmpty())
-        {
+    public Uni<Void> setFields(UUID resourceItemId, JsonObject fields) {
+        if (fields == null || fields.isEmpty()) {
             return Uni.createFrom().voidItem();
         }
         JsonObject set = new JsonObject();
-        for (String key : fields.fieldNames())
-        {
+        for (String key : fields.fieldNames()) {
             set.put(key, normalizeValue(fields.getValue(key)));
         }
         return updateById(resourceItemId, new JsonObject().put("$set", set));
@@ -584,15 +525,12 @@ public class ResourceItemJsonStore
      * @param fields         the field path → value map (dot-notation supported)
      * @return a Uni completing when the fields have been updated
      */
-    public Uni<Void> setFields(UUID resourceItemId, Map<String, ?> fields)
-    {
-        if (fields == null || fields.isEmpty())
-        {
+    public Uni<Void> setFields(UUID resourceItemId, Map<String, ?> fields) {
+        if (fields == null || fields.isEmpty()) {
             return Uni.createFrom().voidItem();
         }
         JsonObject set = new JsonObject();
-        for (Map.Entry<String, ?> entry : fields.entrySet())
-        {
+        for (Map.Entry<String, ?> entry : fields.entrySet()) {
             set.put(entry.getKey(), normalizeValue(entry.getValue()));
         }
         return updateById(resourceItemId, new JsonObject().put("$set", set));
@@ -605,8 +543,7 @@ public class ResourceItemJsonStore
      * @param fieldPath      the (possibly nested) field path to remove
      * @return a Uni completing when the field has been removed
      */
-    public Uni<Void> unsetField(UUID resourceItemId, String fieldPath)
-    {
+    public Uni<Void> unsetField(UUID resourceItemId, String fieldPath) {
         return updateById(resourceItemId, new JsonObject().put("$unset", new JsonObject().put(fieldPath, "")));
     }
 
@@ -623,9 +560,9 @@ public class ResourceItemJsonStore
      * @param child          the child value
      * @return a Uni completing when the child has been appended
      */
-    public Uni<Void> pushChild(UUID resourceItemId, String arrayPath, Object child)
-    {
-        return updateById(resourceItemId, new JsonObject().put("$push", new JsonObject().put(arrayPath, normalizeValue(child))));
+    public Uni<Void> pushChild(UUID resourceItemId, String arrayPath, Object child) {
+        return updateById(
+                resourceItemId, new JsonObject().put("$push", new JsonObject().put(arrayPath, normalizeValue(child))));
     }
 
     /**
@@ -637,9 +574,9 @@ public class ResourceItemJsonStore
      * @param match          the value/criterion identifying the children to remove
      * @return a Uni completing when matching children have been removed
      */
-    public Uni<Void> pullChild(UUID resourceItemId, String arrayPath, Object match)
-    {
-        return updateById(resourceItemId, new JsonObject().put("$pull", new JsonObject().put(arrayPath, normalizeValue(match))));
+    public Uni<Void> pullChild(UUID resourceItemId, String arrayPath, Object match) {
+        return updateById(
+                resourceItemId, new JsonObject().put("$pull", new JsonObject().put(arrayPath, normalizeValue(match))));
     }
 
     /**
@@ -650,23 +587,21 @@ public class ResourceItemJsonStore
      * @param update         the MongoDB update document
      * @return a Uni completing when the update has been applied
      */
-    public Uni<Void> updateById(UUID resourceItemId, JsonObject update)
-    {
-        if (!isEnabled() || resourceItemId == null || update == null || update.isEmpty())
-        {
+    public Uni<Void> updateById(UUID resourceItemId, JsonObject update) {
+        if (!isEnabled() || resourceItemId == null || update == null || update.isEmpty()) {
             return Uni.createFrom().voidItem();
         }
-        return resolveTargetCollection(resourceItemId)
-                .chain(collection -> {
-                    JsonObject query = new JsonObject().put("_id", resourceItemId.toString());
-                    JsonObject finalUpdate = update.copy();
-                    // Ensure documents created by an upsert still carry the resource-id marker.
-                    JsonObject setOnInsert = finalUpdate.getJsonObject("$setOnInsert", new JsonObject());
-                    setOnInsert.put(RESOURCE_ID_FIELD, resourceItemId.toString());
-                    finalUpdate.put("$setOnInsert", setOnInsert);
-                    UpdateOptions options = new UpdateOptions().setUpsert(true);
-                    return toUni(mongoClient.updateCollectionWithOptions(collection, query, finalUpdate, options)).replaceWithVoid();
-                });
+        return resolveTargetCollection(resourceItemId).chain(collection -> {
+            JsonObject query = new JsonObject().put("_id", resourceItemId.toString());
+            JsonObject finalUpdate = update.copy();
+            // Ensure documents created by an upsert still carry the resource-id marker.
+            JsonObject setOnInsert = finalUpdate.getJsonObject("$setOnInsert", new JsonObject());
+            setOnInsert.put(RESOURCE_ID_FIELD, resourceItemId.toString());
+            finalUpdate.put("$setOnInsert", setOnInsert);
+            UpdateOptions options = new UpdateOptions().setUpsert(true);
+            return toUni(mongoClient.updateCollectionWithOptions(collection, query, finalUpdate, options))
+                    .replaceWithVoid();
+        });
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -679,17 +614,15 @@ public class ResourceItemJsonStore
      * @param resourceItemId the resource item id
      * @return a Uni completing when the document(s) have been removed
      */
-    public Uni<Void> delete(UUID resourceItemId)
-    {
-        if (!isEnabled() || resourceItemId == null)
-        {
+    public Uni<Void> delete(UUID resourceItemId) {
+        if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().voidItem();
         }
         JsonObject query = new JsonObject().put("_id", resourceItemId.toString());
         Uni<Void> chain = Uni.createFrom().voidItem();
-        for (String collection : knownCollections())
-        {
-            chain = chain.chain(() -> toUni(mongoClient.removeDocuments(collection, query)).replaceWithVoid());
+        for (String collection : knownCollections()) {
+            chain = chain.chain(
+                    () -> toUni(mongoClient.removeDocuments(collection, query)).replaceWithVoid());
         }
         return chain;
     }
@@ -698,33 +631,27 @@ public class ResourceItemJsonStore
     // Internals
     // ─────────────────────────────────────────────────────────────────────────
 
-    private Uni<JsonObject> fetchDocument(UUID resourceItemId)
-    {
+    private Uni<JsonObject> fetchDocument(UUID resourceItemId) {
         return fetchDocument(new ArrayList<>(knownCollections()), resourceItemId.toString(), 0);
     }
 
-    private Uni<JsonObject> fetchDocument(List<String> collections, String id, int index)
-    {
-        if (index >= collections.size())
-        {
+    private Uni<JsonObject> fetchDocument(List<String> collections, String id, int index) {
+        if (index >= collections.size()) {
             return Uni.createFrom().nullItem();
         }
         JsonObject query = new JsonObject().put("_id", id);
         return toUni(mongoClient.findOne(collections.get(index), query, null))
-                .chain(document -> document != null
-                        ? Uni.createFrom().item(document)
-                        : fetchDocument(collections, id, index + 1));
+                .chain(document ->
+                        document != null ? Uni.createFrom().item(document) : fetchDocument(collections, id, index + 1));
     }
 
     /**
      * Resolves the collection to read/write a resource's document for partial updates: the collection it
      * currently lives in, else the default collection (so an upsert creates it there).
      */
-    private Uni<String> resolveTargetCollection(UUID resourceItemId)
-    {
+    private Uni<String> resolveTargetCollection(UUID resourceItemId) {
         Set<String> known = knownCollections();
-        if (known.size() == 1)
-        {
+        if (known.size() == 1) {
             return Uni.createFrom().item(collectionName);
         }
         return findCollectionContaining(new ArrayList<>(known), resourceItemId.toString(), 0)
@@ -737,64 +664,53 @@ public class ResourceItemJsonStore
      * strings/numbers/booleans/{@code null} and Vert.x JSON types pass through unchanged.
      */
     @SuppressWarnings("unchecked")
-    private Object normalizeValue(Object value)
-    {
-        if (value == null || value instanceof JsonObject || value instanceof JsonArray
-                || value instanceof String || value instanceof Number || value instanceof Boolean)
-        {
+    private Object normalizeValue(Object value) {
+        if (value == null
+                || value instanceof JsonObject
+                || value instanceof JsonArray
+                || value instanceof String
+                || value instanceof Number
+                || value instanceof Boolean) {
             return value;
         }
-        if (value instanceof Enum<?> enumValue)
-        {
+        if (value instanceof Enum<?> enumValue) {
             return enumValue.name();
         }
-        if (value instanceof CharSequence sequence)
-        {
+        if (value instanceof CharSequence sequence) {
             return sequence.toString();
         }
-        if (value instanceof Map<?, ?> map)
-        {
+        if (value instanceof Map<?, ?> map) {
             JsonObject object = new JsonObject();
-            for (Map.Entry<?, ?> entry : map.entrySet())
-            {
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
                 object.put(String.valueOf(entry.getKey()), normalizeValue(entry.getValue()));
             }
             return object;
         }
-        if (value instanceof Iterable<?> iterable)
-        {
+        if (value instanceof Iterable<?> iterable) {
             JsonArray array = new JsonArray();
-            for (Object element : iterable)
-            {
+            for (Object element : iterable) {
                 array.add(normalizeValue(element));
             }
             return array;
         }
-        if (value.getClass().isArray())
-        {
+        if (value.getClass().isArray()) {
             JsonArray array = new JsonArray();
             int length = java.lang.reflect.Array.getLength(value);
-            for (int i = 0; i < length; i++)
-            {
+            for (int i = 0; i < length; i++) {
                 array.add(normalizeValue(java.lang.reflect.Array.get(value, i)));
             }
             return array;
         }
         // Fall back to mapping a POJO to a JSON object via the Vert.x Jackson codec.
-        try
-        {
+        try {
             return JsonObject.mapFrom(value);
-        }
-        catch (Exception notMappable)
-        {
+        } catch (Exception notMappable) {
             return String.valueOf(value);
         }
     }
 
-    private Uni<String> findCollectionContaining(List<String> collections, String id, int index)
-    {
-        if (index >= collections.size())
-        {
+    private Uni<String> findCollectionContaining(List<String> collections, String id, int index) {
+        if (index >= collections.size()) {
             return Uni.createFrom().nullItem();
         }
         JsonObject query = new JsonObject().put("_id", id);
@@ -806,57 +722,49 @@ public class ResourceItemJsonStore
     }
 
     /** Resolves the collection to write a resource's document to: existing location, else its type's collection. */
-    private Uni<String> resolveCollection(Mutiny.StatelessSession session, UUID resourceItemId)
-    {
+    private Uni<String> resolveCollection(Mutiny.StatelessSession session, UUID resourceItemId) {
         Set<String> known = knownCollections();
-        if (known.size() == 1)
-        {
+        if (known.size() == 1) {
             return Uni.createFrom().item(collectionName);
         }
         return findCollectionContaining(new ArrayList<>(known), resourceItemId.toString(), 0)
                 .chain(existing -> existing != null
                         ? Uni.createFrom().item(existing)
                         : typeIsJson(session, resourceItemId).map(types -> {
-                            for (String type : types)
-                            {
+                            for (String type : types) {
                                 return collectionForType(type);
                             }
                             return collectionName;
                         }));
     }
 
-    private Uni<List<String>> typeIsJson(Mutiny.StatelessSession session, UUID resourceItemId)
-    {
-        if (session == null)
-        {
+    private Uni<List<String>> typeIsJson(Mutiny.StatelessSession session, UUID resourceItemId) {
+        if (session == null) {
             return Uni.createFrom().item(Collections.emptyList());
         }
         return session.createQuery(
-                        "select t.name from ResourceItemXResourceItemType x " +
-                                "join x.resourceItemTypeID t where x.resourceItemID.id = :id", String.class)
+                        "select t.name from ResourceItemXResourceItemType x "
+                                + "join x.resourceItemTypeID t where x.resourceItemID.id = :id",
+                        String.class)
                 .setParameter("id", resourceItemId)
                 .getResultList()
-                .map(names -> names == null ? Collections.<String>emptyList() : names.stream().filter(this::isJsonType).toList())
-                .onFailure().recoverWithItem(Collections.emptyList());
+                .map(names -> names == null
+                        ? Collections.<String>emptyList()
+                        : names.stream().filter(this::isJsonType).toList())
+                .onFailure()
+                .recoverWithItem(Collections.emptyList());
     }
 
-    private JsonObject toDocument(UUID resourceItemId, byte[] data)
-    {
+    private JsonObject toDocument(UUID resourceItemId, byte[] data) {
         String json = new String(data, StandardCharsets.UTF_8).trim();
         JsonObject document;
-        if (json.startsWith("{"))
-        {
-            try
-            {
+        if (json.startsWith("{")) {
+            try {
                 document = new JsonObject(json);
-            }
-            catch (Exception decodeFailure)
-            {
+            } catch (Exception decodeFailure) {
                 document = new JsonObject().put(RAW_PAYLOAD_FIELD, json);
             }
-        }
-        else
-        {
+        } else {
             document = new JsonObject().put(RAW_PAYLOAD_FIELD, json);
         }
         document.put("_id", resourceItemId.toString());
@@ -864,12 +772,10 @@ public class ResourceItemJsonStore
         return document;
     }
 
-    private byte[] extractPayload(JsonObject document)
-    {
+    private byte[] extractPayload(JsonObject document) {
         document.remove("_id");
         document.remove(RESOURCE_ID_FIELD);
-        if (document.size() == 1 && document.containsKey(RAW_PAYLOAD_FIELD))
-        {
+        if (document.size() == 1 && document.containsKey(RAW_PAYLOAD_FIELD)) {
             String raw = document.getString(RAW_PAYLOAD_FIELD);
             return (raw == null ? "" : raw).getBytes(StandardCharsets.UTF_8);
         }
@@ -877,19 +783,15 @@ public class ResourceItemJsonStore
     }
 
     /** Strips the internal Mongo {@code _id} from a document read for callers (keeps {@link #RESOURCE_ID_FIELD}). */
-    private JsonObject strip(JsonObject document)
-    {
-        if (document == null)
-        {
+    private JsonObject strip(JsonObject document) {
+        if (document == null) {
             return null;
         }
         document.remove("_id");
         return document;
     }
 
-    private static <T> Uni<T> toUni(io.vertx.core.Future<T> future)
-    {
+    private static <T> Uni<T> toUni(io.vertx.core.Future<T> future) {
         return Uni.createFrom().completionStage(future.toCompletionStage());
     }
 }
-

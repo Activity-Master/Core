@@ -24,104 +24,81 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Product",
-        name = "ProductXProduct")
+@Table(schema = "Product", name = "ProductXProduct")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductXProduct
-        extends WarehouseClassificationRelationshipTable<Product,
-                                Product,
-                                ProductXProduct,
-                                ProductXProductQueryBuilder,
-                                UUID, ProductXProductSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                Product, Product, ProductXProduct, ProductXProductQueryBuilder, UUID, ProductXProductSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ProductXProductID")
-
+    @Column(nullable = false, name = "ProductXProductID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductXProductSecurityToken> securities;
 
-    @JoinColumn(name = "ChildProductID",
-            referencedColumnName = "ProductID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ChildProductID", referencedColumnName = "ProductID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Product childProductID;
-    @JoinColumn(name = "ParentProductID",
-            referencedColumnName = "ProductID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "ParentProductID", referencedColumnName = "ProductID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Product parentProductID;
 
     @Override
-    public void configureSecurityEntity(ProductXProductSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ProductXProductSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<ProductXProductSecurityToken> getSecurities()
-    {
+    public List<ProductXProductSecurityToken> getSecurities() {
         return securities;
     }
 
-    public ProductXProduct setSecurities(List<ProductXProductSecurityToken> securities)
-    {
+    public ProductXProduct setSecurities(List<ProductXProductSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Product getChildProductID()
-    {
+    public Product getChildProductID() {
         return childProductID;
     }
 
-    public ProductXProduct setChildProductID(Product childProductID)
-    {
+    public ProductXProduct setChildProductID(Product childProductID) {
         this.childProductID = childProductID;
         return this;
     }
 
-    public Product getParentProductID()
-    {
+    public Product getParentProductID() {
         return parentProductID;
     }
 
-    public ProductXProduct setParentProductID(Product parentProductID)
-    {
+    public ProductXProduct setParentProductID(Product parentProductID) {
         this.parentProductID = parentProductID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ProductXProduct that = (ProductXProduct) o;
@@ -129,20 +106,17 @@ public class ProductXProduct
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Product getPrimary()
-    {
+    public Product getPrimary() {
         return getParentProductID();
     }
 
     @Override
-    public Product getSecondary()
-    {
+    public Product getSecondary() {
         return getChildProductID();
     }
 }

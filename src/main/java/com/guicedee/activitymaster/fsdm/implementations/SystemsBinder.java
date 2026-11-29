@@ -13,19 +13,16 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Log4j2
-public class SystemsBinder extends AbstractModule implements IGuiceModule<SystemsBinder>
-{
-	@Override
-	protected void configure()
-	{
-		@SuppressWarnings("Convert2Diamond")
-		Key<ISystemsService<?>> genericKey = Key.get(new TypeLiteral<ISystemsService<?>>() {});
-		@SuppressWarnings("Convert2Diamond")
-		Key<ISystemsService<SystemsService>> realKey
-				= Key.get(new TypeLiteral<ISystemsService<SystemsService>>() {});
-		
-		bind(genericKey).to(realKey);
-		bind(realKey).to(SystemsService.class);
-		bind(ISystemsService.class).to(genericKey);
-	}
+public class SystemsBinder extends AbstractModule implements IGuiceModule<SystemsBinder> {
+    @Override
+    protected void configure() {
+        @SuppressWarnings("Convert2Diamond")
+        Key<ISystemsService<?>> genericKey = Key.get(new TypeLiteral<ISystemsService<?>>() {});
+        @SuppressWarnings("Convert2Diamond")
+        Key<ISystemsService<SystemsService>> realKey = Key.get(new TypeLiteral<ISystemsService<SystemsService>>() {});
+
+        bind(genericKey).to(realKey);
+        bind(realKey).to(SystemsService.class);
+        bind(ISystemsService.class).to(genericKey);
+    }
 }

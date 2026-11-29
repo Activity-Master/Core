@@ -10,20 +10,22 @@ import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.UUID;
 
 public class SystemsXClassificationQueryBuilder
-		extends QueryBuilderRelationshipClassification<Systems, Classification, SystemsXClassificationQueryBuilder,
-		SystemsXClassification, UUID,SystemXClassificationSecurityTokenQueryBuilder>
-{
-	@SuppressWarnings("rawtypes")
-	@Override
-	public SingularAttribute<WarehouseSCDTable, Systems> getPrimaryAttribute()
-	{
-		return SystemsXClassification_.systemID;
-	}
-	
-	@SuppressWarnings("rawtypes")
-	@Override
-	public SingularAttribute<WarehouseClassificationRelationshipTable, Classification> getSecondaryAttribute()
-	{
-		return SystemsXClassification_.classificationID;
-	}
+        extends QueryBuilderRelationshipClassification<
+                Systems,
+                Classification,
+                SystemsXClassificationQueryBuilder,
+                SystemsXClassification,
+                UUID,
+                SystemXClassificationSecurityTokenQueryBuilder> {
+    @SuppressWarnings("rawtypes")
+    @Override
+    public SingularAttribute<WarehouseSCDTable, Systems> getPrimaryAttribute() {
+        return SystemsXClassification_.systemID;
+    }
+
+    @SuppressWarnings("rawtypes")
+    @Override
+    public SingularAttribute<WarehouseClassificationRelationshipTable, Classification> getSecondaryAttribute() {
+        return SystemsXClassification_.classificationID;
+    }
 }

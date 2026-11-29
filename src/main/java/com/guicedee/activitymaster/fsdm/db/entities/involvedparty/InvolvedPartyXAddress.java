@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.involvedparty;
 
 import com.fasterxml.jackson.annotation.*;
@@ -25,107 +24,85 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Party",
-        name = "InvolvedPartyXAddress")
+@Table(schema = "Party", name = "InvolvedPartyXAddress")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyXAddress
-        extends WarehouseClassificationRelationshipTable<InvolvedParty,
-                                Address,
-                                InvolvedPartyXAddress,
-                                InvolvedPartyXAddressQueryBuilder,
-                                UUID,
-                                InvolvedPartyXAddressSecurityToken
-                                >
-{
+        extends WarehouseClassificationRelationshipTable<
+                InvolvedParty,
+                Address,
+                InvolvedPartyXAddress,
+                InvolvedPartyXAddressQueryBuilder,
+                UUID,
+                InvolvedPartyXAddressSecurityToken> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyXAddressID")
+    @Column(nullable = false, name = "InvolvedPartyXAddressID")
     @JsonValue
-
     private java.util.UUID id;
 
-    @JoinColumn(name = "AddressID",
-            referencedColumnName = "AddressID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "AddressID", referencedColumnName = "AddressID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Address addressID;
 
-    @JoinColumn(name = "InvolvedPartyID",
-            referencedColumnName = "InvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedParty involvedPartyID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyXAddressSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyXAddressSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyXAddressSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public Address getAddressID()
-    {
+    public Address getAddressID() {
         return this.addressID;
     }
 
-    public InvolvedPartyXAddress setAddressID(Address addressID)
-    {
+    public InvolvedPartyXAddress setAddressID(Address addressID) {
         this.addressID = addressID;
         return this;
     }
 
-    public InvolvedParty getInvolvedPartyID()
-    {
+    public InvolvedParty getInvolvedPartyID() {
         return this.involvedPartyID;
     }
 
-    public InvolvedPartyXAddress setInvolvedPartyID(InvolvedParty involvedPartyID)
-    {
+    public InvolvedPartyXAddress setInvolvedPartyID(InvolvedParty involvedPartyID) {
         this.involvedPartyID = involvedPartyID;
         return this;
     }
 
-    public List<InvolvedPartyXAddressSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyXAddressSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public InvolvedPartyXAddress setSecurities(List<InvolvedPartyXAddressSecurityToken> securities)
-    {
+    public InvolvedPartyXAddress setSecurities(List<InvolvedPartyXAddressSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         InvolvedPartyXAddress that = (InvolvedPartyXAddress) o;
@@ -133,20 +110,17 @@ public class InvolvedPartyXAddress
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public InvolvedParty getPrimary()
-    {
+    public InvolvedParty getPrimary() {
         return getInvolvedPartyID();
     }
 
     @Override
-    public Address getSecondary()
-    {
+    public Address getSecondary() {
         return getAddressID();
     }
 }

@@ -27,60 +27,50 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementXInvolvedPartySecurityToken
-		extends WarehouseSecurityTable<ArrangementXInvolvedPartySecurityToken, ArrangementXInvolvedPartySecurityTokenQueryBuilder, UUID>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementXInvolvedPartySecurityTokenID")
+        extends WarehouseSecurityTable<
+                ArrangementXInvolvedPartySecurityToken, ArrangementXInvolvedPartySecurityTokenQueryBuilder, UUID> {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ArrangementXInvolvedPartyID",
-	            referencedColumnName = "ArrangementXInvolvedPartyID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private ArrangementXInvolvedParty base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "ArrangementXInvolvedPartySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementXInvolvedPartySecurityTokenID")
+    private java.util.UUID id;
 
-	public ArrangementXInvolvedPartySecurityToken setBase(ArrangementXInvolvedParty base)
-	{
-		this.base = base;
-		return this;
-	}
+    @JoinColumn(
+            name = "ArrangementXInvolvedPartyID",
+            referencedColumnName = "ArrangementXInvolvedPartyID",
+            nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ArrangementXInvolvedParty base;
 
-	public ArrangementXInvolvedParty getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementXInvolvedPartySecurityToken that = (ArrangementXInvolvedPartySecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    public String toString() {
+        return "ArrangementXInvolvedPartySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ArrangementXInvolvedPartySecurityToken setBase(ArrangementXInvolvedParty base) {
+        this.base = base;
+        return this;
+    }
+
+    public ArrangementXInvolvedParty getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementXInvolvedPartySecurityToken that = (ArrangementXInvolvedPartySecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

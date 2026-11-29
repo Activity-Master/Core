@@ -5,19 +5,17 @@ import com.guicedee.activitymaster.fsdm.SecurityTokenService;
 import com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService;
 import com.guicedee.client.services.lifecycle.IGuiceModule;
 
-public class SecurityTokensBinder extends AbstractModule implements IGuiceModule<SecurityTokensBinder>
-{
-	@Override
-	protected void configure()
-	{
-		@SuppressWarnings("Convert2Diamond")
-		Key<ISecurityTokenService<?>> genericKey = Key.get(new TypeLiteral<ISecurityTokenService<?>>() {});
-		@SuppressWarnings("Convert2Diamond")
-		Key<ISecurityTokenService<SecurityTokenService>> realKey
-				= Key.get(new TypeLiteral<ISecurityTokenService<SecurityTokenService>>() {});
-		
-		bind(genericKey).to(realKey);
-		bind(realKey).to(SecurityTokenService.class);
-		bind(ISecurityTokenService.class).to(genericKey);
-	}
+public class SecurityTokensBinder extends AbstractModule implements IGuiceModule<SecurityTokensBinder> {
+    @Override
+    protected void configure() {
+        @SuppressWarnings("Convert2Diamond")
+        Key<ISecurityTokenService<?>> genericKey = Key.get(new TypeLiteral<ISecurityTokenService<?>>() {});
+        @SuppressWarnings("Convert2Diamond")
+        Key<ISecurityTokenService<SecurityTokenService>> realKey =
+                Key.get(new TypeLiteral<ISecurityTokenService<SecurityTokenService>>() {});
+
+        bind(genericKey).to(realKey);
+        bind(realKey).to(SecurityTokenService.class);
+        bind(ISecurityTokenService.class).to(genericKey);
+    }
 }

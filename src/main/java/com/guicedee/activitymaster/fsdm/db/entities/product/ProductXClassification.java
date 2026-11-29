@@ -27,86 +27,71 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Product", name = "ProductXClassification")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductXClassification
-        extends WarehouseClassificationRelationshipTable<Product,
-                                Classification,
-                                ProductXClassification,
-                                ProductXClassificationQueryBuilder,
-                                UUID, ProductXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                Product,
+                Classification,
+                ProductXClassification,
+                ProductXClassificationQueryBuilder,
+                UUID,
+                ProductXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ProductXClassificationID")
-
+    @Column(nullable = false, name = "ProductXClassificationID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ProductID",
-            referencedColumnName = "ProductID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ProductID", referencedColumnName = "ProductID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Product productID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ProductXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(ProductXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ProductXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public Product getProductID()
-    {
+    public Product getProductID() {
         return this.productID;
     }
 
-    public ProductXClassification setProductID(Product productID)
-    {
+    public ProductXClassification setProductID(Product productID) {
         this.productID = productID;
         return this;
     }
 
-    public List<ProductXClassificationSecurityToken> getSecurities()
-    {
+    public List<ProductXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public ProductXClassification setSecurities(List<ProductXClassificationSecurityToken> securities)
-    {
+    public ProductXClassification setSecurities(List<ProductXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ProductXClassification that = (ProductXClassification) o;
@@ -114,20 +99,17 @@ public class ProductXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Product getPrimary()
-    {
+    public Product getPrimary() {
         return getProductID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getSecondary();
     }
 }

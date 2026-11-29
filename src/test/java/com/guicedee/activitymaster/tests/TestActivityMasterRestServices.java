@@ -43,23 +43,19 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class TestActivityMasterRestServices
-{
+public class TestActivityMasterRestServices {
     private static final String SYSTEM = ISystemsService.ActivityMasterSystemName;
 
     private Mutiny.SessionFactory sessionFactory;
 
-    private String enterprise()
-    {
+    private String enterprise() {
         return TestEnterprise.name();
     }
 
     @BeforeAll
-    public void setup()
-    {
+    public void setup() {
         LogUtils.addConsoleLogger(Level.INFO);
-        ActivityMasterConfiguration.get()
-                .setApplicationEnterpriseName(TestEnterprise.name());
+        ActivityMasterConfiguration.get().setApplicationEnterpriseName(TestEnterprise.name());
         IGuiceContext.instance();
 
         sessionFactory = IGuiceContext.get(Key.get(Mutiny.SessionFactory.class, Names.named("ActivityMaster-Test")));
@@ -69,22 +65,27 @@ public class TestActivityMasterRestServices
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin + post-startups. Idempotent: create only when absent, always start.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for REST service tests");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "adminadmin!@"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(2));
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
-    private static <T> T await(Uni<T> uni)
-    {
+    private static <T> T await(Uni<T> uni) {
         return uni.await().atMost(Duration.ofMinutes(2));
     }
 
@@ -94,8 +95,7 @@ public class TestActivityMasterRestServices
 
     @Test
     @Order(1)
-    public void classificationCreateFindUpdate()
-    {
+    public void classificationCreateFindUpdate() {
         ClassificationRestService rest = IGuiceContext.get(ClassificationRestService.class);
         assertNotNull(rest, "ClassificationRestService should be injectable");
 
@@ -134,14 +134,14 @@ public class TestActivityMasterRestServices
 
     @Test
     @Order(2)
-    public void classificationFindUnknownIdFails()
-    {
+    public void classificationFindUnknownIdFails() {
         ClassificationRestService rest = IGuiceContext.get(ClassificationRestService.class);
         ClassificationFindDTO find = new ClassificationFindDTO();
         find.classificationId = UUID.randomUUID();
         find.includes = List.of();
 
-        assertThrows(RuntimeException.class,
+        assertThrows(
+                RuntimeException.class,
                 () -> await(rest.find(enterprise(), SYSTEM, find)),
                 "Finding a non-existent classification id should fail");
     }
@@ -152,8 +152,7 @@ public class TestActivityMasterRestServices
 
     @Test
     @Order(3)
-    public void dataConceptCreateAndFind()
-    {
+    public void dataConceptCreateAndFind() {
         ClassificationDataConceptRestService rest = IGuiceContext.get(ClassificationDataConceptRestService.class);
         assertNotNull(rest, "ClassificationDataConceptRestService should be injectable");
 
@@ -176,18 +175,19 @@ public class TestActivityMasterRestServices
 
     @Test
     @Order(4)
-    public void dataConceptCreateUnknownNameFails()
-    {
+    public void dataConceptCreateUnknownNameFails() {
         ClassificationDataConceptRestService rest = IGuiceContext.get(ClassificationDataConceptRestService.class);
 
         ClassificationDataConceptCreateDTO create = new ClassificationDataConceptCreateDTO();
         create.name = "Definitely_Not_A_Known_Concept_ZZZ";
         create.description = "should be rejected";
 
-        BadRequestException ex = assertThrows(BadRequestException.class,
+        BadRequestException ex = assertThrows(
+                BadRequestException.class,
                 () -> await(rest.create(enterprise(), SYSTEM, create)),
                 "Creating a concept with an unknown name should be rejected with 400");
-        assertTrue(ex.getMessage() == null || ex.getMessage().contains("Unknown"),
+        assertTrue(
+                ex.getMessage() == null || ex.getMessage().contains("Unknown"),
                 "The rejection should reference the unknown concept name");
     }
 
@@ -197,8 +197,7 @@ public class TestActivityMasterRestServices
 
     @Test
     @Order(5)
-    public void ruleTypeCreateFindUpdate()
-    {
+    public void ruleTypeCreateFindUpdate() {
         RulesTypeRestService rest = IGuiceContext.get(RulesTypeRestService.class);
         assertNotNull(rest, "RulesTypeRestService should be injectable");
 
@@ -238,8 +237,7 @@ public class TestActivityMasterRestServices
 
     @Test
     @Order(6)
-    public void ruleCreateFindUpdate()
-    {
+    public void ruleCreateFindUpdate() {
         // Ensure the rule type referenced by the rule exists (reuse-by-name is idempotent).
         RulesTypeRestService ruleTypeRest = IGuiceContext.get(RulesTypeRestService.class);
         RulesTypeCreateDTO typeCreate = new RulesTypeCreateDTO();
@@ -260,7 +258,9 @@ public class TestActivityMasterRestServices
         assertNotNull(created.rulesId, "create should return a generated rule id");
         assertEquals("REST_Rule_1", created.name, "create should echo the submitted name");
         assertNotNull(created.ruleTypes, "create should echo the submitted rule types");
-        assertEquals("RULE-VAL-1", created.ruleTypes.get("REST_RuleType_ForRule"),
+        assertEquals(
+                "RULE-VAL-1",
+                created.ruleTypes.get("REST_RuleType_ForRule"),
                 "create should echo the submitted rule type value");
 
         UUID id = created.rulesId;
@@ -286,16 +286,15 @@ public class TestActivityMasterRestServices
 
     @Test
     @Order(7)
-    public void ruleFindUnknownIdFails()
-    {
+    public void ruleFindUnknownIdFails() {
         RulesRestService rest = IGuiceContext.get(RulesRestService.class);
         RulesFindDTO find = new RulesFindDTO();
         find.rulesId = UUID.randomUUID();
         find.includes = List.of();
 
-        assertThrows(RuntimeException.class,
+        assertThrows(
+                RuntimeException.class,
                 () -> await(rest.find(enterprise(), SYSTEM, find)),
                 "Finding a non-existent rule id should fail");
     }
 }
-

@@ -52,18 +52,24 @@ public class TestActivityMasterLifecycle {
         // Provision the enterprise on the stateless pipeline (no bridge). createNewEnterprise creates the
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin + post-startups. Idempotent: create only when absent, always start.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise Entity for Lifecycle Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     @Nested
@@ -77,22 +83,30 @@ public class TestActivityMasterLifecycle {
                 ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
                 IClassificationService<?> classificationService = IGuiceContext.get(IClassificationService.class);
 
-                return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                return enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
                                 .chain(sys -> {
                                     String name = "JoinTest_Classy_Enterprise_Remove_1";
                                     String value = "ENT-REM-1";
                                     var concept = EnterpriseClassificationDataConcepts.NoClassificationDataConceptName;
 
-                                    return classificationService.create(session, name, "enterprise remove classification", concept, sys)
-                                            .chain(created -> ((IEnterprise<?, ?>) ent).addClassification(session, name, value, sys))
-                                            .chain(rel -> ((IEnterprise<?, ?>) ent).removeClassification(session, name, value, sys))
-                                            .chain(ignored -> ((IEnterprise<?, ?>) ent).numberOfClassifications(session, name, value, sys)
-                                                    .invoke(count -> Assertions.assertEquals(0L, count,
-                                                            "After removeClassification, there should be 0 active enterprise joins for the given value"))
-                                            );
-                                })
-                        );
+                                    return classificationService
+                                            .create(session, name, "enterprise remove classification", concept, sys)
+                                            .chain(created -> ((IEnterprise<?, ?>) ent)
+                                                    .addClassification(session, name, value, sys))
+                                            .chain(rel -> ((IEnterprise<?, ?>) ent)
+                                                    .removeClassification(session, name, value, sys))
+                                            .chain(
+                                                    ignored -> ((IEnterprise<?, ?>) ent)
+                                                            .numberOfClassifications(session, name, value, sys)
+                                                            .invoke(
+                                                                    count -> Assertions.assertEquals(
+                                                                            0L,
+                                                                            count,
+                                                                            "After removeClassification, there should be 0 active enterprise joins for the given value")));
+                                }));
             });
             uni.await().atMost(Duration.ofMinutes(2));
         }
@@ -105,22 +119,30 @@ public class TestActivityMasterLifecycle {
                 ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
                 IClassificationService<?> classificationService = IGuiceContext.get(IClassificationService.class);
 
-                return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                return enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
                                 .chain(sys -> {
                                     String name = "JoinTest_Classy_Enterprise_Archive_1";
                                     String value = "ENT-ARC-1";
                                     var concept = EnterpriseClassificationDataConcepts.NoClassificationDataConceptName;
 
-                                    return classificationService.create(session, name, "enterprise archive classification", concept, sys)
-                                            .chain(created -> ((IEnterprise<?, ?>) ent).addClassification(session, name, value, sys))
-                                            .chain(rel -> ((IEnterprise<?, ?>) ent).archiveClassification(session, name, value, sys))
-                                            .chain(ignored -> ((IEnterprise<?, ?>) ent).numberOfClassifications(session, name, value, sys)
-                                                    .invoke(count -> Assertions.assertEquals(0L, count,
-                                                            "After archiveClassification, there should be 0 active enterprise joins for the given value"))
-                                            );
-                                })
-                        );
+                                    return classificationService
+                                            .create(session, name, "enterprise archive classification", concept, sys)
+                                            .chain(created -> ((IEnterprise<?, ?>) ent)
+                                                    .addClassification(session, name, value, sys))
+                                            .chain(rel -> ((IEnterprise<?, ?>) ent)
+                                                    .archiveClassification(session, name, value, sys))
+                                            .chain(
+                                                    ignored -> ((IEnterprise<?, ?>) ent)
+                                                            .numberOfClassifications(session, name, value, sys)
+                                                            .invoke(
+                                                                    count -> Assertions.assertEquals(
+                                                                            0L,
+                                                                            count,
+                                                                            "After archiveClassification, there should be 0 active enterprise joins for the given value")));
+                                }));
             });
             uni.await().atMost(Duration.ofMinutes(2));
         }
@@ -138,24 +160,39 @@ public class TestActivityMasterLifecycle {
                 IClassificationService<?> classificationService = IGuiceContext.get(IClassificationService.class);
                 IActiveFlagService<?> activeFlagService = IGuiceContext.get(IActiveFlagService.class);
 
-                return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
-                                .chain(sys -> activeFlagService.getActiveFlag(session, (IEnterprise<?, ?>) ent)
+                return enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                                .chain(sys -> activeFlagService
+                                        .getActiveFlag(session, (IEnterprise<?, ?>) ent)
                                         .chain(active -> {
                                             String name = "JoinTest_Classy_Active_Remove_1";
                                             String value = "AF-REM-1";
-                                            var concept = EnterpriseClassificationDataConcepts.NoClassificationDataConceptName;
+                                            var concept =
+                                                    EnterpriseClassificationDataConcepts
+                                                            .NoClassificationDataConceptName;
 
-                                            return classificationService.create(session, name, "activeflag remove classification", concept, sys)
-                                                    .chain(created -> ((IActiveFlag<?, ?>) active).addClassification(session, name, value, sys))
-                                                    .chain(rel -> ((IActiveFlag<?, ?>) active).removeClassification(session, name, value, sys))
-                                                    .chain(ignored -> ((IActiveFlag<?, ?>) active).numberOfClassifications(session, name, value, sys)
-                                                            .invoke(count -> Assertions.assertEquals(0L, count,
-                                                                    "After removeClassification, there should be 0 active ActiveFlag joins for the given value"))
-                                                    );
-                                        })
-                                )
-                        );
+                                            return classificationService
+                                                    .create(
+                                                            session,
+                                                            name,
+                                                            "activeflag remove classification",
+                                                            concept,
+                                                            sys)
+                                                    .chain(created -> ((IActiveFlag<?, ?>) active)
+                                                            .addClassification(session, name, value, sys))
+                                                    .chain(rel -> ((IActiveFlag<?, ?>) active)
+                                                            .removeClassification(session, name, value, sys))
+                                                    .chain(
+                                                            ignored -> ((IActiveFlag<?, ?>) active)
+                                                                    .numberOfClassifications(session, name, value, sys)
+                                                                    .invoke(
+                                                                            count -> Assertions.assertEquals(
+                                                                                    0L,
+                                                                                    count,
+                                                                                    "After removeClassification, there should be 0 active ActiveFlag joins for the given value")));
+                                        })));
             });
             uni.await().atMost(Duration.ofMinutes(2));
         }
@@ -169,24 +206,39 @@ public class TestActivityMasterLifecycle {
                 IClassificationService<?> classificationService = IGuiceContext.get(IClassificationService.class);
                 IActiveFlagService<?> activeFlagService = IGuiceContext.get(IActiveFlagService.class);
 
-                return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
-                                .chain(sys -> activeFlagService.getActiveFlag(session, (IEnterprise<?, ?>) ent)
+                return enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                                .chain(sys -> activeFlagService
+                                        .getActiveFlag(session, (IEnterprise<?, ?>) ent)
                                         .chain(active -> {
                                             String name = "JoinTest_Classy_Active_Archive_1";
                                             String value = "AF-ARC-1";
-                                            var concept = EnterpriseClassificationDataConcepts.NoClassificationDataConceptName;
+                                            var concept =
+                                                    EnterpriseClassificationDataConcepts
+                                                            .NoClassificationDataConceptName;
 
-                                            return classificationService.create(session, name, "activeflag archive classification", concept, sys)
-                                                    .chain(created -> ((IActiveFlag<?, ?>) active).addClassification(session, name, value, sys))
-                                                    .chain(rel -> ((IActiveFlag<?, ?>) active).archiveClassification(session, name, value, sys))
-                                                    .chain(ignored -> ((IActiveFlag<?, ?>) active).numberOfClassifications(session, name, value, sys)
-                                                            .invoke(count -> Assertions.assertEquals(0L, count,
-                                                                    "After archiveClassification, there should be 0 active ActiveFlag joins for the given value"))
-                                                    );
-                                        })
-                                )
-                        );
+                                            return classificationService
+                                                    .create(
+                                                            session,
+                                                            name,
+                                                            "activeflag archive classification",
+                                                            concept,
+                                                            sys)
+                                                    .chain(created -> ((IActiveFlag<?, ?>) active)
+                                                            .addClassification(session, name, value, sys))
+                                                    .chain(rel -> ((IActiveFlag<?, ?>) active)
+                                                            .archiveClassification(session, name, value, sys))
+                                                    .chain(
+                                                            ignored -> ((IActiveFlag<?, ?>) active)
+                                                                    .numberOfClassifications(session, name, value, sys)
+                                                                    .invoke(
+                                                                            count -> Assertions.assertEquals(
+                                                                                    0L,
+                                                                                    count,
+                                                                                    "After archiveClassification, there should be 0 active ActiveFlag joins for the given value")));
+                                        })));
             });
             uni.await().atMost(Duration.ofMinutes(2));
         }
@@ -218,20 +270,26 @@ public class TestActivityMasterLifecycle {
                 ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
                 IPasswordsService<?> passwordsService = IGuiceContext.get(IPasswordsService.class);
 
-                return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                return enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
                                 .chain(sysObj -> {
                                     ISystems<?, ?> sys = (ISystems<?, ?>) sysObj;
-                                    return passwordsService.findByUsernameAndPassword(session, ADMIN_USER, ADMIN_PASSWORD, sys, true)
-                                            .invoke(party -> assertNotNull(party, "Admin should authenticate with the correct password"))
-                                            .chain(party -> ((IInvolvedParty<?, ?>) party).findClassification(session, SecurityPassword, sys)
+                                    return passwordsService
+                                            .findByUsernameAndPassword(session, ADMIN_USER, ADMIN_PASSWORD, sys, true)
+                                            .invoke(party -> assertNotNull(
+                                                    party, "Admin should authenticate with the correct password"))
+                                            .chain(party -> ((IInvolvedParty<?, ?>) party)
+                                                    .findClassification(session, SecurityPassword, sys)
                                                     .invoke(rel -> {
                                                         assertNotNull(rel, "Stored password credential should exist");
-                                                        Assertions.assertTrue(rel.getValue().startsWith("$pbkdf2-sha256$"),
-                                                                "Password must be stored in the modern PHC format, was: " + rel.getValue());
+                                                        Assertions.assertTrue(
+                                                                rel.getValue().startsWith("$pbkdf2-sha256$"),
+                                                                "Password must be stored in the modern PHC format, was: "
+                                                                        + rel.getValue());
                                                     }));
-                                })
-                        );
+                                }));
             });
             uni.await().atMost(Duration.ofMinutes(2));
         }
@@ -244,17 +302,24 @@ public class TestActivityMasterLifecycle {
                 ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
                 IPasswordsService<?> passwordsService = IGuiceContext.get(IPasswordsService.class);
 
-                return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                return enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
                                 .chain(sysObj -> {
                                     ISystems<?, ?> sys = (ISystems<?, ?>) sysObj;
-                                    return passwordsService.findByUsernameAndPassword(session, ADMIN_USER, "definitely-the-wrong-password", sys, true)
-                                            .onItem().transform(p -> Boolean.FALSE)
-                                            .onFailure(SecurityAccessException.class).recoverWithItem(Boolean.TRUE)
-                                            .invoke(rejected -> Assertions.assertTrue(rejected,
-                                                    "An incorrect password must be rejected with a SecurityAccessException"));
-                                })
-                        );
+                                    return passwordsService
+                                            .findByUsernameAndPassword(
+                                                    session, ADMIN_USER, "definitely-the-wrong-password", sys, true)
+                                            .onItem()
+                                            .transform(p -> Boolean.FALSE)
+                                            .onFailure(SecurityAccessException.class)
+                                            .recoverWithItem(Boolean.TRUE)
+                                            .invoke(
+                                                    rejected -> Assertions.assertTrue(
+                                                            rejected,
+                                                            "An incorrect password must be rejected with a SecurityAccessException"));
+                                }));
             });
             uni.await().atMost(Duration.ofMinutes(2));
         }
@@ -267,37 +332,65 @@ public class TestActivityMasterLifecycle {
                 ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
                 IPasswordsService<?> passwordsService = IGuiceContext.get(IPasswordsService.class);
 
-                return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
+                return enterpriseService
+                        .getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> systemsService
+                                .getActivityMaster(session, (IEnterprise<?, ?>) ent)
                                 .chain(sysObj -> {
                                     ISystems<?, ?> sys = (ISystems<?, ?>) sysObj;
-                                    return passwordsService.findByUsername(session, ADMIN_USER, sys)
+                                    return passwordsService
+                                            .findByUsername(session, ADMIN_USER, sys)
                                             .chain(partyObj -> {
                                                 IInvolvedParty<?, ?> party = (IInvolvedParty<?, ?>) partyObj;
 
-                                                // Seed a LEGACY credential (PBKDF2-HMAC-SHA1 + integer-encoded salt) for the same password
+                                                // Seed a LEGACY credential (PBKDF2-HMAC-SHA1 + integer-encoded salt)
+                                                // for the same password
                                                 Passwords pw = new Passwords();
                                                 byte[] salt = pw.getNextSalt();
                                                 byte[] hash = pw.hash(ADMIN_PASSWORD.toCharArray(), salt);
                                                 String legacyPass = pw.integerEncrypt(hash);
                                                 String legacySalt = pw.integerEncrypt(salt);
 
-                                                return party.addOrUpdateClassification(session, SecurityPassword, (String) null, legacyPass, sys)
-                                                        .chain(() -> party.addOrUpdateClassification(session, SecurityPasswordSalt, (String) null, legacySalt, sys))
-                                                        // Confirm the stored credential is now in the legacy (non-PHC) format
-                                                        .chain(() -> party.findClassification(session, SecurityPassword, sys)
-                                                                .invoke(rel -> Assertions.assertFalse(rel.getValue().startsWith("$"),
-                                                                        "Seeded legacy hash should not be in PHC format")))
-                                                        // Authenticate — this should succeed AND upgrade the stored hash
-                                                        .chain(() -> passwordsService.findByUsernameAndPassword(session, ADMIN_USER, ADMIN_PASSWORD, sys, true)
-                                                                .invoke(p -> assertNotNull(p, "Legacy credential should still authenticate")))
+                                                return party.addOrUpdateClassification(
+                                                                session,
+                                                                SecurityPassword,
+                                                                (String) null,
+                                                                legacyPass,
+                                                                sys)
+                                                        .chain(() -> party.addOrUpdateClassification(
+                                                                session,
+                                                                SecurityPasswordSalt,
+                                                                (String) null,
+                                                                legacySalt,
+                                                                sys))
+                                                        // Confirm the stored credential is now in the legacy (non-PHC)
+                                                        // format
+                                                        .chain(
+                                                                () -> party.findClassification(
+                                                                                session, SecurityPassword, sys)
+                                                                        .invoke(
+                                                                                rel -> Assertions.assertFalse(
+                                                                                        rel.getValue()
+                                                                                                .startsWith("$"),
+                                                                                        "Seeded legacy hash should not be in PHC format")))
+                                                        // Authenticate — this should succeed AND upgrade the stored
+                                                        // hash
+                                                        .chain(() -> passwordsService
+                                                                .findByUsernameAndPassword(
+                                                                        session, ADMIN_USER, ADMIN_PASSWORD, sys, true)
+                                                                .invoke(p -> assertNotNull(
+                                                                        p,
+                                                                        "Legacy credential should still authenticate")))
                                                         // Verify the credential was migrated to the modern PHC format
-                                                        .chain(() -> party.findClassification(session, SecurityPassword, sys)
-                                                                .invoke(rel -> Assertions.assertTrue(rel.getValue().startsWith("$pbkdf2-sha256$"),
-                                                                        "After login the legacy hash must be migrated to the modern PHC format, was: " + rel.getValue())));
+                                                        .chain(() -> party.findClassification(
+                                                                        session, SecurityPassword, sys)
+                                                                .invoke(rel -> Assertions.assertTrue(
+                                                                        rel.getValue()
+                                                                                .startsWith("$pbkdf2-sha256$"),
+                                                                        "After login the legacy hash must be migrated to the modern PHC format, was: "
+                                                                                + rel.getValue())));
                                             });
-                                })
-                        );
+                                }));
             });
             uni.await().atMost(Duration.ofMinutes(2));
         }
@@ -327,8 +420,10 @@ public class TestActivityMasterLifecycle {
          */
         private <T> T inCallScope(java.util.function.Supplier<T> action) {
             io.vertx.core.Vertx vertx = IGuiceContext.get(io.vertx.core.Vertx.class);
-            com.guicedee.client.scopes.CallScoper scoper = IGuiceContext.get(com.guicedee.client.scopes.CallScoper.class);
-            return Uni.createFrom().<T>emitter(em -> vertx.runOnContext(v -> {
+            com.guicedee.client.scopes.CallScoper scoper =
+                    IGuiceContext.get(com.guicedee.client.scopes.CallScoper.class);
+            return Uni.createFrom()
+                    .<T>emitter(em -> vertx.runOnContext(v -> {
                         boolean entered = false;
                         try {
                             if (!scoper.isStartedScope()) {
@@ -344,15 +439,17 @@ public class TestActivityMasterLifecycle {
                             }
                         }
                     }))
-                    .await().atMost(Duration.ofSeconds(30));
+                    .await()
+                    .atMost(Duration.ofSeconds(30));
         }
 
         @Test
         @Order(1)
         public void testSecurityEnabledByDefaultWithinScope() {
-            Boolean enabled = inCallScope(() -> ActivityMasterConfiguration.get().isSecurityEnabled());
-            Assertions.assertTrue(enabled,
-                    "Security must default to enabled (secure-by-default) inside a fresh call scope");
+            Boolean enabled =
+                    inCallScope(() -> ActivityMasterConfiguration.get().isSecurityEnabled());
+            Assertions.assertTrue(
+                    enabled, "Security must default to enabled (secure-by-default) inside a fresh call scope");
         }
 
         @Test
@@ -365,7 +462,7 @@ public class TestActivityMasterLifecycle {
                 boolean off = config.isSecurityEnabled();
                 config.setSecurityEnabled(true);
                 boolean on = config.isSecurityEnabled();
-                return new boolean[]{def, off, on};
+                return new boolean[] {def, off, on};
             });
             Assertions.assertTrue(state[0], "Security must start enabled by default");
             Assertions.assertFalse(state[1], "Security must be inactive once the flag is explicitly cleared");
@@ -385,7 +482,7 @@ public class TestActivityMasterLifecycle {
                         .setEnterpriseName(TestEnterprise.name())
                         .setSecurities(true));
                 boolean on = config.isSecurityEnabled();
-                return new boolean[]{off, on};
+                return new boolean[] {off, on};
             });
             Assertions.assertFalse(state[0], "configureThread must deactivate security when the DTO flag is false");
             Assertions.assertTrue(state[1], "configureThread must activate security when the DTO flag is true");
@@ -396,7 +493,8 @@ public class TestActivityMasterLifecycle {
         public void testSecurityFallsBackToSecureDefaultWithoutScope() {
             // Outside any active call scope (plain test thread) the flag must fall back to the
             // secure default — security is ON — so it can never be silently disabled.
-            Assertions.assertTrue(ActivityMasterConfiguration.get().isSecurityEnabled(),
+            Assertions.assertTrue(
+                    ActivityMasterConfiguration.get().isSecurityEnabled(),
                     "With no active call scope, security must fall back to the secure default (enabled)");
         }
     }

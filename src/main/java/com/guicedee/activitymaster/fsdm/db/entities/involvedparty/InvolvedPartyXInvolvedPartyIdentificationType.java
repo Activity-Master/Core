@@ -50,29 +50,26 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Party",
-        name = "InvolvedPartyXInvolvedPartyIdentificationType")
+@Table(schema = "Party", name = "InvolvedPartyXInvolvedPartyIdentificationType")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyXInvolvedPartyIdentificationType
-        extends WarehouseClassificationRelationshipTypesTable<InvolvedParty, InvolvedPartyIdentificationType,
-                                InvolvedPartyXInvolvedPartyIdentificationType,
-                                InvolvedPartyXInvolvedPartyIdentificationTypeQueryBuilder,
-                                UUID,
-                                InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTypesTable<
+                InvolvedParty,
+                InvolvedPartyIdentificationType,
+                InvolvedPartyXInvolvedPartyIdentificationType,
+                InvolvedPartyXInvolvedPartyIdentificationTypeQueryBuilder,
+                UUID,
+                InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken>
+        implements Serializable {
 
     /** Component role; identifying values remain in the party-identification row. */
     @JoinColumn(name = "AddressTypeID", referencedColumnName = "AddressTypeID")
@@ -84,29 +81,24 @@ public class InvolvedPartyXInvolvedPartyIdentificationType
     private static final long serialVersionUID = 1L;
 
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyXInvolvedPartyIdentificationTypeID")
-
+    @Column(nullable = false, name = "InvolvedPartyXInvolvedPartyIdentificationTypeID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken> securities;
 
-    @JoinColumn(name = "InvolvedPartyID",
-            referencedColumnName = "InvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedParty involvedPartyID;
 
-    @JoinColumn(name = "InvolvedPartyIdentificationTypeID",
+    @JoinColumn(
+            name = "InvolvedPartyIdentificationTypeID",
             referencedColumnName = "InvolvedPartyIdentificationTypeID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedPartyIdentificationType involvedPartyIdentificationTypeID;
 
     /** Optional physical/postal address scope; ordinary party identities remain unscoped. */
@@ -115,60 +107,52 @@ public class InvolvedPartyXInvolvedPartyIdentificationType
     @JsonIgnore
     private com.guicedee.activitymaster.fsdm.db.entities.address.Address addressID;
 
-    public InvolvedPartyXInvolvedPartyIdentificationType(UUID involvedPartyXInvolvedPartyIdentificationTypeID, String value)
-    {
+    public InvolvedPartyXInvolvedPartyIdentificationType(
+            UUID involvedPartyXInvolvedPartyIdentificationTypeID, String value) {
         this.id = involvedPartyXInvolvedPartyIdentificationTypeID;
         setValue(value);
     }
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public InvolvedPartyXInvolvedPartyIdentificationType setSecurities(List<InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken> securities)
-    {
+    public InvolvedPartyXInvolvedPartyIdentificationType setSecurities(
+            List<InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public InvolvedParty getInvolvedPartyID()
-    {
+    public InvolvedParty getInvolvedPartyID() {
         return this.involvedPartyID;
     }
 
-    public InvolvedPartyXInvolvedPartyIdentificationType setInvolvedPartyID(InvolvedParty involvedPartyID)
-    {
+    public InvolvedPartyXInvolvedPartyIdentificationType setInvolvedPartyID(InvolvedParty involvedPartyID) {
         this.involvedPartyID = involvedPartyID;
         return this;
     }
 
-    public InvolvedPartyIdentificationType getInvolvedPartyIdentificationTypeID()
-    {
+    public InvolvedPartyIdentificationType getInvolvedPartyIdentificationTypeID() {
         return this.involvedPartyIdentificationTypeID;
     }
 
-    public InvolvedPartyXInvolvedPartyIdentificationType setInvolvedPartyIdentificationTypeID(InvolvedPartyIdentificationType involvedPartyIdentificationTypeID)
-    {
+    public InvolvedPartyXInvolvedPartyIdentificationType setInvolvedPartyIdentificationTypeID(
+            InvolvedPartyIdentificationType involvedPartyIdentificationTypeID) {
         this.involvedPartyIdentificationTypeID = involvedPartyIdentificationTypeID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         InvolvedPartyXInvolvedPartyIdentificationType that = (InvolvedPartyXInvolvedPartyIdentificationType) o;
@@ -176,20 +160,17 @@ public class InvolvedPartyXInvolvedPartyIdentificationType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public InvolvedParty getPrimary()
-    {
+    public InvolvedParty getPrimary() {
         return getInvolvedPartyID();
     }
 
     @Override
-    public InvolvedPartyIdentificationType getSecondary()
-    {
+    public InvolvedPartyIdentificationType getSecondary() {
         return getInvolvedPartyIdentificationTypeID();
     }
 
@@ -204,10 +185,13 @@ public class InvolvedPartyXInvolvedPartyIdentificationType
      * @see #getValue()
      */
     @Override
-    public void setValue(String value)
-    {
-        super.setValue(ColumnEncryption.encrypt(value, ColumnEncryption.IDENTIFICATION,
-                ColumnEncryption.enterpriseWrites() && getEnterpriseID() != null ? getEnterpriseID().getId() : null));
+    public void setValue(String value) {
+        super.setValue(ColumnEncryption.encrypt(
+                value,
+                ColumnEncryption.IDENTIFICATION,
+                ColumnEncryption.enterpriseWrites() && getEnterpriseID() != null
+                        ? getEnterpriseID().getId()
+                        : null));
     }
 
     /**
@@ -219,11 +203,13 @@ public class InvolvedPartyXInvolvedPartyIdentificationType
      * @return the plaintext identification value, or the stored value verbatim when it is not ciphertext
      */
     @Override
-    public String getValue()
-    {
+    public String getValue() {
         String stored = super.getValue();
-        return ColumnEncryption.decrypt(stored, ColumnEncryption.IDENTIFICATION,
+        return ColumnEncryption.decrypt(
+                stored,
+                ColumnEncryption.IDENTIFICATION,
                 stored != null && stored.startsWith("amenc:2:") && getEnterpriseID() != null
-                        ? getEnterpriseID().getId() : null);
+                        ? getEnterpriseID().getId()
+                        : null);
     }
 }

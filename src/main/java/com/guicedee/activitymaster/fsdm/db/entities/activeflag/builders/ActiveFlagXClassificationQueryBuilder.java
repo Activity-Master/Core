@@ -10,18 +10,20 @@ import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.UUID;
 
 public class ActiveFlagXClassificationQueryBuilder
-		extends QueryBuilderRelationshipClassification<ActiveFlag, Classification, ActiveFlagXClassificationQueryBuilder,
-		ActiveFlagXClassification, UUID,ActiveFlagXClassificationSecurityTokenQueryBuilder>
-{
-	@Override
-	public SingularAttribute<WarehouseSCDTable, ActiveFlag> getPrimaryAttribute()
-	{
-		return ActiveFlagXClassification_.activeFlagID;
-	}
-	
-	@Override
-	public SingularAttribute<WarehouseClassificationRelationshipTable, Classification> getSecondaryAttribute()
-	{
-		return ActiveFlagXClassification_.classificationID;
-	}
+        extends QueryBuilderRelationshipClassification<
+                ActiveFlag,
+                Classification,
+                ActiveFlagXClassificationQueryBuilder,
+                ActiveFlagXClassification,
+                UUID,
+                ActiveFlagXClassificationSecurityTokenQueryBuilder> {
+    @Override
+    public SingularAttribute<WarehouseSCDTable, ActiveFlag> getPrimaryAttribute() {
+        return ActiveFlagXClassification_.activeFlagID;
+    }
+
+    @Override
+    public SingularAttribute<WarehouseClassificationRelationshipTable, Classification> getSecondaryAttribute() {
+        return ActiveFlagXClassification_.classificationID;
+    }
 }

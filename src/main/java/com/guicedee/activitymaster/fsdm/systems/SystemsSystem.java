@@ -22,11 +22,8 @@ import static com.guicedee.activitymaster.fsdm.client.services.IActiveFlagServic
 import static com.guicedee.activitymaster.fsdm.client.services.IEnterpriseService.*;
 import static com.guicedee.activitymaster.fsdm.client.services.classifications.DefaultClassifications.*;
 
-
 @Log4j2
-public class SystemsSystem
-        extends MasterDefaultSystem<SystemsSystem>
-        implements IMasterSystem<SystemsSystem> {
+public class SystemsSystem extends MasterDefaultSystem<SystemsSystem> implements IMasterSystem<SystemsSystem> {
 
     @Inject
     private ISystemsService<?> systemsService;
@@ -44,10 +41,15 @@ public class SystemsSystem
         log.info("🚀 Registering Activity Master System for enterprise: '{}'", enterprise.getName());
         log.debug("📋 Creating Activity Master System with session: {}", session.hashCode());
 
-        //Must register EnterpriseSystem, ActiveFlagSystem, and Activity Master System
+        // Must register EnterpriseSystem, ActiveFlagSystem, and Activity Master System
 
         return systemsService
-                .create(session, enterprise, ActivityMasterSystemName, "The Core Enterprise Activity Monitoring Application", "Activity Master")
+                .create(
+                        session,
+                        enterprise,
+                        ActivityMasterSystemName,
+                        "The Core Enterprise Activity Monitoring Application",
+                        "Activity Master")
                 .onItem()
                 .ifNull()
                 .continueWith(() -> {
@@ -62,16 +64,27 @@ public class SystemsSystem
                 })
                 .chain(system -> {
                     if (system == null) {
-                        log.error("❌ Failed to resolve Activity Master system for enterprise: '{}'", enterprise.getName());
-                        return Uni.createFrom().failure(new RuntimeException("Failed to resolve Activity Master system"));
+                        log.error(
+                                "❌ Failed to resolve Activity Master system for enterprise: '{}'",
+                                enterprise.getName());
+                        return Uni.createFrom()
+                                .failure(new RuntimeException("Failed to resolve Activity Master system"));
                     }
-                    log.debug("✅ Found/Created Activity Master System: '{}' with session: {}", system.getName(), session.hashCode());
-                    return systemsService.registerNewSystem(session, enterprise, system)
+                    log.debug(
+                            "✅ Found/Created Activity Master System: '{}' with session: {}",
+                            system.getName(),
+                            session.hashCode());
+                    return systemsService
+                            .registerNewSystem(session, enterprise, system)
                             .replaceWith(system);
                 })
                 .onFailure()
-                .invoke(error -> log.error("❌ Failed to create Activity Master System: '{}' with session {}: {}",
-                        ActivityMasterSystemName, session.hashCode(), error.getMessage(), error))
+                .invoke(error -> log.error(
+                        "❌ Failed to create Activity Master System: '{}' with session {}: {}",
+                        ActivityMasterSystemName,
+                        session.hashCode(),
+                        error.getMessage(),
+                        error))
                 .map(result -> result);
     }
 
@@ -83,14 +96,21 @@ public class SystemsSystem
     @Override
     public Uni<Void> createDefaults(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         log.info("🚀 (stateless) Registering default systems for enterprise: '{}'", enterprise.getName());
-        return systemsService.create(session, enterprise, EnterpriseSystemName, "The system for handling enterprises")
-                .flatMap(entSystem -> systemsService.create(session, enterprise, ActivateFlagSystemName, "The system for the active flag management"))
-                .flatMap(flagSystem -> systemsService.create(session, enterprise, ActivityMasterSystemName,
-                        "The Core Enterprise Activity Monitoring Application", "Activity Master"))
-                .invoke(() -> log.info("🎉 (stateless) Successfully registered all systems for enterprise: '{}'", enterprise.getName()))
+        return systemsService
+                .create(session, enterprise, EnterpriseSystemName, "The system for handling enterprises")
+                .flatMap(entSystem -> systemsService.create(
+                        session, enterprise, ActivateFlagSystemName, "The system for the active flag management"))
+                .flatMap(flagSystem -> systemsService.create(
+                        session,
+                        enterprise,
+                        ActivityMasterSystemName,
+                        "The Core Enterprise Activity Monitoring Application",
+                        "Activity Master"))
+                .invoke(() -> log.info(
+                        "🎉 (stateless) Successfully registered all systems for enterprise: '{}'",
+                        enterprise.getName()))
                 .replaceWithVoid();
     }
-
 
     @Override
     public int totalTasks() {
@@ -104,7 +124,8 @@ public class SystemsSystem
      * {@code getActivityMaster} / {@code getSecurityIdentityToken} reads, the stateless involved-party {@code create},
      * the prepped {@code findInvolvedParty*Type} finders and the stateless {@code addOrReuseInvolvedParty*} writers.
      */
-    public Uni<IInvolvedParty<?, ?>> createInvolvedPartyForNewSystem(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> createInvolvedPartyForNewSystem(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         log.info("🚀 (stateless) Creating involved party for system: '{}'", system.getName());
 
         InvolvedPartyService ipService = com.guicedee.client.IGuiceContext.get(InvolvedPartyService.class);
@@ -117,32 +138,43 @@ public class SystemsSystem
                                 .getSecurityIdentityToken(session, system, activityMasterSystemUUID)
                                 .chain(newSystemUUID -> {
                                     if (newSystemUUID == null) {
-                                        log.error("❌ (stateless) No UUID found for newly created system: '{}'", system.getName());
+                                        log.error(
+                                                "❌ (stateless) No UUID found for newly created system: '{}'",
+                                                system.getName());
                                         return Uni.createFrom()
-                                                .<IInvolvedParty<?, ?>>failure(new ActivityMasterException("No UUID for newly created system"));
+                                                .<IInvolvedParty<?, ?>>failure(new ActivityMasterException(
+                                                        "No UUID for newly created system"));
                                     }
-                                    return ipService.findByUUID(session, newSystemUUID, system, activityMasterSystemUUID)
-                                                    .onFailure(jakarta.persistence.NoResultException.class)
-                                                    .recoverWithUni(missing -> ipService.create(
+                                    return ipService
+                                            .findByUUID(session, newSystemUUID, system, activityMasterSystemUUID)
+                                            .onFailure(jakarta.persistence.NoResultException.class)
+                                            .recoverWithUni(missing -> ipService.create(
                                                     session,
                                                     system,
-                                                    Pair.of(IdentificationTypes.IdentificationTypeUUID.toString(), newSystemUUID.toString()),
+                                                    Pair.of(
+                                                            IdentificationTypes.IdentificationTypeUUID.toString(),
+                                                            newSystemUUID.toString()),
                                                     false,
                                                     activityMasterSystemUUID))
                                             .chain(involvedParty ->
                                                     // 1. identification type
-                                                    ipService.findInvolvedPartyIdentificationType(
+                                                    ipService
+                                                            .findInvolvedPartyIdentificationType(
                                                                     session,
-                                                                    IdentificationTypes.IdentificationTypeSystemID.toString(),
+                                                                    IdentificationTypes.IdentificationTypeSystemID
+                                                                            .toString(),
                                                                     system,
                                                                     identityToken)
-                                                            .chain(involvedPartyIdentificationType -> involvedParty.addOrReuseInvolvedPartyIdentificationType(
-                                                                    session,
-                                                                    NoClassification.toString(),
-                                                                    involvedPartyIdentificationType,
-                                                                    system.getId().toString(),
-                                                                    system,
-                                                                    activityMasterSystemUUID))
+                                                            .chain(involvedPartyIdentificationType ->
+                                                                    involvedParty
+                                                                            .addOrReuseInvolvedPartyIdentificationType(
+                                                                                    session,
+                                                                                    NoClassification.toString(),
+                                                                                    involvedPartyIdentificationType,
+                                                                                    system.getId()
+                                                                                            .toString(),
+                                                                                    system,
+                                                                                    activityMasterSystemUUID))
                                                             // 2. party type
                                                             .chain(v -> ipService.findType(
                                                                     session,
@@ -162,19 +194,25 @@ public class SystemsSystem
                                                                     NameTypes.PreferredNameType.toString(),
                                                                     system,
                                                                     identityToken))
-                                                            .chain(nameType -> involvedParty.addOrReuseInvolvedPartyNameType(
-                                                                    session,
-                                                                    NoClassification.toString(),
-                                                                    nameType,
-                                                                    system.getName(),
-                                                                    system,
-                                                                    activityMasterSystemUUID))
-                                                            .invoke(() -> log.info("🎉 (stateless) Successfully created involved party for system: '{}'", system.getName()))
+                                                            .chain(nameType ->
+                                                                    involvedParty.addOrReuseInvolvedPartyNameType(
+                                                                            session,
+                                                                            NoClassification.toString(),
+                                                                            nameType,
+                                                                            system.getName(),
+                                                                            system,
+                                                                            activityMasterSystemUUID))
+                                                            .invoke(() -> log.info(
+                                                                    "🎉 (stateless) Successfully created involved party for system: '{}'",
+                                                                    system.getName()))
                                                             .replaceWith((IInvolvedParty<?, ?>) involvedParty));
                                 })))
                 .onFailure()
-                .invoke(error -> log.error("💥 (stateless) Failed to build InvolvedParty for system '{}': {}",
-                        system.getName(), error.getMessage(), error));
+                .invoke(error -> log.error(
+                        "💥 (stateless) Failed to build InvolvedParty for system '{}': {}",
+                        system.getName(),
+                        error.getMessage(),
+                        error));
     }
 
     @Override

@@ -4,11 +4,9 @@ import com.guicedee.activitymaster.fsdm.db.abstraction.builders.DefaultTimeQuery
 import com.guicedee.activitymaster.fsdm.db.entities.time.PublicHolidays;
 
 public class PublicHolidaysQueryBuilder
-		extends DefaultTimeQueryBuilder<PublicHolidaysQueryBuilder, PublicHolidays, Integer>
-{
-	@Override
-	public boolean isIdGenerated()
-	{
-		return true;
-	}
+        extends DefaultTimeQueryBuilder<PublicHolidaysQueryBuilder, PublicHolidays, Integer> {
+    @Override
+    public boolean isIdGenerated() {
+        return true;
+    }
 }

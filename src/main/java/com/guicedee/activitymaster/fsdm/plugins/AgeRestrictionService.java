@@ -19,8 +19,8 @@ public final class AgeRestrictionService {
 
     /** Merges the first date of birth and first country reported by the discovered providers. */
     public Uni<AgeProfile> profile(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID partyId) {
-        return dateOfBirth(session, enterprise, partyId).chain(date -> country(session, enterprise, partyId)
-                .map(country -> new AgeProfile(date, country)));
+        return dateOfBirth(session, enterprise, partyId)
+                .chain(date -> country(session, enterprise, partyId).map(country -> new AgeProfile(date, country)));
     }
 
     public Uni<LocalDate> dateOfBirth(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID partyId) {
@@ -28,7 +28,8 @@ public final class AgeRestrictionService {
         if (enterprise == null || partyId == null) return Uni.createFrom().nullItem();
         Uni<LocalDate> result = Uni.createFrom().nullItem();
         for (IAgeProfileProvider provider : providers())
-            result = result.chain(current -> current != null ? Uni.createFrom().item(current)
+            result = result.chain(current -> current != null
+                    ? Uni.createFrom().item(current)
                     : provider.dateOfBirth(session, enterprise, partyId));
         return result;
     }
@@ -38,7 +39,8 @@ public final class AgeRestrictionService {
         if (enterprise == null || partyId == null) return Uni.createFrom().nullItem();
         Uni<String> result = Uni.createFrom().nullItem();
         for (IAgeProfileProvider provider : providers())
-            result = result.chain(current -> current != null ? Uni.createFrom().item(current)
+            result = result.chain(current -> current != null
+                    ? Uni.createFrom().item(current)
                     : provider.country(session, enterprise, partyId).map(AgeRestrictionService::normalizeCountry));
         return result;
     }
@@ -49,34 +51,47 @@ public final class AgeRestrictionService {
     }
 
     /** Validates a rating assigned by the actor against the options for their profile country. */
-    public Uni<AgeRating> assignable(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID partyId, String code) {
+    public Uni<AgeRating> assignable(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID partyId, String code) {
         AgeRating rating;
-        try { rating = AgeRating.parse(code); }
-        catch (IllegalArgumentException invalid) { return Uni.createFrom().failure(invalid); }
+        try {
+            rating = AgeRating.parse(code);
+        } catch (IllegalArgumentException invalid) {
+            return Uni.createFrom().failure(invalid);
+        }
         if (rating.minimumAge() == 0) return Uni.createFrom().item(rating);
         return options(session, enterprise, partyId).map(options -> {
             if (!options.contains(rating.code()))
-                throw new IllegalArgumentException("Age rating " + rating.code() + " is not available; choose one of " + options);
+                throw new IllegalArgumentException(
+                        "Age rating " + rating.code() + " is not available; choose one of " + options);
             return rating;
         });
     }
 
     /** Succeeds when the actor satisfies the rating; otherwise fails with a SecurityException. */
-    public Uni<Void> require(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID partyId, AgeRating rating) {
-        if (rating == null || !rating.requiresDateOfBirth()) return Uni.createFrom().voidItem();
+    public Uni<Void> require(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID partyId, AgeRating rating) {
+        if (rating == null || !rating.requiresDateOfBirth())
+            return Uni.createFrom().voidItem();
         return dateOfBirth(session, enterprise, partyId).chain(date -> {
             if (date == null)
-                return Uni.createFrom().failure(new SecurityException("Age restricted: a profile date of birth is required"));
-            return rating.permits(date, today()) ? Uni.createFrom().voidItem()
+                return Uni.createFrom()
+                        .failure(new SecurityException("Age restricted: a profile date of birth is required"));
+            return rating.permits(date, today())
+                    ? Uni.createFrom().voidItem()
                     : Uni.createFrom().failure(new SecurityException("Age restricted: " + rating.code()));
         });
     }
 
-    public static LocalDate today() { return LocalDate.now(ZoneOffset.UTC); }
+    public static LocalDate today() {
+        return LocalDate.now(ZoneOffset.UTC);
+    }
 
     /** Completed whole years, or null without a valid date of birth. */
     public static Integer age(AgeProfile profile) {
-        if (profile == null || profile.dateOfBirth() == null || profile.dateOfBirth().isAfter(today())) return null;
+        if (profile == null
+                || profile.dateOfBirth() == null
+                || profile.dateOfBirth().isAfter(today())) return null;
         return java.time.Period.between(profile.dateOfBirth(), today()).getYears();
     }
 

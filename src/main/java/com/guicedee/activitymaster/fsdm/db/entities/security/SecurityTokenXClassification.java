@@ -27,86 +27,71 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Security", name = "SecurityTokenXClassification")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SecurityTokenXClassification
-        extends WarehouseClassificationRelationshipTable<SecurityToken,
-                                Classification,
-                                SecurityTokenXClassification,
-                                SecurityTokenXClassificationQueryBuilder,
-                                UUID,
-                                SecurityTokenXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                SecurityToken,
+                Classification,
+                SecurityTokenXClassification,
+                SecurityTokenXClassificationQueryBuilder,
+                UUID,
+                SecurityTokenXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "SecurityTokenXClassificationID")
-
+    @Column(nullable = false, name = "SecurityTokenXClassificationID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "SecurityTokenID",
-            referencedColumnName = "SecurityTokenID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "SecurityTokenID", referencedColumnName = "SecurityTokenID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private SecurityToken securityTokenID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<SecurityTokenXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(SecurityTokenXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(SecurityTokenXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public SecurityToken getSecurityTokenID()
-    {
+    public SecurityToken getSecurityTokenID() {
         return this.securityTokenID;
     }
 
-    public SecurityTokenXClassification setSecurityTokenID(SecurityToken securityTokenID)
-    {
+    public SecurityTokenXClassification setSecurityTokenID(SecurityToken securityTokenID) {
         this.securityTokenID = securityTokenID;
         return this;
     }
 
-    public List<SecurityTokenXClassificationSecurityToken> getSecurities()
-    {
+    public List<SecurityTokenXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public SecurityTokenXClassification setSecurities(List<SecurityTokenXClassificationSecurityToken> securities)
-    {
+    public SecurityTokenXClassification setSecurities(List<SecurityTokenXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         SecurityTokenXClassification that = (SecurityTokenXClassification) o;
@@ -114,20 +99,17 @@ public class SecurityTokenXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public SecurityToken getPrimary()
-    {
+    public SecurityToken getPrimary() {
         return getSecurityTokenID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getClassificationID();
     }
 }

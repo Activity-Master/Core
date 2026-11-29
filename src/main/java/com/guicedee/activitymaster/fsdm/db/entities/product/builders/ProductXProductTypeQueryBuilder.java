@@ -13,37 +13,32 @@ import java.util.UUID;
 import static com.entityassist.enumerations.Operand.*;
 
 public class ProductXProductTypeQueryBuilder
-		extends QueryBuilderRelationshipClassificationTypes<Product,
-		ProductType,
-		ProductXProductTypeQueryBuilder,
-		ProductXProductType,
-		UUID,
-		ProductXProductTypeSecurityTokenQueryBuilder>
-{
-	@Override
-	public SingularAttribute<ProductXProductType, Product> getPrimaryAttribute()
-	{
-		return ProductXProductType_.productID;
-	}
-	
-	@Override
-	public SingularAttribute<ProductXProductType, ProductType> getSecondaryAttribute()
-	{
-		return ProductXProductType_.productTypeID;
-	}
-	
-	@Override
-	public ProductXProductTypeQueryBuilder withType(String productTypeValue, ISystems<?, ?> system, java.util.UUID... identityToken)
-	{
-		if (productTypeValue != null)
-		{
-				JoinExpression<?, ?, ?> joinExpression = new JoinExpression<>();
-				join(getAttribute(ProductXProductType_.PRODUCT_TYPE_ID),JoinType.INNER,joinExpression);
-				var nameFilter = joinExpression.getFilter(ProductType_.NAME, Equals, productTypeValue);
-				getFilters().add(nameFilter);
-		}
-		return this;
-	}
-	
-	
+        extends QueryBuilderRelationshipClassificationTypes<
+                Product,
+                ProductType,
+                ProductXProductTypeQueryBuilder,
+                ProductXProductType,
+                UUID,
+                ProductXProductTypeSecurityTokenQueryBuilder> {
+    @Override
+    public SingularAttribute<ProductXProductType, Product> getPrimaryAttribute() {
+        return ProductXProductType_.productID;
+    }
+
+    @Override
+    public SingularAttribute<ProductXProductType, ProductType> getSecondaryAttribute() {
+        return ProductXProductType_.productTypeID;
+    }
+
+    @Override
+    public ProductXProductTypeQueryBuilder withType(
+            String productTypeValue, ISystems<?, ?> system, java.util.UUID... identityToken) {
+        if (productTypeValue != null) {
+            JoinExpression<?, ?, ?> joinExpression = new JoinExpression<>();
+            join(getAttribute(ProductXProductType_.PRODUCT_TYPE_ID), JoinType.INNER, joinExpression);
+            var nameFilter = joinExpression.getFilter(ProductType_.NAME, Equals, productTypeValue);
+            getFilters().add(nameFilter);
+        }
+        return this;
+    }
 }

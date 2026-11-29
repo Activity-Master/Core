@@ -8,11 +8,10 @@ import jakarta.persistence.metamodel.Attribute;
 import java.util.UUID;
 
 public class ArrangementXArrangementSecurityTokenQueryBuilder
-		extends QueryBuilderSecurities<ArrangementXArrangementSecurityTokenQueryBuilder, ArrangementXArrangementSecurityToken, UUID>
-{
-	@Override
-	protected Attribute getMyAttribute()
-	{
-		return ArrangementXArrangementSecurityToken_.base;
-	}
+        extends QueryBuilderSecurities<
+                ArrangementXArrangementSecurityTokenQueryBuilder, ArrangementXArrangementSecurityToken, UUID> {
+    @Override
+    protected Attribute getMyAttribute() {
+        return ArrangementXArrangementSecurityToken_.base;
+    }
 }

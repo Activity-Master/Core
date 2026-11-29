@@ -28,7 +28,9 @@ class ActivityMasterNativeSystemIdentityInjectionTest {
                 .toList();
         assertEquals(1, providers.size());
         var type = providers.getFirst();
-        assertEquals(type.getDeclaredConstructor(), InjectionPoint.forConstructorOf(type).getMember());
+        assertEquals(
+                type.getDeclaredConstructor(),
+                InjectionPoint.forConstructorOf(type).getMember());
 
         // MasterDefaultSystem also declares systemsService. The identity writer reads this child field.
         var fields = InjectionPoint.forInstanceMethodsAndFields(type).stream()

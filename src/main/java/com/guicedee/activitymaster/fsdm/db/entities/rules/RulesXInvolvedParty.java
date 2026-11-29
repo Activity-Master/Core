@@ -26,101 +26,83 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Rules", name = "RulesXInvolvedParty")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXInvolvedParty
-        extends WarehouseClassificationRelationshipTable<Rules,
-                                InvolvedParty,
-                                RulesXInvolvedParty,
-                                RulesXInvolvedPartyQueryBuilder,
-                                UUID,
-                                RulesXInvolvedPartySecurityToken>
-{
+        extends WarehouseClassificationRelationshipTable<
+                Rules,
+                InvolvedParty,
+                RulesXInvolvedParty,
+                RulesXInvolvedPartyQueryBuilder,
+                UUID,
+                RulesXInvolvedPartySecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXInvolvedPartyID")
-
+    @Column(nullable = false, name = "RulesXInvolvedPartyID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "RulesID",
-            referencedColumnName = "RulesID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Rules rulesID;
-    @JoinColumn(name = "InvolvedPartyID",
-            referencedColumnName = "InvolvedPartyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedParty involvedPartyID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesXInvolvedPartySecurityToken> securities;
+
     @Override
-    public void configureSecurityEntity(RulesXInvolvedPartySecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(RulesXInvolvedPartySecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public Rules getRulesID()
-    {
+    public Rules getRulesID() {
         return this.rulesID;
     }
 
-    public RulesXInvolvedParty setRulesID(Rules RulesID)
-    {
+    public RulesXInvolvedParty setRulesID(Rules RulesID) {
         this.rulesID = RulesID;
         return this;
     }
 
-    public InvolvedParty getInvolvedPartyID()
-    {
+    public InvolvedParty getInvolvedPartyID() {
         return this.involvedPartyID;
     }
 
-    public RulesXInvolvedParty setInvolvedPartyID(InvolvedParty involvedPartyID)
-    {
+    public RulesXInvolvedParty setInvolvedPartyID(InvolvedParty involvedPartyID) {
         this.involvedPartyID = involvedPartyID;
         return this;
     }
 
-    public List<RulesXInvolvedPartySecurityToken> getSecurities()
-    {
+    public List<RulesXInvolvedPartySecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public RulesXInvolvedParty setSecurities(List<RulesXInvolvedPartySecurityToken> securities)
-    {
+    public RulesXInvolvedParty setSecurities(List<RulesXInvolvedPartySecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         RulesXInvolvedParty that = (RulesXInvolvedParty) o;
@@ -128,20 +110,17 @@ public class RulesXInvolvedParty
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Rules getPrimary()
-    {
+    public Rules getPrimary() {
         return getRulesID();
     }
 
     @Override
-    public InvolvedParty getSecondary()
-    {
+    public InvolvedParty getSecondary() {
         return getInvolvedPartyID();
     }
 }

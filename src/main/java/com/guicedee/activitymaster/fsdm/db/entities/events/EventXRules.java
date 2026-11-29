@@ -26,103 +26,77 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Event", name = "EventXRules")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXRules
-        extends WarehouseClassificationRelationshipTable<Event,
-                                Rules,
-                                EventXRules,
-                                EventXRulesQueryBuilder,
-                                UUID,
-                                EventXRulesSecurityToken
-                                >
-{
+        extends WarehouseClassificationRelationshipTable<
+                Event, Rules, EventXRules, EventXRulesQueryBuilder, UUID, EventXRulesSecurityToken> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXRulesID")
-
+    @Column(nullable = false, name = "EventXRulesID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXRulesSecurityToken> securities;
-    @JoinColumn(name = "EventID",
-            referencedColumnName = "EventID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
 
+    @JoinColumn(name = "EventID", referencedColumnName = "EventID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Event eventID;
-    @JoinColumn(name = "RulesID",
-            referencedColumnName = "RulesID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Rules rulesID;
 
     @Override
-    public void configureSecurityEntity(EventXRulesSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(EventXRulesSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<EventXRulesSecurityToken> getSecurities()
-    {
+    public List<EventXRulesSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public EventXRules setSecurities(List<EventXRulesSecurityToken> securities)
-    {
+    public EventXRules setSecurities(List<EventXRulesSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Event getEventID()
-    {
+    public Event getEventID() {
         return this.eventID;
     }
 
-    public EventXRules setEventID(Event eventID)
-    {
+    public EventXRules setEventID(Event eventID) {
         this.eventID = eventID;
         return this;
     }
 
-    public Rules getRulesID()
-    {
+    public Rules getRulesID() {
         return this.rulesID;
     }
 
-    public EventXRules setRulesID(Rules resourceItemID)
-    {
+    public EventXRules setRulesID(Rules resourceItemID) {
         this.rulesID = resourceItemID;
         return this;
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventXRules that = (EventXRules) o;
@@ -130,20 +104,17 @@ public class EventXRules
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Event getPrimary()
-    {
+    public Event getPrimary() {
         return getEventID();
     }
 
     @Override
-    public Rules getSecondary()
-    {
+    public Rules getSecondary() {
         return getRulesID();
     }
 }

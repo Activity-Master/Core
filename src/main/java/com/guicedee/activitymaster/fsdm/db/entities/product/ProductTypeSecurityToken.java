@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.product;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -19,67 +18,51 @@ import java.util.UUID;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Product",
-        name = "ProductTypesSecurityToken")
+@Table(schema = "Product", name = "ProductTypesSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductTypeSecurityToken
-        extends WarehouseSecurityTable<ProductTypeSecurityToken, ProductTypeSecurityTokenQueryBuilder, UUID>
-{
+        extends WarehouseSecurityTable<ProductTypeSecurityToken, ProductTypeSecurityTokenQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ProductTypesSecurityTokenID")
-
+    @Column(nullable = false, name = "ProductTypesSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ProductTypesID",
-            referencedColumnName = "ProductTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "ProductTypesID", referencedColumnName = "ProductTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ProductType base;
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "ProductTypesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public ProductType getBase()
-    {
+    public ProductType getBase() {
         return this.base;
     }
 
-    public ProductTypeSecurityToken setBase(ProductType base)
-    {
+    public ProductTypeSecurityToken setBase(ProductType base) {
         this.base = base;
         return this;
     }
 
     @Override
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof ProductTypeSecurityToken))
-        {
+        if (!(o instanceof ProductTypeSecurityToken)) {
             return false;
         }
         final ProductTypeSecurityToken other = (ProductTypeSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -87,14 +70,12 @@ public class ProductTypeSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof ProductTypeSecurityToken;
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

@@ -8,12 +8,9 @@ import jakarta.persistence.metamodel.Attribute;
 import java.util.UUID;
 
 public class ActiveFlagSecurityTokenQueryBuilder
-		extends QueryBuilderSecurities<ActiveFlagSecurityTokenQueryBuilder, ActiveFlagSecurityToken, UUID>
-{
-	@Override
-	protected Attribute getMyAttribute()
-	{
-		return ActiveFlagSecurityToken_.base;
-	}
-	
+        extends QueryBuilderSecurities<ActiveFlagSecurityTokenQueryBuilder, ActiveFlagSecurityToken, UUID> {
+    @Override
+    protected Attribute getMyAttribute() {
+        return ActiveFlagSecurityToken_.base;
+    }
 }

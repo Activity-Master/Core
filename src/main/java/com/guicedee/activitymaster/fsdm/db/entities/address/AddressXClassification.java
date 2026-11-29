@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.address;
 
 import com.fasterxml.jackson.annotation.*;
@@ -32,97 +31,80 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddressXClassification
-		extends WarehouseClassificationRelationshipTable<Address,
-                                Classification,
-                                AddressXClassification,
-                                AddressXClassificationQueryBuilder,
-                                UUID,
-                                AddressXClassificationSecurityToken>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "AddressXClassificationID")
-	
-	private java.util.UUID id;
-	
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	@JoinColumn(name = "AddressID",
-	            referencedColumnName = "AddressID",
-	            nullable = false)
-	
-	private Address addressID;
-	
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<AddressXClassificationSecurityToken> securities;
+        extends WarehouseClassificationRelationshipTable<
+                Address,
+                Classification,
+                AddressXClassification,
+                AddressXClassificationQueryBuilder,
+                UUID,
+                AddressXClassificationSecurityToken>
+        implements Serializable {
 
-	@Override
-	public void configureSecurityEntity(AddressXClassificationSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
-	
-	public AddressXClassification setSecurities(List<AddressXClassificationSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	
-	@Override
-	public Address getPrimary()
-	{
-		return getAddressID();
-	}
-	
-	@Override
-	public Classification getSecondary()
-	{
-		return getClassificationID();
-	}
-	
-	public Address getAddressID()
-	{
-		return addressID;
-	}
-	
-	public List<AddressXClassificationSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		AddressXClassification that = (AddressXClassification) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @Column(nullable = false, name = "AddressXClassificationID")
+    private java.util.UUID id;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "AddressID", referencedColumnName = "AddressID", nullable = false)
+    private Address addressID;
+
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<AddressXClassificationSecurityToken> securities;
+
+    @Override
+    public void configureSecurityEntity(AddressXClassificationSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public AddressXClassification setSecurities(List<AddressXClassificationSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    @Override
+    public Address getPrimary() {
+        return getAddressID();
+    }
+
+    @Override
+    public Classification getSecondary() {
+        return getClassificationID();
+    }
+
+    public Address getAddressID() {
+        return addressID;
+    }
+
+    public List<AddressXClassificationSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        AddressXClassification that = (AddressXClassification) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

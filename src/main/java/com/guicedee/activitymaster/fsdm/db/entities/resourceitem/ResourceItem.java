@@ -53,329 +53,330 @@ import static jakarta.persistence.FetchType.EAGER;
  */
 @SuppressWarnings({"unused", "rawtypes"})
 @Entity
-@Table(schema = "resource",
-    name = "resourceitem")
+@Table(schema = "resource", name = "resourceitem")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-    generator = ObjectIdGenerators.PropertyGenerator.class,
-    property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Log4j2
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResourceItem
-    extends WarehouseSCDTable<ResourceItem, ResourceItemQueryBuilder, UUID, ResourceItemSecurityToken>
-    implements IResourceItem<ResourceItem, ResourceItemQueryBuilder>
-{
-  @Serial
-  private static final long serialVersionUID = 1L;
+        extends WarehouseSCDTable<ResourceItem, ResourceItemQueryBuilder, UUID, ResourceItemSecurityToken>
+        implements IResourceItem<ResourceItem, ResourceItemQueryBuilder> {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-  @Id
-  @Column(nullable = false,
-      name = "ResourceItemID")
-  @JsonValue
-  private UUID id;
-  @Basic(optional = false,
-      fetch = EAGER)
-  @Column(nullable = false,
-      name = "ResourceItemDataType",
-      length = 150)
-  @Size(max = 150)
-  private String resourceItemDataType;
+    @Id
+    @Column(nullable = false, name = "ResourceItemID")
+    @JsonValue
+    private UUID id;
 
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<ResourceItemXClassification> classifications;
+    @Basic(optional = false, fetch = EAGER)
+    @Column(nullable = false, name = "ResourceItemDataType", length = 150)
+    @Size(max = 150)
+    private String resourceItemDataType;
 
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<ResourceItemXResourceItemType> types;
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ResourceItemXClassification> classifications;
 
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<InvolvedPartyXResourceItem> parties;
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<ArrangementXResourceItem> arrangements;
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ResourceItemXResourceItemType> types;
 
-  @OneToOne(
-      mappedBy = "resource",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private ResourceItemData data;
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<InvolvedPartyXResourceItem> parties;
 
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<AddressXResourceItem> addresses;
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<EventXResourceItem> events;
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<ProductXResourceItem> products;
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ArrangementXResourceItem> arrangements;
 
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<ClassificationDataConceptXResourceItem> concept;
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<ClassificationXResourceItem> classificationXResourceItemList;
-  @OneToMany(
-      mappedBy = "base",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<ResourceItemSecurityToken> securities;
-  @OneToMany(
-      mappedBy = "resourceItemID",
-      fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-  private List<GeographyXResourceItem> geographies;
+    @OneToOne(
+            mappedBy = "resource",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private ResourceItemData data;
 
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<AddressXResourceItem> addresses;
 
-  @Override
-  public void configureSecurityEntity(ResourceItemSecurityToken securityEntity)
-  {
-    securityEntity.setBase(this);
-  }
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<EventXResourceItem> events;
 
-  @Override
-  public Uni<byte[]> getData(Mutiny.StatelessSession session, UUID... identityToken)
-  {
-    com.guicedee.activitymaster.fsdm.ResourceItemJsonStore jsonStore =
-            IGuiceContext.get(com.guicedee.activitymaster.fsdm.ResourceItemJsonStore.class);
-    if (jsonStore.isEnabled())
-    {
-      return jsonStore.fetch(getId())
-              .chain(jsonBytes -> jsonBytes != null
-                      ? Uni.createFrom().item(jsonBytes)
-                      : relationalGetData(session));
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ProductXResourceItem> products;
+
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ClassificationDataConceptXResourceItem> concept;
+
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ClassificationXResourceItem> classificationXResourceItemList;
+
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ResourceItemSecurityToken> securities;
+
+    @OneToMany(
+            mappedBy = "resourceItemID",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<GeographyXResourceItem> geographies;
+
+    @Override
+    public void configureSecurityEntity(ResourceItemSecurityToken securityEntity) {
+        securityEntity.setBase(this);
     }
-    return relationalGetData(session);
-  }
 
-  private Uni<byte[]> relationalGetData(Mutiny.StatelessSession session)
-  {
-    if (!"Document".equals(resourceItemDataType)) {
-      return session.get(ResourceItemDataValue.class, getId())
-              .map(value -> unzip(value == null ? new byte[0] : value.getData()))
-              .onFailure().recoverWithItem(new byte[0]);
+    @Override
+    public Uni<byte[]> getData(Mutiny.StatelessSession session, UUID... identityToken) {
+        com.guicedee.activitymaster.fsdm.ResourceItemJsonStore jsonStore =
+                IGuiceContext.get(com.guicedee.activitymaster.fsdm.ResourceItemJsonStore.class);
+        if (jsonStore.isEnabled()) {
+            return jsonStore
+                    .fetch(getId())
+                    .chain(jsonBytes ->
+                            jsonBytes != null ? Uni.createFrom().item(jsonBytes) : relationalGetData(session));
+        }
+        return relationalGetData(session);
     }
-    // Document revisions use an SCD classification pointing directly at an immutable data value.
-    return session.createNativeQuery("select cast(x.value as uuid) from resource.resourceitemxclassification x"
-            + " join classification.classification c on c.classificationid=x.classificationid"
-            + " where x.resourceitemid=:id and x.enterpriseid=:enterprise and x.systemid=:system"
-            + " and c.enterpriseid=x.enterpriseid and c.systemid=x.systemid and c.classificationname='DocumentVersion'"
-            + " and x.effectivefromdate<=statement_timestamp() and x.effectivetodate>statement_timestamp()"
-            + " and c.effectivefromdate<=statement_timestamp() and c.effectivetodate>statement_timestamp()"
-            + " and exists (select 1 from dbo.activeflag f where f.activeflagid=x.activeflagid and f.allowaccess=1)"
-            + " and exists (select 1 from dbo.activeflag f where f.activeflagid=c.activeflagid and f.allowaccess=1)", UUID.class)
-            .setParameter("id", getId()).setParameter("enterprise", getEnterpriseID().getId()).setParameter("system", getSystemID().getId())
-            .getResultList().chain(rows -> {
-              if (rows.size() > 1) throw new IllegalStateException("Multiple current document revisions");
-              return session.get(ResourceItemDataValue.class, rows.isEmpty() ? getId() : rows.getFirst())
-                      .map(value -> unzip(value == null ? new byte[0] : value.getData()));
-            });
-  }
 
-  @Override
-  public Uni<String> getFilename(Mutiny.StatelessSession session)
-  {
-    ResourceItemData rid = new ResourceItemData();
-    return rid.builder(session)
-               .inActiveRange()
-               .inDateRange()
-               .where(ResourceItemData_.resource, Equals, this)
-               .get()
-               .onItem()
-               .ifNotNull()
-               .transform(r -> "data/" + r.getId() + ".dat")
-               .onItem()
-               .ifNull()
-               .continueWith(() -> null);
-  }
-
-  @Override
-  public Uni<IResourceData<?, ?, ?>> getDataRow(Mutiny.StatelessSession session, UUID... identityToken)
-  {
-    ResourceItemData rid = new ResourceItemData();
-    return rid.builder(session)
-               .inActiveRange()
-               .inDateRange()
-               .where(ResourceItemData_.resource, Equals, this)
-               .get()
-               .map(ridd -> ridd);
-  }
-
-  /**
-   * GZip to ensure that the compressed file is always the same given the same input,
-   * zips change headers
-   *
-   * @param data
-   * @return
-   */
-  byte[] zip(byte[] data)
-  {
-    return data;
-  }
-
-  /**
-   * UnGZIP - maybe add a tarball for password?
-   *
-   * @param data
-   * @return
-   */
-  byte[] unzip(byte[] data)
-  {
-    if (data == null) {
-      data = new byte[0];
+    private Uni<byte[]> relationalGetData(Mutiny.StatelessSession session) {
+        if (!"Document".equals(resourceItemDataType)) {
+            return session.get(ResourceItemDataValue.class, getId())
+                    .map(value -> unzip(value == null ? new byte[0] : value.getData()))
+                    .onFailure()
+                    .recoverWithItem(new byte[0]);
+        }
+        // Document revisions use an SCD classification pointing directly at an immutable data value.
+        return session.createNativeQuery(
+                        "select cast(x.value as uuid) from resource.resourceitemxclassification x"
+                                + " join classification.classification c on c.classificationid=x.classificationid"
+                                + " where x.resourceitemid=:id and x.enterpriseid=:enterprise and x.systemid=:system"
+                                + " and c.enterpriseid=x.enterpriseid and c.systemid=x.systemid and c.classificationname='DocumentVersion'"
+                                + " and x.effectivefromdate<=statement_timestamp() and x.effectivetodate>statement_timestamp()"
+                                + " and c.effectivefromdate<=statement_timestamp() and c.effectivetodate>statement_timestamp()"
+                                + " and exists (select 1 from dbo.activeflag f where f.activeflagid=x.activeflagid and f.allowaccess=1)"
+                                + " and exists (select 1 from dbo.activeflag f where f.activeflagid=c.activeflagid and f.allowaccess=1)",
+                        UUID.class)
+                .setParameter("id", getId())
+                .setParameter("enterprise", getEnterpriseID().getId())
+                .setParameter("system", getSystemID().getId())
+                .getResultList()
+                .chain(rows -> {
+                    if (rows.size() > 1) throw new IllegalStateException("Multiple current document revisions");
+                    return session.get(ResourceItemDataValue.class, rows.isEmpty() ? getId() : rows.getFirst())
+                            .map(value -> unzip(value == null ? new byte[0] : value.getData()));
+                });
     }
-    byte[] outcome = data;
-    return outcome;
-  }
-		
-  @Override
-  public boolean equals(Object o)
-  {
-    if (this == o)
-    {
-      return true;
+
+    @Override
+    public Uni<String> getFilename(Mutiny.StatelessSession session) {
+        ResourceItemData rid = new ResourceItemData();
+        return rid.builder(session)
+                .inActiveRange()
+                .inDateRange()
+                .where(ResourceItemData_.resource, Equals, this)
+                .get()
+                .onItem()
+                .ifNotNull()
+                .transform(r -> "data/" + r.getId() + ".dat")
+                .onItem()
+                .ifNull()
+                .continueWith(() -> null);
     }
-    if (o == null || getClass() != o.getClass())
-    {
-      return false;
+
+    @Override
+    public Uni<IResourceData<?, ?, ?>> getDataRow(Mutiny.StatelessSession session, UUID... identityToken) {
+        ResourceItemData rid = new ResourceItemData();
+        return rid.builder(session)
+                .inActiveRange()
+                .inDateRange()
+                .where(ResourceItemData_.resource, Equals, this)
+                .get()
+                .map(ridd -> ridd);
     }
-    ResourceItem that = (ResourceItem) o;
-    return Objects.equals(getId(), that.getId());
-  }
 
-  @Override
-  public int hashCode()
-  {
-    return Objects.hash(getId());
-  }
+    /**
+     * GZip to ensure that the compressed file is always the same given the same input,
+     * zips change headers
+     *
+     * @param data
+     * @return
+     */
+    byte[] zip(byte[] data) {
+        return data;
+    }
 
-  @Override
-  public String toString()
-  {
-    return getId() + "";
-  }
+    /**
+     * UnGZIP - maybe add a tarball for password?
+     *
+     * @param data
+     * @return
+     */
+    byte[] unzip(byte[] data) {
+        if (data == null) {
+            data = new byte[0];
+        }
+        byte[] outcome = data;
+        return outcome;
+    }
 
-  /**
-   * Archives the entity by setting its active flag to archived.
-   * This method is reactive as it performs a database operation.
-   *
-   * @return A Uni that completes when the archiving is done
-   */
-  @SuppressWarnings("unchecked")
-  public Uni<ResourceItem> archive(Mutiny.StatelessSession session)
-  {
-    IEnterprise<?, ?> enterprise = getEnterpriseID();
-    ActiveFlagSystem activeSystem = com.guicedee.client.IGuiceContext.get(ActiveFlagSystem.class);
-    return activeSystem.getSystemToken(session, enterprise)
-               .chain(systemToken -> {
-                 return com.guicedee.client.IGuiceContext.get(IActiveFlagService.class)
-                            .getArchivedFlag(session, enterprise, systemToken)
-                            .chain(archivedFlag -> {
-                              setActiveFlagID((IActiveFlag<?, ?>) archivedFlag);
-                              return session.update(this).replaceWith(this);
-                            });
-               });
-  }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ResourceItem that = (ResourceItem) o;
+        return Objects.equals(getId(), that.getId());
+    }
 
-  @Override
-  public Uni<String> getResourceItemDataType()
-  {
-    return Uni.createFrom()
-               .item(this.resourceItemDataType);
-  }
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
+    }
 
-  public ResourceItem setResourceItemDataType(@Size(max = 150) String resourceItemDataType)
-  {
-    this.resourceItemDataType = resourceItemDataType;
-    return this;
-  }
+    @Override
+    public String toString() {
+        return getId() + "";
+    }
 
-  @Override
-  public void configureNewHierarchyItem(IWarehouseRelationshipClassificationTable<?, ?, ResourceItem, ResourceItem, UUID, ?> newLink, ResourceItem parent, ResourceItem child, String value)
-  {
-    ResourceItemXResourceItem ri = (ResourceItemXResourceItem) newLink;
-    ri.setParentResourceItemID(parent);
-    ri.setChildResourceItemID(child);
-    ri.setValue(value);
-  }
+    /**
+     * Archives the entity by setting its active flag to archived.
+     * This method is reactive as it performs a database operation.
+     *
+     * @return A Uni that completes when the archiving is done
+     */
+    @SuppressWarnings("unchecked")
+    public Uni<ResourceItem> archive(Mutiny.StatelessSession session) {
+        IEnterprise<?, ?> enterprise = getEnterpriseID();
+        ActiveFlagSystem activeSystem = com.guicedee.client.IGuiceContext.get(ActiveFlagSystem.class);
+        return activeSystem.getSystemToken(session, enterprise).chain(systemToken -> {
+            return com.guicedee.client.IGuiceContext.get(IActiveFlagService.class)
+                    .getArchivedFlag(session, enterprise, systemToken)
+                    .chain(archivedFlag -> {
+                        setActiveFlagID((IActiveFlag<?, ?>) archivedFlag);
+                        return session.update(this).replaceWith(this);
+                    });
+        });
+    }
 
-  @Override
-  public io.smallrye.mutiny.Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system)
-  {
-    ResourceItemXClassification rxc = (ResourceItemXClassification) linkTable;
-    rxc.setResourceItemID(this);
-    return io.smallrye.mutiny.Uni.createFrom().voidItem();
-  }
+    @Override
+    public Uni<String> getResourceItemDataType() {
+        return Uni.createFrom().item(this.resourceItemDataType);
+    }
 
-  @Override
-  public void configureResourceItemTypeLinkValue(IWarehouseRelationshipTable linkTable, ResourceItem primary, IResourceItemType<?, ?> secondary, IClassification<?, ?> classificationValue, String value, IEnterprise<?, ?> enterprise)
-  {
-    ResourceItemXResourceItemType rix = (ResourceItemXResourceItemType) linkTable;
-    rix.setResourceItemID(primary);
-    rix.setResourceItemTypeID((ResourceItemType) secondary);
-    rix.setClassificationID(classificationValue);
-    rix.setValue(value);
-  }
+    public ResourceItem setResourceItemDataType(@Size(max = 150) String resourceItemDataType) {
+        this.resourceItemDataType = resourceItemDataType;
+        return this;
+    }
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // Fluent JSON document API — store fields/children of a JSON resource item in MongoDB
-  // ───────────────────────────────────────────────────────────────────────────
+    @Override
+    public void configureNewHierarchyItem(
+            IWarehouseRelationshipClassificationTable<?, ?, ResourceItem, ResourceItem, UUID, ?> newLink,
+            ResourceItem parent,
+            ResourceItem child,
+            String value) {
+        ResourceItemXResourceItem ri = (ResourceItemXResourceItem) newLink;
+        ri.setParentResourceItemID(parent);
+        ri.setChildResourceItemID(child);
+        ri.setValue(value);
+    }
 
-  private com.guicedee.activitymaster.fsdm.ResourceItemJsonStore jsonStore()
-  {
-    return IGuiceContext.get(com.guicedee.activitymaster.fsdm.ResourceItemJsonStore.class);
-  }
+    @Override
+    public io.smallrye.mutiny.Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
+        ResourceItemXClassification rxc = (ResourceItemXClassification) linkTable;
+        rxc.setResourceItemID(this);
+        return io.smallrye.mutiny.Uni.createFrom().voidItem();
+    }
 
-  @Override
-  public Uni<Void> storeField(String fieldPath, Object value)
-  {
-    return jsonStore().setField(getId(), fieldPath, value);
-  }
+    @Override
+    public void configureResourceItemTypeLinkValue(
+            IWarehouseRelationshipTable linkTable,
+            ResourceItem primary,
+            IResourceItemType<?, ?> secondary,
+            IClassification<?, ?> classificationValue,
+            String value,
+            IEnterprise<?, ?> enterprise) {
+        ResourceItemXResourceItemType rix = (ResourceItemXResourceItemType) linkTable;
+        rix.setResourceItemID(primary);
+        rix.setResourceItemTypeID((ResourceItemType) secondary);
+        rix.setClassificationID(classificationValue);
+        rix.setValue(value);
+    }
 
-  @Override
-  public Uni<Void> storeFields(java.util.Map<String, ?> fields)
-  {
-    return jsonStore().setFields(getId(), fields);
-  }
+    // ───────────────────────────────────────────────────────────────────────────
+    // Fluent JSON document API — store fields/children of a JSON resource item in MongoDB
+    // ───────────────────────────────────────────────────────────────────────────
 
-  @Override
-  public Uni<Void> removeField(String fieldPath)
-  {
-    return jsonStore().unsetField(getId(), fieldPath);
-  }
+    private com.guicedee.activitymaster.fsdm.ResourceItemJsonStore jsonStore() {
+        return IGuiceContext.get(com.guicedee.activitymaster.fsdm.ResourceItemJsonStore.class);
+    }
 
-  @Override
-  public Uni<Void> addJsonChild(String arrayPath, Object child)
-  {
-    return jsonStore().pushChild(getId(), arrayPath, child);
-  }
+    @Override
+    public Uni<Void> storeField(String fieldPath, Object value) {
+        return jsonStore().setField(getId(), fieldPath, value);
+    }
 
-  @Override
-  public Uni<Void> removeJsonChild(String arrayPath, Object match)
-  {
-    return jsonStore().pullChild(getId(), arrayPath, match);
-  }
+    @Override
+    public Uni<Void> storeFields(java.util.Map<String, ?> fields) {
+        return jsonStore().setFields(getId(), fields);
+    }
 
-  @Override
-  public Uni<io.vertx.core.json.JsonObject> getJson()
-  {
-    return jsonStore().fetchJson(getId());
-  }
+    @Override
+    public Uni<Void> removeField(String fieldPath) {
+        return jsonStore().unsetField(getId(), fieldPath);
+    }
+
+    @Override
+    public Uni<Void> addJsonChild(String arrayPath, Object child) {
+        return jsonStore().pushChild(getId(), arrayPath, child);
+    }
+
+    @Override
+    public Uni<Void> removeJsonChild(String arrayPath, Object match) {
+        return jsonStore().pullChild(getId(), arrayPath, match);
+    }
+
+    @Override
+    public Uni<io.vertx.core.json.JsonObject> getJson() {
+        return jsonStore().fetchJson(getId());
+    }
 }

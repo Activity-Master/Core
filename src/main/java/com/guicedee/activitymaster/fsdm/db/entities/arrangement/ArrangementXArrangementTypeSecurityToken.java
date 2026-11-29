@@ -28,60 +28,51 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementXArrangementTypeSecurityToken
-		extends WarehouseSecurityTable<ArrangementXArrangementTypeSecurityToken, ArrangementXArrangementTypeSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementXArrangementTypeSecurityTokenID")
-	
-	private java.util.UUID id;
-	@JoinColumn(name = "ArrangementXArrangementTypeID",
-	            referencedColumnName = "ArrangementXArrangementTypeID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private ArrangementXArrangementType base;
+        extends WarehouseSecurityTable<
+                ArrangementXArrangementTypeSecurityToken, ArrangementXArrangementTypeSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public String toString()
-	{
-		return "ArrangementXArrangementTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public ArrangementXArrangementTypeSecurityToken setBase(ArrangementXArrangementType base)
-	{
-		this.base = base;
-		return this;
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementXArrangementTypeSecurityTokenID")
+    private java.util.UUID id;
 
-	public ArrangementXArrangementType getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementXArrangementTypeSecurityToken that = (ArrangementXArrangementTypeSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(
+            name = "ArrangementXArrangementTypeID",
+            referencedColumnName = "ArrangementXArrangementTypeID",
+            nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private ArrangementXArrangementType base;
+
+    public String toString() {
+        return "ArrangementXArrangementTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ArrangementXArrangementTypeSecurityToken setBase(ArrangementXArrangementType base) {
+        this.base = base;
+        return this;
+    }
+
+    public ArrangementXArrangementType getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementXArrangementTypeSecurityToken that = (ArrangementXArrangementTypeSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

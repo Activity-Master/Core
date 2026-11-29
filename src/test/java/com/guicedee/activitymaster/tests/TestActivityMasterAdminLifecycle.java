@@ -93,18 +93,24 @@ public class TestActivityMasterAdminLifecycle {
         // createNewEnterprise creates the enterprise record AND installs/registers every system (via the
         // stateless registerSystem path, so stateless-only systems like TimeSystem work); startNewEnterprise
         // then seeds the admin user/token + post-startups. Idempotent: create only when absent, always start.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for Admin Lifecycle Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), ADMIN_USER, ADMIN_PASSWORD))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), ADMIN_USER, ADMIN_PASSWORD))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     // ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -130,11 +136,14 @@ public class TestActivityMasterAdminLifecycle {
      * the {@code Administrators} folder by the enterprise install) into the UUID identity consumed by the
      * access APIs.
      */
-    private Uni<UUID> loginAndResolveAdminIdentity(Mutiny.StatelessSession session, IEnterprise<?, ?> ent, ISystems<?, ?> system) {
+    private Uni<UUID> loginAndResolveAdminIdentity(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> ent, ISystems<?, ?> system) {
         IPasswordsService<?> passwords = IGuiceContext.get(IPasswordsService.class);
-        return passwords.findByUsernameAndPassword(session, ADMIN_USER, ADMIN_PASSWORD, system, true)
+        return passwords
+                .findByUsernameAndPassword(session, ADMIN_USER, ADMIN_PASSWORD, system, true)
                 .invoke(party -> assertNotNull(party, "Admin must authenticate with the correct password"))
-                .chain(party -> new SecurityToken().builder(session)
+                .chain(party -> new SecurityToken()
+                        .builder(session)
                         .withName(ADMIN_USER)
                         .withEnterprise(ent)
                         .inActiveRange()
@@ -153,10 +162,12 @@ public class TestActivityMasterAdminLifecycle {
         @Test
         @Order(1)
         public void testAdminAuthenticatesAndResolvesIdentityToken() {
-            UUID adminIdentity = sessionFactory.withStatelessTransaction(session ->
-                    enterprise(session).chain(ent -> system(session, ent)
-                            .chain(sys -> loginAndResolveAdminIdentity(session, ent, sys)))
-            ).await().atMost(Duration.ofMinutes(2));
+            UUID adminIdentity = sessionFactory
+                    .withStatelessTransaction(session -> enterprise(session)
+                            .chain(ent ->
+                                    system(session, ent).chain(sys -> loginAndResolveAdminIdentity(session, ent, sys))))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
             assertNotNull(adminIdentity, "Logging in as admin must resolve a non-null identity security token");
         }
 
@@ -164,19 +175,24 @@ public class TestActivityMasterAdminLifecycle {
         @Order(2)
         public void testAdminIdentityExpandsToAdministratorsFolder() {
             boolean[] holder = new boolean[1];
-            sessionFactory.withStatelessTransaction(session ->
-                    enterprise(session).chain(ent -> system(session, ent).chain(sys -> {
-                        ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
-                        return sec.getAdministratorsFolder(session, sys).chain(adminFolder ->
-                                loginAndResolveAdminIdentity(session, ent, sys).chain(adminIdentity ->
-                                        sec.getApplicableSecurityTokenIds(session, sys, adminIdentity)
-                                                .invoke(applicable -> {
-                                                    assertFalse(applicable.isEmpty(),
-                                                            "The admin identity must expand to a non-empty applicable set");
-                                                    holder[0] = applicable.contains(((ISecurityToken<?, ?>) adminFolder).getId());
-                                                })));
-                    }))
-            ).await().atMost(Duration.ofMinutes(2));
+            sessionFactory
+                    .withStatelessTransaction(session -> enterprise(session)
+                            .chain(ent -> system(session, ent).chain(sys -> {
+                                ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
+                                return sec.getAdministratorsFolder(session, sys)
+                                        .chain(adminFolder -> loginAndResolveAdminIdentity(session, ent, sys)
+                                                .chain(adminIdentity -> sec.getApplicableSecurityTokenIds(
+                                                                session, sys, adminIdentity)
+                                                        .invoke(applicable -> {
+                                                            assertFalse(
+                                                                    applicable.isEmpty(),
+                                                                    "The admin identity must expand to a non-empty applicable set");
+                                                            holder[0] = applicable.contains(
+                                                                    ((ISecurityToken<?, ?>) adminFolder).getId());
+                                                        })));
+                            })))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
             assertTrue(holder[0], "The admin identity's applicable set must include the 'Administrators' folder token");
         }
     }
@@ -192,29 +208,49 @@ public class TestActivityMasterAdminLifecycle {
         @Order(1)
         public void testAdminCanReadAndWriteSecuredRecordWhileEmptyIdentityCannot() {
             final String runId = Long.toHexString(System.nanoTime());
-            boolean[] access = sessionFactory.withStatelessTransaction(session ->
-                    enterprise(session).chain(ent -> system(session, ent).chain(sys -> {
-                        IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
-                        // Creating the record secures it per-row (default security: Administrators full CRUD).
-                        return cs.create(session, "AdminLc_Record_" + runId, "admin lifecycle secured record",
-                                        EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys)
-                                .chain(record -> {
-                                    IWarehouseCoreTable<?, ?, ?, ?> rec = (IWarehouseCoreTable<?, ?, ?, ?>) record;
-                                    return rec.countDefaultSecurity(session)
-                                            .invoke(count -> assertEquals((long) RESTRICTED_SECURITY_ROWS_PER_RECORD, count,
-                                                    "The created record must carry the secure-by-default (restricted) security matrix"))
-                                            .chain(() -> loginAndResolveAdminIdentity(session, ent, sys))
-                                            .chain(adminIdentity -> rec.canRead(session, sys, adminIdentity)
-                                                    .chain(adminRead -> rec.canWrite(session, sys, adminIdentity)
-                                                            .chain(adminWrite -> rec.canRead(session, sys) // empty identity
-                                                                    .chain(anonRead -> rec.canWrite(session, sys)
-                                                                            .map(anonWrite -> new boolean[]{adminRead, adminWrite, anonRead, anonWrite})))));
-                                });
-                    }))
-            ).await().atMost(Duration.ofMinutes(2));
+            boolean[] access = sessionFactory
+                    .withStatelessTransaction(session -> enterprise(session)
+                            .chain(ent -> system(session, ent).chain(sys -> {
+                                IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
+                                // Creating the record secures it per-row (default security: Administrators full CRUD).
+                                return cs.create(
+                                                session,
+                                                "AdminLc_Record_" + runId,
+                                                "admin lifecycle secured record",
+                                                EnterpriseClassificationDataConcepts.NoClassificationDataConceptName,
+                                                sys)
+                                        .chain(record -> {
+                                            IWarehouseCoreTable<?, ?, ?, ?> rec =
+                                                    (IWarehouseCoreTable<?, ?, ?, ?>) record;
+                                            return rec.countDefaultSecurity(session)
+                                                    .invoke(
+                                                            count -> assertEquals(
+                                                                    (long) RESTRICTED_SECURITY_ROWS_PER_RECORD,
+                                                                    count,
+                                                                    "The created record must carry the secure-by-default (restricted) security matrix"))
+                                                    .chain(() -> loginAndResolveAdminIdentity(session, ent, sys))
+                                                    .chain(adminIdentity -> rec.canRead(session, sys, adminIdentity)
+                                                            .chain(adminRead -> rec.canWrite(
+                                                                            session, sys, adminIdentity)
+                                                                    .chain(adminWrite -> rec.canRead(
+                                                                                    session, sys) // empty identity
+                                                                            .chain(anonRead -> rec.canWrite(
+                                                                                            session, sys)
+                                                                                    .map(anonWrite -> new boolean[] {
+                                                                                        adminRead,
+                                                                                        adminWrite,
+                                                                                        anonRead,
+                                                                                        anonWrite
+                                                                                    })))));
+                                        });
+                            })))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
 
             assertTrue(access[0], "The admin identity must be able to READ a default-secured record");
-            assertTrue(access[1], "The admin identity must be able to WRITE a default-secured record (Administrators grants CRUD)");
+            assertTrue(
+                    access[1],
+                    "The admin identity must be able to WRITE a default-secured record (Administrators grants CRUD)");
             assertFalse(access[2], "An empty identity must NOT be able to read a default-secured record");
             assertFalse(access[3], "An empty identity must NOT be able to write a default-secured record");
         }
@@ -234,31 +270,61 @@ public class TestActivityMasterAdminLifecycle {
             final String name = "AdminLc_EntClassify_" + runId;
             final String value = "ADM-ENT-1";
 
-            Object[] result = sessionFactory.withStatelessTransaction(session ->
-                    enterprise(session).chain(ent -> system(session, ent).chain(sys -> {
-                        IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
-                        return loginAndResolveAdminIdentity(session, ent, sys).chain(adminIdentity ->
-                                cs.create(session, name, "admin enterprise classification", EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys, adminIdentity)
-                                        // Add the join AS the admin — the join row is secured per-row on create.
-                                        .chain(created -> ent.addClassification(session, name, value, sys, adminIdentity))
-                                        .chain(() -> ent.findClassification(session, name, sys, adminIdentity))
-                                        .chain(join -> {
-                                            IWarehouseCoreTable<?, ?, ?, ?> link = (IWarehouseCoreTable<?, ?, ?, ?>) join;
-                                            return link.countDefaultSecurity(session)
-                                                    .chain(secCount -> link.canRead(session, sys, adminIdentity)
-                                                            .chain(canRead -> link.canWrite(session, sys, adminIdentity)
-                                                                    // The admin can also count the join through the security-trimmed read path.
-                                                                    .chain(canWrite -> ent.numberOfClassifications(session, name, value, sys, adminIdentity)
-                                                                            .map(visibleCount -> new Object[]{secCount, canRead, canWrite, visibleCount}))));
-                                        }));
-                    }))
-            ).await().atMost(Duration.ofMinutes(2));
+            Object[] result = sessionFactory
+                    .withStatelessTransaction(session -> enterprise(session)
+                            .chain(ent -> system(session, ent).chain(sys -> {
+                                IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
+                                return loginAndResolveAdminIdentity(session, ent, sys)
+                                        .chain(adminIdentity -> cs.create(
+                                                        session,
+                                                        name,
+                                                        "admin enterprise classification",
+                                                        EnterpriseClassificationDataConcepts
+                                                                .NoClassificationDataConceptName,
+                                                        sys,
+                                                        adminIdentity)
+                                                // Add the join AS the admin — the join row is secured per-row on
+                                                // create.
+                                                .chain(created ->
+                                                        ent.addClassification(session, name, value, sys, adminIdentity))
+                                                .chain(() -> ent.findClassification(session, name, sys, adminIdentity))
+                                                .chain(join -> {
+                                                    IWarehouseCoreTable<?, ?, ?, ?> link =
+                                                            (IWarehouseCoreTable<?, ?, ?, ?>) join;
+                                                    return link.countDefaultSecurity(session)
+                                                            .chain(secCount -> link.canRead(session, sys, adminIdentity)
+                                                                    .chain(canRead -> link.canWrite(
+                                                                                    session, sys, adminIdentity)
+                                                                            // The admin can also count the join through
+                                                                            // the security-trimmed read path.
+                                                                            .chain(canWrite ->
+                                                                                    ent.numberOfClassifications(
+                                                                                                    session,
+                                                                                                    name,
+                                                                                                    value,
+                                                                                                    sys,
+                                                                                                    adminIdentity)
+                                                                                            .map(visibleCount ->
+                                                                                                    new Object[] {
+                                                                                                        secCount,
+                                                                                                        canRead,
+                                                                                                        canWrite,
+                                                                                                        visibleCount
+                                                                                                    }))));
+                                                }));
+                            })))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
 
-            assertEquals((long) RESTRICTED_SECURITY_ROWS_PER_RECORD, (long) (Long) result[0],
+            assertEquals(
+                    (long) RESTRICTED_SECURITY_ROWS_PER_RECORD,
+                    (long) (Long) result[0],
                     "Adding a classification as admin must secure the join row with the secure-by-default (restricted) matrix");
             assertTrue((Boolean) result[1], "The admin identity must be able to READ the secured join row");
             assertTrue((Boolean) result[2], "The admin identity must be able to WRITE the secured join row");
-            assertEquals(1L, (long) (Long) result[3],
+            assertEquals(
+                    1L,
+                    (long) (Long) result[3],
                     "The admin identity must see exactly one active classification join via the security-trimmed count");
         }
 
@@ -269,19 +335,33 @@ public class TestActivityMasterAdminLifecycle {
             final String name = "AdminLc_EntRemove_" + runId;
             final String value = "ADM-ENT-REM-1";
 
-            Long countAfterRemove = sessionFactory.withStatelessTransaction(session ->
-                    enterprise(session).chain(ent -> system(session, ent).chain(sys -> {
-                        IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
-                        return loginAndResolveAdminIdentity(session, ent, sys).chain(adminIdentity ->
-                                cs.create(session, name, "admin enterprise remove classification", EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys, adminIdentity)
-                                        .chain(created -> ent.addClassification(session, name, value, sys, adminIdentity))
-                                        .chain(() -> ent.findClassification(session, name, sys, adminIdentity))
-                                        .chain(join -> ent.removeClassification(session, name, value, sys, adminIdentity))
-                                        .chain(ignored -> ent.numberOfClassifications(session, name, value, sys, adminIdentity)));
-                    }))
-            ).await().atMost(Duration.ofMinutes(2));
+            Long countAfterRemove = sessionFactory
+                    .withStatelessTransaction(session -> enterprise(session)
+                            .chain(ent -> system(session, ent).chain(sys -> {
+                                IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
+                                return loginAndResolveAdminIdentity(session, ent, sys)
+                                        .chain(adminIdentity -> cs.create(
+                                                        session,
+                                                        name,
+                                                        "admin enterprise remove classification",
+                                                        EnterpriseClassificationDataConcepts
+                                                                .NoClassificationDataConceptName,
+                                                        sys,
+                                                        adminIdentity)
+                                                .chain(created ->
+                                                        ent.addClassification(session, name, value, sys, adminIdentity))
+                                                .chain(() -> ent.findClassification(session, name, sys, adminIdentity))
+                                                .chain(join -> ent.removeClassification(
+                                                        session, name, value, sys, adminIdentity))
+                                                .chain(ignored -> ent.numberOfClassifications(
+                                                        session, name, value, sys, adminIdentity)));
+                            })))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
 
-            assertEquals(0L, countAfterRemove,
+            assertEquals(
+                    0L,
+                    countAfterRemove,
                     "After removeClassification as admin, the admin must see 0 active enterprise joins for the value");
         }
 
@@ -292,24 +372,37 @@ public class TestActivityMasterAdminLifecycle {
             final String name = "AdminLc_ActiveArchive_" + runId;
             final String value = "ADM-AF-ARC-1";
 
-            Long countAfterArchive = sessionFactory.withStatelessTransaction(session ->
-                    enterprise(session).chain(ent -> system(session, ent).chain(sys -> {
-                        IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
-                        IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
-                        return afs.getActiveFlag(session, ent).chain(activeObj -> {
-                            IActiveFlag<?, ?> active = (IActiveFlag<?, ?>) activeObj;
-                            return loginAndResolveAdminIdentity(session, ent, sys).chain(adminIdentity ->
-                                    cs.create(session, name, "admin activeflag archive classification", EnterpriseClassificationDataConcepts.NoClassificationDataConceptName, sys, adminIdentity)
-                                            .chain(created -> active.addClassification(session, name, value, sys, adminIdentity))
-                                            .chain(join -> active.archiveClassification(session, name, value, sys, adminIdentity))
-                                            .chain(ignored -> active.numberOfClassifications(session, name, value, sys, adminIdentity)));
-                        });
-                    }))
-            ).await().atMost(Duration.ofMinutes(2));
+            Long countAfterArchive = sessionFactory
+                    .withStatelessTransaction(session -> enterprise(session)
+                            .chain(ent -> system(session, ent).chain(sys -> {
+                                IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
+                                IActiveFlagService<?> afs = IGuiceContext.get(IActiveFlagService.class);
+                                return afs.getActiveFlag(session, ent).chain(activeObj -> {
+                                    IActiveFlag<?, ?> active = (IActiveFlag<?, ?>) activeObj;
+                                    return loginAndResolveAdminIdentity(session, ent, sys)
+                                            .chain(adminIdentity -> cs.create(
+                                                            session,
+                                                            name,
+                                                            "admin activeflag archive classification",
+                                                            EnterpriseClassificationDataConcepts
+                                                                    .NoClassificationDataConceptName,
+                                                            sys,
+                                                            adminIdentity)
+                                                    .chain(created -> active.addClassification(
+                                                            session, name, value, sys, adminIdentity))
+                                                    .chain(join -> active.archiveClassification(
+                                                            session, name, value, sys, adminIdentity))
+                                                    .chain(ignored -> active.numberOfClassifications(
+                                                            session, name, value, sys, adminIdentity)));
+                                });
+                            })))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
 
-            assertEquals(0L, countAfterArchive,
+            assertEquals(
+                    0L,
+                    countAfterArchive,
                     "After archiveClassification as admin, the admin must see 0 active ActiveFlag joins for the value");
         }
     }
 }
-

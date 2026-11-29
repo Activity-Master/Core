@@ -14,7 +14,6 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -29,53 +28,45 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClassificationXClassificationSecurityToken
-        extends WarehouseSecurityTable<ClassificationXClassificationSecurityToken, ClassificationXClassificationSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                ClassificationXClassificationSecurityToken,
+                ClassificationXClassificationSecurityTokenQueryBuilder,
+                UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ClassificationXClassificationSecurityTokenID")
-
+    @Column(nullable = false, name = "ClassificationXClassificationSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ClassificationXClassificationID",
+    @JoinColumn(
+            name = "ClassificationXClassificationID",
             referencedColumnName = "ClassificationXClassificationID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ClassificationXClassification base;
 
-    public String toString()
-    {
+    public String toString() {
         return "ClassificationXClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public ClassificationXClassificationSecurityToken setBase(ClassificationXClassification base)
-    {
+    public ClassificationXClassificationSecurityToken setBase(ClassificationXClassification base) {
         this.base = base;
         return this;
     }
 
-
-    public ClassificationXClassification getBase()
-    {
+    public ClassificationXClassification getBase() {
         return base;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ClassificationXClassificationSecurityToken that = (ClassificationXClassificationSecurityToken) o;
@@ -83,8 +74,7 @@ public class ClassificationXClassificationSecurityToken
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hashCode(getId());
     }
 }

@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.abstraction.builders;
 
 import com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderClassifications;
@@ -9,7 +8,6 @@ import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseCoreTable;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * @param <P>
  * @param <S>
@@ -18,14 +16,11 @@ import java.util.UUID;
  * @since 01 May 2017
  */
 public abstract class QueryBuilderRelationshipClassification<
-		P extends WarehouseCoreTable<P, ?, ?,?>,
-		S extends WarehouseCoreTable<S, ?, ?,?>,
-		J extends QueryBuilderRelationshipClassification<P, S, J, E, I,QS>,
-		E extends WarehouseClassificationRelationshipTable<P, S, E, J, I,?>,
-		I extends java.util.UUID,
-		QS extends QueryBuilderSecurities<QS,?,I>>
-		extends QueryBuilderRelationship<P, S, J, E, I,QS>
-		implements IQueryBuilderRelationships<J, E, P, S, I>,
-		           IQueryBuilderClassifications<J, E, I>
-{
-}
+                P extends WarehouseCoreTable<P, ?, ?, ?>,
+                S extends WarehouseCoreTable<S, ?, ?, ?>,
+                J extends QueryBuilderRelationshipClassification<P, S, J, E, I, QS>,
+                E extends WarehouseClassificationRelationshipTable<P, S, E, J, I, ?>,
+                I extends java.util.UUID,
+                QS extends QueryBuilderSecurities<QS, ?, I>>
+        extends QueryBuilderRelationship<P, S, J, E, I, QS>
+        implements IQueryBuilderRelationships<J, E, P, S, I>, IQueryBuilderClassifications<J, E, I> {}

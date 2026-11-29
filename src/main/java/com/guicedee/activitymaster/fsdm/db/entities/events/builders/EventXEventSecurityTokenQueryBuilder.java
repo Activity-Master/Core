@@ -8,11 +8,9 @@ import jakarta.persistence.metamodel.Attribute;
 import java.util.UUID;
 
 public class EventXEventSecurityTokenQueryBuilder
-		extends QueryBuilderSecurities<EventXEventSecurityTokenQueryBuilder, EventXEventSecurityToken, UUID>
-{
-	@Override
-	protected Attribute getMyAttribute()
-	{
-		return EventXEventSecurityToken_.base;
-	}
+        extends QueryBuilderSecurities<EventXEventSecurityTokenQueryBuilder, EventXEventSecurityToken, UUID> {
+    @Override
+    protected Attribute getMyAttribute() {
+        return EventXEventSecurityToken_.base;
+    }
 }

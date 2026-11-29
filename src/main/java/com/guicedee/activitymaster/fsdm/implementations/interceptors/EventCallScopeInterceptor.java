@@ -15,26 +15,21 @@ import org.aopalliance.intercept.MethodInvocation;
  * <p>This interceptor enters the call scope if one is not already present,
  * ensuring that event-related properties can be stored and propagated.</p>
  */
-public class EventCallScopeInterceptor implements MethodInterceptor
-{
+public class EventCallScopeInterceptor implements MethodInterceptor {
     @Inject
     private CallScoper callScoper;
 
     @Override
-    public Object invoke(MethodInvocation invocation) throws Throwable
-    {
+    public Object invoke(MethodInvocation invocation) throws Throwable {
         boolean startedHere = false;
-        if (!callScoper.isStartedScope())
-        {
+        if (!callScoper.isStartedScope()) {
             callScoper.enter();
             startedHere = true;
         }
 
-        try
-        {
+        try {
             CallScopeProperties csp = IGuiceContext.get(CallScopeProperties.class);
-            if (csp.getSource() == CallScopeSource.Unknown)
-            {
+            if (csp.getSource() == CallScopeSource.Unknown) {
                 csp.setSource(CallScopeSource.Event);
             }
 
@@ -46,11 +41,8 @@ public class EventCallScopeInterceptor implements MethodInterceptor
             // captured the current scope values.
             // So we can safely exit here if it's a Uni, as the snapshot is already taken.
             return result;
-        }
-        finally
-        {
-            if (startedHere)
-            {
+        } finally {
+            if (startedHere) {
                 callScoper.exit();
             }
         }

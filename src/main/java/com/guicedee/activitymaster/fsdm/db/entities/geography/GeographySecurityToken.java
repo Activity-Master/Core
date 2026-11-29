@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.geography;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -22,80 +21,64 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Geography", name = "GeographySecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class GeographySecurityToken
-		extends WarehouseSecurityTable<GeographySecurityToken, GeographySecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "GeographySecurityTokenID")
-	
-	private java.util.UUID id;
-	@JoinColumn(name = "GeographyID",
-	            referencedColumnName = "GeographyID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Geography base;
+        extends WarehouseSecurityTable<GeographySecurityToken, GeographySecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public String toString()
-	{
-		return "GeographySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public Geography getBase()
-	{
-		return this.base;
-	}
-	
-	public GeographySecurityToken setBase(Geography base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof GeographySecurityToken))
-		{
-			return false;
-		}
-		final GeographySecurityToken other = (GeographySecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof GeographySecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @Id
+    @Column(nullable = false, name = "GeographySecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(name = "GeographyID", referencedColumnName = "GeographyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Geography base;
+
+    public String toString() {
+        return "GeographySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public Geography getBase() {
+        return this.base;
+    }
+
+    public GeographySecurityToken setBase(Geography base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof GeographySecurityToken)) {
+            return false;
+        }
+        final GeographySecurityToken other = (GeographySecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof GeographySecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

@@ -26,96 +26,78 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "ActiveFlagXClassification",
-       schema = "dbo")
+@Table(name = "ActiveFlagXClassification", schema = "dbo")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ActiveFlagXClassification
-		extends WarehouseClassificationRelationshipTable<
-                                ActiveFlag,
-                                Classification,
-                                ActiveFlagXClassification,
-                                ActiveFlagXClassificationQueryBuilder,
-                                UUID,
-                                ActiveFlagXClassificationSecurityToken>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ActiveFlagXClassificationID")
-	
-	private java.util.UUID id;
-	
+        extends WarehouseClassificationRelationshipTable<
+                ActiveFlag,
+                Classification,
+                ActiveFlagXClassification,
+                ActiveFlagXClassificationQueryBuilder,
+                UUID,
+                ActiveFlagXClassificationSecurityToken>
+        implements Serializable {
 
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<ActiveFlagXClassificationSecurityToken> securities;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@Override
-	public void configureSecurityEntity(ActiveFlagXClassificationSecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @Id
+    @Column(nullable = false, name = "ActiveFlagXClassificationID")
+    private java.util.UUID id;
 
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ActiveFlagXClassificationSecurityToken> securities;
 
+    @Override
+    public void configureSecurityEntity(ActiveFlagXClassificationSecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
 
-	public ActiveFlagXClassification setSecurities(List<ActiveFlagXClassificationSecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
+    public ActiveFlagXClassification setSecurities(List<ActiveFlagXClassificationSecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
 
-	@Override
-	public ActiveFlag getPrimary()
-	{
-		return getActiveFlagID();
-	}
+    @Override
+    public ActiveFlag getPrimary() {
+        return getActiveFlagID();
+    }
 
-	@Override
-	public Classification getSecondary()
-	{
-		return getClassificationID();
-	}
+    @Override
+    public Classification getSecondary() {
+        return getClassificationID();
+    }
 
-	
-	public List<ActiveFlagXClassificationSecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ActiveFlagXClassification that = (ActiveFlagXClassification) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    public List<ActiveFlagXClassificationSecurityToken> getSecurities() {
+        return securities;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ActiveFlagXClassification that = (ActiveFlagXClassification) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

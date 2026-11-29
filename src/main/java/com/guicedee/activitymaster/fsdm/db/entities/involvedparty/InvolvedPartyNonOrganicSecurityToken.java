@@ -12,7 +12,6 @@ import lombok.Setter;
 import java.io.Serial;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -21,62 +20,51 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyNonOrganicSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyNonOrganicSecurityToken
-        extends WarehouseSecurityTable<InvolvedPartyNonOrganicSecurityToken, InvolvedPartyNonOrganicSecurityTokenQueryBuilder, UUID>
-{
+        extends WarehouseSecurityTable<
+                InvolvedPartyNonOrganicSecurityToken, InvolvedPartyNonOrganicSecurityTokenQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyNonOrganicSecurityTokenID")
-
+    @Column(nullable = false, name = "InvolvedPartyNonOrganicSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "InvolvedPartyNonOrganicID",
+    @JoinColumn(
+            name = "InvolvedPartyNonOrganicID",
             referencedColumnName = "InvolvedPartyNonOrganicID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedPartyNonOrganic base;
 
-    public String toString()
-    {
+    public String toString() {
         return "InvolvedPartyNonOrganicSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public InvolvedPartyNonOrganic getBase()
-    {
+    public InvolvedPartyNonOrganic getBase() {
         return this.base;
     }
 
-    public InvolvedPartyNonOrganicSecurityToken setBase(InvolvedPartyNonOrganic base)
-    {
+    public InvolvedPartyNonOrganicSecurityToken setBase(InvolvedPartyNonOrganic base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof InvolvedPartyNonOrganicSecurityToken))
-        {
+        if (!(o instanceof InvolvedPartyNonOrganicSecurityToken)) {
             return false;
         }
         final InvolvedPartyNonOrganicSecurityToken other = (InvolvedPartyNonOrganicSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -84,13 +72,11 @@ public class InvolvedPartyNonOrganicSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof InvolvedPartyNonOrganicSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

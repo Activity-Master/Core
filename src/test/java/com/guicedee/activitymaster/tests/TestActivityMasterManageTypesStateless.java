@@ -58,18 +58,24 @@ public class TestActivityMasterManageTypesStateless {
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin + post-startups. Idempotent: create only when absent, always start.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for stateless IManage *Types tests");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "adminadmin!@"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(3));
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 
     private Uni<ISystems<?, ?>> activityMaster(Mutiny.StatelessSession session) {
@@ -86,16 +92,23 @@ public class TestActivityMasterManageTypesStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlT_ProdType_" + hex;
         final String prodName = "SlT_Prod_" + hex;
-        Object[] r = sessionFactory.<Object[]>withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> ps.createProductType(session, typeName, typeName, sys)
-                        // createProduct auto-links the product type (NoClassification, "").
-                        .chain(pt -> ps.createProduct(session, typeName, prodName, "d", "c", sys))
-                        .chain(prod -> ((IProduct<?, ?>) prod).numberOfProductTypes(session, NO_CLASS, typeName, sys)
-                                .chain(n1 -> ((IProduct<?, ?>) prod).hasProductTypes(session, NO_CLASS, typeName, sys)
-                                        .chain(has -> ((IProduct<?, ?>) prod).addOrReuseProductTypes(session, typeName, NO_CLASS, "", "", sys)
-                                                .chain(x -> ((IProduct<?, ?>) prod).numberOfProductTypes(session, NO_CLASS, typeName, sys)
-                                                        .map(n2 -> new Object[]{n1, has, n2})))))))
-                .await().atMost(Duration.ofMinutes(2));
+        Object[] r = sessionFactory
+                .<Object[]>withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> ps.createProductType(session, typeName, typeName, sys)
+                                // createProduct auto-links the product type (NoClassification, "").
+                                .chain(pt -> ps.createProduct(session, typeName, prodName, "d", "c", sys))
+                                .chain(prod -> ((IProduct<?, ?>) prod)
+                                        .numberOfProductTypes(session, NO_CLASS, typeName, sys)
+                                        .chain(n1 -> ((IProduct<?, ?>) prod)
+                                                .hasProductTypes(session, NO_CLASS, typeName, sys)
+                                                .chain(has -> ((IProduct<?, ?>) prod)
+                                                        .addOrReuseProductTypes(
+                                                                session, typeName, NO_CLASS, "", "", sys)
+                                                        .chain(x -> ((IProduct<?, ?>) prod)
+                                                                .numberOfProductTypes(session, NO_CLASS, typeName, sys)
+                                                                .map(n2 -> new Object[] {n1, has, n2})))))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertEquals(1L, r[0], "createProduct linked the product type (numberOfProductTypes == 1)");
         assertEquals(Boolean.TRUE, r[1], "hasProductTypes stateless must be true");
         assertEquals(1L, r[2], "addOrReuseProductTypes stateless is idempotent (count stays 1)");
@@ -107,17 +120,26 @@ public class TestActivityMasterManageTypesStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlT_RuleType_" + hex;
         final String ruleName = "SlT_Rule_" + hex;
-        Object[] r = sessionFactory.<Object[]>withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> rs.createRulesType(session, typeName, sys)
-                        // createRules does NOT link a type — exercise the raw add*Types explicitly.
-                        .chain(rt -> rs.createRules(session, typeName, ruleName, "d", sys))
-                        .chain(rule -> ((IRules<?, ?>) rule).addRuleTypes(session, typeName, "", NO_CLASS, sys)
-                                .chain(x -> ((IRules<?, ?>) rule).numberOfRuleTypes(session, NO_CLASS, typeName, sys)
-                                        .chain(n1 -> ((IRules<?, ?>) rule).hasRuleTypes(session, NO_CLASS, typeName, sys)
-                                                .chain(has -> ((IRules<?, ?>) rule).addOrReuseRuleTypes(session, typeName, NO_CLASS, "", "", sys)
-                                                        .chain(y -> ((IRules<?, ?>) rule).numberOfRuleTypes(session, NO_CLASS, typeName, sys)
-                                                                .map(n2 -> new Object[]{n1, has, n2}))))))))
-                .await().atMost(Duration.ofMinutes(2));
+        Object[] r = sessionFactory
+                .<Object[]>withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> rs.createRulesType(session, typeName, sys)
+                                // createRules does NOT link a type — exercise the raw add*Types explicitly.
+                                .chain(rt -> rs.createRules(session, typeName, ruleName, "d", sys))
+                                .chain(rule -> ((IRules<?, ?>) rule)
+                                        .addRuleTypes(session, typeName, "", NO_CLASS, sys)
+                                        .chain(x -> ((IRules<?, ?>) rule)
+                                                .numberOfRuleTypes(session, NO_CLASS, typeName, sys)
+                                                .chain(n1 -> ((IRules<?, ?>) rule)
+                                                        .hasRuleTypes(session, NO_CLASS, typeName, sys)
+                                                        .chain(has -> ((IRules<?, ?>) rule)
+                                                                .addOrReuseRuleTypes(
+                                                                        session, typeName, NO_CLASS, "", "", sys)
+                                                                .chain(y -> ((IRules<?, ?>) rule)
+                                                                        .numberOfRuleTypes(
+                                                                                session, NO_CLASS, typeName, sys)
+                                                                        .map(n2 -> new Object[] {n1, has, n2}))))))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertEquals(1L, r[0], "addRuleTypes stateless linked the rule type (numberOfRuleTypes == 1)");
         assertEquals(Boolean.TRUE, r[1], "hasRuleTypes stateless must be true");
         assertEquals(1L, r[2], "addOrReuseRuleTypes stateless is idempotent (count stays 1)");
@@ -128,16 +150,25 @@ public class TestActivityMasterManageTypesStateless {
         IResourceItemService<?> ris = IGuiceContext.get(IResourceItemService.class);
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlT_ResType_" + hex;
-        Object[] r = sessionFactory.<Object[]>withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> ris.createType(session, typeName, typeName, sys)
-                        // the stateless resource-item create now links its resource-item type (matches managed).
-                        .chain(rt -> ris.create(session, typeName, "dval", (byte[]) null, sys))
-                        .chain(item -> ((IResourceItem<?, ?>) item).numberOfResourceItemTypes(session, NO_CLASS, typeName, sys)
-                                .chain(n1 -> ((IResourceItem<?, ?>) item).hasResourceItemTypes(session, NO_CLASS, typeName, sys)
-                                        .chain(has -> ((IResourceItem<?, ?>) item).addOrReuseResourceItemTypes(session, typeName, NO_CLASS, "", "", sys)
-                                                .chain(y -> ((IResourceItem<?, ?>) item).numberOfResourceItemTypes(session, NO_CLASS, typeName, sys)
-                                                        .map(n2 -> new Object[]{n1, has, n2})))))))
-                .await().atMost(Duration.ofMinutes(2));
+        Object[] r = sessionFactory
+                .<Object[]>withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> ris.createType(session, typeName, typeName, sys)
+                                // the stateless resource-item create now links its resource-item type (matches
+                                // managed).
+                                .chain(rt -> ris.create(session, typeName, "dval", (byte[]) null, sys))
+                                .chain(item -> ((IResourceItem<?, ?>) item)
+                                        .numberOfResourceItemTypes(session, NO_CLASS, typeName, sys)
+                                        .chain(n1 -> ((IResourceItem<?, ?>) item)
+                                                .hasResourceItemTypes(session, NO_CLASS, typeName, sys)
+                                                .chain(has -> ((IResourceItem<?, ?>) item)
+                                                        .addOrReuseResourceItemTypes(
+                                                                session, typeName, NO_CLASS, "", "", sys)
+                                                        .chain(y -> ((IResourceItem<?, ?>) item)
+                                                                .numberOfResourceItemTypes(
+                                                                        session, NO_CLASS, typeName, sys)
+                                                                .map(n2 -> new Object[] {n1, has, n2})))))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertEquals(1L, r[0], "stateless resource-item create linked the type (numberOfResourceItemTypes == 1)");
         assertEquals(Boolean.TRUE, r[1], "hasResourceItemTypes stateless must be true");
         assertEquals(1L, r[2], "addOrReuseResourceItemTypes stateless is idempotent (count stays 1)");
@@ -148,16 +179,22 @@ public class TestActivityMasterManageTypesStateless {
         IEventService<?> ev = IGuiceContext.get(IEventService.class);
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlT_EventType_" + hex;
-        Object[] r = sessionFactory.<Object[]>withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> ev.createEventType(session, typeName, sys)
-                        // createEvent auto-links the event type (NoClassification, "").
-                        .chain(et -> ev.createEvent(session, typeName, sys))
-                        .chain(event -> ((IEvent<?, ?>) event).numberOfEventTypes(session, NO_CLASS, typeName, sys)
-                                .chain(n1 -> ((IEvent<?, ?>) event).hasEventTypes(session, NO_CLASS, typeName, sys)
-                                        .chain(has -> ((IEvent<?, ?>) event).addOrReuseEventTypes(session, typeName, NO_CLASS, "", "", sys)
-                                                .chain(x -> ((IEvent<?, ?>) event).numberOfEventTypes(session, NO_CLASS, typeName, sys)
-                                                        .map(n2 -> new Object[]{n1, has, n2})))))))
-                .await().atMost(Duration.ofMinutes(2));
+        Object[] r = sessionFactory
+                .<Object[]>withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> ev.createEventType(session, typeName, sys)
+                                // createEvent auto-links the event type (NoClassification, "").
+                                .chain(et -> ev.createEvent(session, typeName, sys))
+                                .chain(event -> ((IEvent<?, ?>) event)
+                                        .numberOfEventTypes(session, NO_CLASS, typeName, sys)
+                                        .chain(n1 -> ((IEvent<?, ?>) event)
+                                                .hasEventTypes(session, NO_CLASS, typeName, sys)
+                                                .chain(has -> ((IEvent<?, ?>) event)
+                                                        .addOrReuseEventTypes(session, typeName, NO_CLASS, "", "", sys)
+                                                        .chain(x -> ((IEvent<?, ?>) event)
+                                                                .numberOfEventTypes(session, NO_CLASS, typeName, sys)
+                                                                .map(n2 -> new Object[] {n1, has, n2})))))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertEquals(1L, r[0], "createEvent linked the event type (numberOfEventTypes == 1)");
         assertEquals(Boolean.TRUE, r[1], "hasEventTypes stateless must be true");
         assertEquals(1L, r[2], "addOrReuseEventTypes stateless is idempotent (count stays 1)");
@@ -168,16 +205,28 @@ public class TestActivityMasterManageTypesStateless {
         IArrangementsService<?> ars = IGuiceContext.get(IArrangementsService.class);
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlT_ArrType_" + hex;
-        Object[] r = sessionFactory.<Object[]>withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> ars.createArrangementType(session, typeName, sys)
-                        // ars.create auto-links the arrangement type (NoClassification, "").
-                        .chain(at -> ars.create(session, typeName, UUID.randomUUID(), NO_CLASS, "", sys)
-                                .chain(arr -> ((IArrangement<?, ?>) arr).numberOfArrangementTypes(session, NO_CLASS, typeName, "", sys)
-                                        .chain(n1 -> ((IArrangement<?, ?>) arr).hasArrangementTypes(session, NO_CLASS, typeName, "", sys)
-                                                .chain(has -> ((IArrangement<?, ?>) arr).addOrReuseArrangementType(session, NO_CLASS, (IArrangementType<?, ?>) at, "", sys)
-                                                        .chain(x -> ((IArrangement<?, ?>) arr).numberOfArrangementTypes(session, NO_CLASS, typeName, "", sys)
-                                                                .map(n2 -> new Object[]{n1, has, n2}))))))))
-                .await().atMost(Duration.ofMinutes(2));
+        Object[] r = sessionFactory
+                .<Object[]>withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> ars.createArrangementType(session, typeName, sys)
+                                // ars.create auto-links the arrangement type (NoClassification, "").
+                                .chain(at -> ars.create(session, typeName, UUID.randomUUID(), NO_CLASS, "", sys)
+                                        .chain(arr -> ((IArrangement<?, ?>) arr)
+                                                .numberOfArrangementTypes(session, NO_CLASS, typeName, "", sys)
+                                                .chain(n1 -> ((IArrangement<?, ?>) arr)
+                                                        .hasArrangementTypes(session, NO_CLASS, typeName, "", sys)
+                                                        .chain(has -> ((IArrangement<?, ?>) arr)
+                                                                .addOrReuseArrangementType(
+                                                                        session,
+                                                                        NO_CLASS,
+                                                                        (IArrangementType<?, ?>) at,
+                                                                        "",
+                                                                        sys)
+                                                                .chain(x -> ((IArrangement<?, ?>) arr)
+                                                                        .numberOfArrangementTypes(
+                                                                                session, NO_CLASS, typeName, "", sys)
+                                                                        .map(n2 -> new Object[] {n1, has, n2}))))))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertEquals(1L, r[0], "ars.create linked the arrangement type (numberOfArrangementTypes == 1)");
         assertEquals(Boolean.TRUE, r[1], "hasArrangementTypes stateless must be true");
         assertEquals(1L, r[2], "addOrReuseArrangementType stateless is idempotent (count stays 1)");
@@ -196,13 +245,17 @@ public class TestActivityMasterManageTypesStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlT_PrinterType_" + hex;
         final String printerName = "Printer_" + hex;
-        Object[] r = sessionFactory.<Object[]>withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> ris.createType(session, typeName, typeName, sys)
-                        // The user's exact signature: create(session, type, value, system, identityToken) — no byte[].
-                        .chain(t -> ris.create(session, typeName, printerName, sys))
-                        .chain(item -> ((IResourceItem<?, ?>) item).numberOfResourceItemTypes(session, NO_CLASS, typeName, sys)
-                                .map(n -> new Object[]{item.getId(), n}))))
-                .await().atMost(Duration.ofMinutes(2));
+        Object[] r = sessionFactory
+                .<Object[]>withStatelessTransaction(session -> activityMaster(session)
+                        .chain(sys -> ris.createType(session, typeName, typeName, sys)
+                                // The user's exact signature: create(session, type, value, system, identityToken) — no
+                                // byte[].
+                                .chain(t -> ris.create(session, typeName, printerName, sys))
+                                .chain(item -> ((IResourceItem<?, ?>) item)
+                                        .numberOfResourceItemTypes(session, NO_CLASS, typeName, sys)
+                                        .map(n -> new Object[] {item.getId(), n}))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertNotNull(r[0], "stateless no-data create must persist the resource item");
         assertEquals(1L, r[1], "stateless no-data create must link the resource-item type (was previously skipped)");
     }
@@ -226,8 +279,8 @@ public class TestActivityMasterManageTypesStateless {
         final byte[] data1 = "initial".getBytes();
         final byte[] data2 = "updated".getBytes();
 
-        sessionFactory.withStatelessTransaction(session -> activityMaster(session)
-                .chain(sys -> {
+        sessionFactory
+                .withStatelessTransaction(session -> activityMaster(session).chain(sys -> {
                     // 1. Test createType(StatelessSession, String, String, ISystems, UUID...)
                     // Also verifies the fix where description was ignored.
                     return ris.createType(session, typeName, desc, sys)
@@ -262,7 +315,9 @@ public class TestActivityMasterManageTypesStateless {
                                 // Data check in stateless is typically deep, but if it didn't fail it's a good sign.
                                 // We've verified the code paths are reachable and functional.
                             });
-                })).await().atMost(Duration.ofMinutes(2));
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
     /**
@@ -282,7 +337,8 @@ public class TestActivityMasterManageTypesStateless {
         final String expectedName = target.getSystemName();
 
         Uni<ISystems<?, ?>> uni = sessionFactory.withStatelessTransaction(session -> {
-            return IGuiceContext.get(IEnterpriseService.class).getEnterprise(session, TestEnterprise.name())
+            return IGuiceContext.get(IEnterpriseService.class)
+                    .getEnterprise(session, TestEnterprise.name())
                     .chain(ent -> {
                         Uni<ISystems<?, ?>> reg = target.registerSystem(session, (IEnterprise<?, ?>) ent);
                         return reg;
@@ -291,11 +347,9 @@ public class TestActivityMasterManageTypesStateless {
         ISystems<?, ?> result = uni.await().atMost(Duration.ofMinutes(2));
 
         assertNotNull(result, "registerSystem(StatelessSession) must return a non-null ISystems");
-        assertEquals(expectedName, result.getName(),
+        assertEquals(
+                expectedName,
+                result.getName(),
                 "registerSystem(StatelessSession) must return the ISystems row for the expected system");
     }
 }
-
-
-
-

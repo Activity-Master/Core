@@ -19,33 +19,53 @@ import static com.guicedee.activitymaster.fsdm.SystemsService.*;
 
 @SortedUpdate(sortOrder = 0, taskCount = 6)
 @Log4j2
-public class ProductsBaseSetup implements ISystemUpdate
-{
-	@Inject
-	private IClassificationService<?> service;
+public class ProductsBaseSetup implements ISystemUpdate {
+    @Inject
+    private IClassificationService<?> service;
 
-	/** Stateless twin of {@link #update(Mutiny.StatelessSession, IEnterprise)}. */
-	@Override
-	public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?,?> enterprise)
-	{
-		log.info("Starting sequential creation of product classifications (stateless)");
+    /** Stateless twin of {@link #update(Mutiny.StatelessSession, IEnterprise)}. */
+    @Override
+    public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+        log.info("Starting sequential creation of product classifications (stateless)");
 
-		ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
+        ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
 
-		return systemsService.findSystem(session, enterprise, ActivityMasterSystemName)
-			.chain(activityMasterSystem -> {
-				return service.create(session, ProductClassifications.Products, activityMasterSystem)
-					.chain(baseClassification -> {
-						log.info("Creating product classifications sequentially (stateless)");
+        return systemsService
+                .findSystem(session, enterprise, ActivityMasterSystemName)
+                .chain(activityMasterSystem -> {
+                    return service.create(session, ProductClassifications.Products, activityMasterSystem)
+                            .chain(baseClassification -> {
+                                log.info("Creating product classifications sequentially (stateless)");
 
-						return service.create(session, ProductClassifications.ProductGroup, activityMasterSystem, ProductClassifications.Products)
-							.chain(() -> service.create(session, ProductClassifications.ProductTypeName, activityMasterSystem, ProductClassifications.ProductGroup))
-							.chain(() -> service.create(session, ProductClassifications.ProductPremiumType, activityMasterSystem, ProductClassifications.ProductGroup))
-							.chain(() -> service.create(session, ProductClassifications.ProductBaseCost, activityMasterSystem, ProductClassifications.ProductGroup))
-							.onFailure().invoke(error -> log.error("Error creating product classifications (stateless): {}", error.getMessage(), error))
-							.invoke(() -> logProgress("Products System", "Loaded Product Classifications...", 5))
-							.map(result -> true);
-					});
-			});
-	}
+                                return service.create(
+                                                session,
+                                                ProductClassifications.ProductGroup,
+                                                activityMasterSystem,
+                                                ProductClassifications.Products)
+                                        .chain(() -> service.create(
+                                                session,
+                                                ProductClassifications.ProductTypeName,
+                                                activityMasterSystem,
+                                                ProductClassifications.ProductGroup))
+                                        .chain(() -> service.create(
+                                                session,
+                                                ProductClassifications.ProductPremiumType,
+                                                activityMasterSystem,
+                                                ProductClassifications.ProductGroup))
+                                        .chain(() -> service.create(
+                                                session,
+                                                ProductClassifications.ProductBaseCost,
+                                                activityMasterSystem,
+                                                ProductClassifications.ProductGroup))
+                                        .onFailure()
+                                        .invoke(error -> log.error(
+                                                "Error creating product classifications (stateless): {}",
+                                                error.getMessage(),
+                                                error))
+                                        .invoke(() ->
+                                                logProgress("Products System", "Loaded Product Classifications...", 5))
+                                        .map(result -> true);
+                            });
+                });
+    }
 }

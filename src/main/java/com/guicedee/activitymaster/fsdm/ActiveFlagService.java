@@ -27,7 +27,6 @@ package com.guicedee.activitymaster.fsdm;
  * <p>
  * See ReactivityMigrationGuide.md for more details on these rules.
  */
-
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.IActiveFlagService;
 import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag;
@@ -51,8 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Log4j2
 @Singleton
-public class ActiveFlagService
-        implements IActiveFlagService<ActiveFlagService> {
+public class ActiveFlagService implements IActiveFlagService<ActiveFlagService> {
     // Local cache: key = enterpriseId + '|' + flagName, value = ActiveFlag UUID
     private final Map<String, UUID> flagKeyToId = new ConcurrentHashMap<>();
 
@@ -62,35 +60,39 @@ public class ActiveFlagService
     }
 
     @Override
-    public Uni<UUID> resolveActiveFlagIdByName(Mutiny.StatelessSession session, IEnterprise<?, ?> enterpriseId, String flagName) {
-        return NameIdCache
-                .getActiveFlagId(session, enterpriseId.getId(), flagName, (sess, name) -> {
-                                     return new ActiveFlag()
-                                             .builder(sess)
-                                             .withName(flagName)
-                                             .withEnterprise(enterpriseId)
-                                             .inActiveRange(enterpriseId)
-                                             .get()
-                                             .chain(flag -> {
-                                                 return Uni.createFrom().item(flag.getId());
-                                             });
-                                 }
-                );
+    public Uni<UUID> resolveActiveFlagIdByName(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterpriseId, String flagName) {
+        return NameIdCache.getActiveFlagId(session, enterpriseId.getId(), flagName, (sess, name) -> {
+            return new ActiveFlag()
+                    .builder(sess)
+                    .withName(flagName)
+                    .withEnterprise(enterpriseId)
+                    .inActiveRange(enterpriseId)
+                    .get()
+                    .chain(flag -> {
+                        return Uni.createFrom().item(flag.getId());
+                    });
+        });
     }
 
-
-    private Uni<IActiveFlag<?, ?>> createWithSecurity(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, String name, String description,
-                                                      java.util.function.Function<ActiveFlag, Uni<?>> securityFn, UUID... identifyingToken
-    ) {
+    private Uni<IActiveFlag<?, ?>> createWithSecurity(
+            Mutiny.StatelessSession session,
+            IEnterprise<?, ?> enterprise,
+            String name,
+            String description,
+            java.util.function.Function<ActiveFlag, Uni<?>> securityFn,
+            UUID... identifyingToken) {
         return findFlagByName(session, name, enterprise, identifyingToken)
-                .onFailure(NoResultException.class).recoverWithUni(() -> {
+                .onFailure(NoResultException.class)
+                .recoverWithUni(() -> {
                     ActiveFlag af = new ActiveFlag();
                     af.setName(name);
                     af.setDescription(description);
                     af.setAllowAccess(true);
                     af.setEnterpriseID((Enterprise) enterprise);
                     return af.builder(session)
-                            .persist(af).replaceWith(Uni.createFrom().item(af))
+                            .persist(af)
+                            .replaceWith(Uni.createFrom().item(af))
                             .call(persisted -> securityFn.apply(af));
                 });
     }
@@ -101,15 +103,22 @@ public class ActiveFlagService
      * flag is returned prepped (scalar projection), otherwise a new row is inserted on the
      * {@link Mutiny.StatelessSession}.
      */
-    public Uni<IActiveFlag<?, ?>> create(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, String name, String description, UUID... identifyingToken) {
-        return new ActiveFlag().builder(session)
+    public Uni<IActiveFlag<?, ?>> create(
+            Mutiny.StatelessSession session,
+            IEnterprise<?, ?> enterprise,
+            String name,
+            String description,
+            UUID... identifyingToken) {
+        return new ActiveFlag()
+                .builder(session)
                 .withName(name)
                 .inDateRange()
                 .withEnterprise(enterprise)
                 .getCount()
                 .chain(count -> {
                     if (count != null && count > 0) {
-                        return new ActiveFlag().builder(session)
+                        return new ActiveFlag()
+                                .builder(session)
                                 .withName(name)
                                 .inDateRange()
                                 .withEnterprise(enterprise)
@@ -119,9 +128,11 @@ public class ActiveFlagService
                                 .selectColumn(ActiveFlag_.allowAccess)
                                 .get(Object[].class)
                                 .map(row -> {
-                                    boolean allow = row[3] instanceof Boolean b ? b
-                                            : row[3] instanceof Number n ? n.intValue() != 0
-                                              : Boolean.parseBoolean(String.valueOf(row[3]));
+                                    boolean allow = row[3] instanceof Boolean b
+                                            ? b
+                                            : row[3] instanceof Number n
+                                                    ? n.intValue() != 0
+                                                    : Boolean.parseBoolean(String.valueOf(row[3]));
                                     ActiveFlag prepped = new ActiveFlag((UUID) row[0], (String) row[1], allow);
                                     prepped.setDescription((String) row[2]);
                                     prepped.setEnterpriseID(enterprise);
@@ -146,11 +157,17 @@ public class ActiveFlagService
      * Each create runs on its own stateless unit, so independent stateless sessions can provision flags in parallel.
      */
     @Override
-    public Uni<IActiveFlag<?, ?>> createScopeRestricted(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, String name, String description,
-                                                        com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems.ISystems<?, ?> system,
-                                                        com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                        UUID... identifyingToken) {
-        return new ActiveFlag().builder(session)
+    public Uni<IActiveFlag<?, ?>> createScopeRestricted(
+            Mutiny.StatelessSession session,
+            IEnterprise<?, ?> enterprise,
+            String name,
+            String description,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems.ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identifyingToken) {
+        return new ActiveFlag()
+                .builder(session)
                 .withName(name)
                 .inDateRange()
                 .withEnterprise(enterprise)
@@ -166,27 +183,32 @@ public class ActiveFlagService
                     af.setAllowAccess(true);
                     af.setEnterpriseID((Enterprise) enterprise);
                     com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
-                            com.guicedee.client.IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-                    return af.builder(session).persist(af)
+                            com.guicedee.client.IGuiceContext.get(
+                                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
+                    return af.builder(session)
+                            .persist(af)
                             .chain(persisted -> sts.resolveDefaultGroupFolderTokens(session, system, identifyingToken)
-                                    // The flag secures itself: it is its own ActiveFlag reference for the security rows.
-                                    .chain(tokens -> af.createScopeRestrictedSecurity(session, system, enterprise, af, tokens, scopeToken, identifyingToken))
-                                    .onFailure().recoverWithItem(0L)
+                                    // The flag secures itself: it is its own ActiveFlag reference for the security
+                                    // rows.
+                                    .chain(tokens -> af.createScopeRestrictedSecurity(
+                                            session, system, enterprise, af, tokens, scopeToken, identifyingToken))
+                                    .onFailure()
+                                    .recoverWithItem(0L)
                                     .replaceWith((IActiveFlag<?, ?>) af));
                 });
     }
 
-
-    //@CacheResult(cacheName = "FindActiveByName")
+    // @CacheResult(cacheName = "FindActiveByName")
     // UUID-based lookup to leverage L2 cache (@Cacheable on entity + L2 cache enabled)
     public Uni<IActiveFlag<?, ?>> getFlagById(Mutiny.StatelessSession session, UUID id) {
         //noinspection unchecked
         return (Uni) session.get(ActiveFlag.class, id);
     }
 
-
-    Uni<List<ActiveFlag>> find(Mutiny.StatelessSession session, String[] name, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
-        return new ActiveFlag().builder(session)
+    Uni<List<ActiveFlag>> find(
+            Mutiny.StatelessSession session, String[] name, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+        return new ActiveFlag()
+                .builder(session)
                 .withName(name)
                 .inDateRange()
                 //     .canRead(enterprise, true, identifyingToken)
@@ -196,15 +218,17 @@ public class ActiveFlagService
 
     private String[] getNamesForFlags(Set<com.entityassist.enumerations.ActiveFlag> flags) {
         return com.entityassist.enumerations.ActiveFlag.activeFlagToStrings(flags)
-                .toArray(new String[]{});
+                .toArray(new String[] {});
     }
 
     // ============================================================================================
     // Stateless finder twins.
     // ============================================================================================
 
-    Uni<List<ActiveFlag>> findStateless(Mutiny.StatelessSession session, String[] name, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
-        return new ActiveFlag().builder(session)
+    Uni<List<ActiveFlag>> findStateless(
+            Mutiny.StatelessSession session, String[] name, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+        return new ActiveFlag()
+                .builder(session)
                 .withName(name)
                 .inDateRange()
                 .withEnterprise(enterprise)
@@ -213,50 +237,84 @@ public class ActiveFlagService
 
     @Override
     @CacheResult(cacheName = "ActiveFlagFindByEnumStateless")
-    public Uni<IActiveFlag<?, ?>> findFlagByName(Mutiny.StatelessSession session, @CacheKey com.entityassist.enumerations.ActiveFlag flag, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+    public Uni<IActiveFlag<?, ?>> findFlagByName(
+            Mutiny.StatelessSession session,
+            @CacheKey com.entityassist.enumerations.ActiveFlag flag,
+            @CacheKey IEnterprise<?, ?> enterprise,
+            UUID... identifyingToken) {
         return findFlagByNameStateless(session, flag.name(), enterprise);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     @CacheResult(cacheName = "ActiveFlagFindByNameStateless")
-    public Uni<IActiveFlag<?, ?>> findFlagByName(Mutiny.StatelessSession session, @CacheKey String flag, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+    public Uni<IActiveFlag<?, ?>> findFlagByName(
+            Mutiny.StatelessSession session,
+            @CacheKey String flag,
+            @CacheKey IEnterprise<?, ?> enterprise,
+            UUID... identifyingToken) {
         return findFlagByNameStateless(session, flag, enterprise);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IActiveFlag<?, ?>>> findActiveRange(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
-        return (Uni) findStateless(session, getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getActiveRangeAndUp()), enterprise, identifyingToken);
+    public Uni<List<IActiveFlag<?, ?>>> findActiveRange(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+        return (Uni) findStateless(
+                session,
+                getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getActiveRangeAndUp()),
+                enterprise,
+                identifyingToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IActiveFlag<?, ?>>> getVisibleRange(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
-        return (Uni) findStateless(session, getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getVisibleRangeAndUp()), enterprise, identifyingToken);
+    public Uni<List<IActiveFlag<?, ?>>> getVisibleRange(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+        return (Uni) findStateless(
+                session,
+                getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getVisibleRangeAndUp()),
+                enterprise,
+                identifyingToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IActiveFlag<?, ?>>> getRemovedRange(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
-        return (Uni) findStateless(session, getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getRemovedRange()), enterprise, identifyingToken);
+    public Uni<List<IActiveFlag<?, ?>>> getRemovedRange(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+        return (Uni) findStateless(
+                session,
+                getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getRemovedRange()),
+                enterprise,
+                identifyingToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IActiveFlag<?, ?>>> getArchiveRange(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
-        return (Uni) findStateless(session, getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getArchivedRange()), enterprise, identifyingToken);
+    public Uni<List<IActiveFlag<?, ?>>> getArchiveRange(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+        return (Uni) findStateless(
+                session,
+                getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getArchivedRange()),
+                enterprise,
+                identifyingToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IActiveFlag<?, ?>>> getHighlightedRange(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
-        return (Uni) findStateless(session, getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getHighlightedRange()), enterprise, identifyingToken);
+    public Uni<List<IActiveFlag<?, ?>>> getHighlightedRange(
+            Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+        return (Uni) findStateless(
+                session,
+                getNamesForFlags(com.entityassist.enumerations.ActiveFlag.getHighlightedRange()),
+                enterprise,
+                identifyingToken);
     }
 
     @Override
     @CacheResult(cacheName = "ActiveFlagActiveStateless")
-    public Uni<IActiveFlag<?, ?>> getActiveFlag(Mutiny.StatelessSession session, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+    public Uni<IActiveFlag<?, ?>> getActiveFlag(
+            Mutiny.StatelessSession session, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
         // Stateless "fetch ids/scalars + prep": ActiveFlag is @Cacheable but its @ManyToOne is LAZY, so only
         // scalar columns are eager. Project the flag's own scalars (id, name, description, allowAccess) and
         // build a fresh DETACHED ActiveFlag, wiring the enterprise reference from the supplied parameter.
@@ -266,8 +324,10 @@ public class ActiveFlagService
     /**
      * Shared stateless scalar-projection + prep for the named flags (Active / Archived / Deleted).
      */
-    private Uni<IActiveFlag<?, ?>> findFlagByNameStateless(Mutiny.StatelessSession session, String flagName, IEnterprise<?, ?> enterprise) {
-        return new ActiveFlag().builder(session)
+    private Uni<IActiveFlag<?, ?>> findFlagByNameStateless(
+            Mutiny.StatelessSession session, String flagName, IEnterprise<?, ?> enterprise) {
+        return new ActiveFlag()
+                .builder(session)
                 .withName(flagName)
                 .inDateRange()
                 .withEnterprise(enterprise)
@@ -277,9 +337,11 @@ public class ActiveFlagService
                 .selectColumn(ActiveFlag_.allowAccess)
                 .get(Object[].class)
                 .map(row -> {
-                    boolean allow = row[3] instanceof Boolean b ? b
-                            : row[3] instanceof Number n ? n.intValue() != 0
-                              : Boolean.parseBoolean(String.valueOf(row[3]));
+                    boolean allow = row[3] instanceof Boolean b
+                            ? b
+                            : row[3] instanceof Number n
+                                    ? n.intValue() != 0
+                                    : Boolean.parseBoolean(String.valueOf(row[3]));
                     ActiveFlag prepped = new ActiveFlag((UUID) row[0], (String) row[1], allow);
                     prepped.setDescription((String) row[2]);
                     prepped.setEnterpriseID(enterprise);
@@ -290,13 +352,15 @@ public class ActiveFlagService
 
     @Override
     @CacheResult(cacheName = "ActiveFlagArchivedStateless")
-    public Uni<IActiveFlag<?, ?>> getArchivedFlag(Mutiny.StatelessSession session, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+    public Uni<IActiveFlag<?, ?>> getArchivedFlag(
+            Mutiny.StatelessSession session, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
         return findFlagByNameStateless(session, com.entityassist.enumerations.ActiveFlag.Archived.name(), enterprise);
     }
 
     @Override
     @CacheResult(cacheName = "ActiveFlagDeletedStateless")
-    public Uni<IActiveFlag<?, ?>> getDeletedFlag(Mutiny.StatelessSession session, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
+    public Uni<IActiveFlag<?, ?>> getDeletedFlag(
+            Mutiny.StatelessSession session, @CacheKey IEnterprise<?, ?> enterprise, UUID... identifyingToken) {
         return findFlagByNameStateless(session, com.entityassist.enumerations.ActiveFlag.Deleted.name(), enterprise);
     }
 }

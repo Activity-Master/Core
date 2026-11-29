@@ -40,136 +40,274 @@ import static com.guicedee.activitymaster.fsdm.client.services.classifications.D
 
 @Log4j2
 @Singleton
-public class EventsService
-        implements IEventService<EventsService>
-{
+public class EventsService implements IEventService<EventsService> {
     @Override
-    public Uni<IEvent<?, ?>> createActorEvent(Mutiny.StatelessSession session, String title, IInvolvedParty<?, ?> actor,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> actorScope,
-            ISystems<?, ?> system, UUID... identityToken) {
-        return createActorEventInternal(session,title,actor,actorScope,system,null,null,null,false,identityToken);
+    public Uni<IEvent<?, ?>> createActorEvent(
+            Mutiny.StatelessSession session,
+            String title,
+            IInvolvedParty<?, ?> actor,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    actorScope,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createActorEventInternal(
+                session, title, actor, actorScope, system, null, null, null, false, identityToken);
     }
 
     @Override
-    public Uni<IEvent<?, ?>> createActorEventWithIds(Mutiny.StatelessSession session,String title,IInvolvedParty<?, ?> actor,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> actorScope,
-            ISystems<?, ?> system,UUID typeId,UUID eventRoleId,UUID actorRoleId,UUID... identityToken) {
-        Objects.requireNonNull(typeId);Objects.requireNonNull(eventRoleId);Objects.requireNonNull(actorRoleId);
-        return createActorEventInternal(session,title,actor,actorScope,system,typeId,eventRoleId,actorRoleId,false,identityToken);
+    public Uni<IEvent<?, ?>> createActorEventWithIds(
+            Mutiny.StatelessSession session,
+            String title,
+            IInvolvedParty<?, ?> actor,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    actorScope,
+            ISystems<?, ?> system,
+            UUID typeId,
+            UUID eventRoleId,
+            UUID actorRoleId,
+            UUID... identityToken) {
+        Objects.requireNonNull(typeId);
+        Objects.requireNonNull(eventRoleId);
+        Objects.requireNonNull(actorRoleId);
+        return createActorEventInternal(
+                session, title, actor, actorScope, system, typeId, eventRoleId, actorRoleId, false, identityToken);
     }
 
     @Override
-    public Uni<IEvent<?, ?>> createActorEventGrouped(Mutiny.StatelessSession session, String title, IInvolvedParty<?, ?> actor,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> actorScope,
-            ISystems<?, ?> system, UUID... identityToken) {
-        return createActorEventInternal(session,title,actor,actorScope,system,null,null,null,true,identityToken);
+    public Uni<IEvent<?, ?>> createActorEventGrouped(
+            Mutiny.StatelessSession session,
+            String title,
+            IInvolvedParty<?, ?> actor,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    actorScope,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createActorEventInternal(
+                session, title, actor, actorScope, system, null, null, null, true, identityToken);
     }
 
     @Override
-    public Uni<IEvent<?, ?>> createActorEventWithIdsGrouped(Mutiny.StatelessSession session, String title, IInvolvedParty<?, ?> actor,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> actorScope,
-            ISystems<?, ?> system, UUID typeId, UUID eventRoleId, UUID actorRoleId, UUID... identityToken) {
-        Objects.requireNonNull(typeId); Objects.requireNonNull(eventRoleId); Objects.requireNonNull(actorRoleId);
-        return createActorEventInternal(session,title,actor,actorScope,system,typeId,eventRoleId,actorRoleId,true,identityToken);
+    public Uni<IEvent<?, ?>> createActorEventWithIdsGrouped(
+            Mutiny.StatelessSession session,
+            String title,
+            IInvolvedParty<?, ?> actor,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    actorScope,
+            ISystems<?, ?> system,
+            UUID typeId,
+            UUID eventRoleId,
+            UUID actorRoleId,
+            UUID... identityToken) {
+        Objects.requireNonNull(typeId);
+        Objects.requireNonNull(eventRoleId);
+        Objects.requireNonNull(actorRoleId);
+        return createActorEventInternal(
+                session, title, actor, actorScope, system, typeId, eventRoleId, actorRoleId, true, identityToken);
     }
 
-    private Uni<IEvent<?, ?>> createActorEventInternal(Mutiny.StatelessSession session,String title,IInvolvedParty<?, ?> actor,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> actorScope,
-            ISystems<?, ?> system,UUID typeId,UUID eventRoleId,UUID actorRoleId,boolean grouped,UUID[] identityToken) {
-        Objects.requireNonNull(actor); Objects.requireNonNull(actorScope);
-        if (session.currentTransaction() == null) throw new IllegalStateException("Actor events require a caller-owned transaction");
-        if (title == null || title.isBlank() || title.length() > 150) throw new IllegalArgumentException("Event title required (maximum 150 characters)");
+    private Uni<IEvent<?, ?>> createActorEventInternal(
+            Mutiny.StatelessSession session,
+            String title,
+            IInvolvedParty<?, ?> actor,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    actorScope,
+            ISystems<?, ?> system,
+            UUID typeId,
+            UUID eventRoleId,
+            UUID actorRoleId,
+            boolean grouped,
+            UUID[] identityToken) {
+        Objects.requireNonNull(actor);
+        Objects.requireNonNull(actorScope);
+        if (session.currentTransaction() == null)
+            throw new IllegalStateException("Actor events require a caller-owned transaction");
+        if (title == null || title.isBlank() || title.length() > 150)
+            throw new IllegalArgumentException("Event title required (maximum 150 characters)");
         IClassificationService<?> classes = IGuiceContext.get(IClassificationService.class);
         Event event = new Event();
-        return (typeId==null ? createEventType(session,title,system,identityToken)
-                : createEventTypeWithId(session,title,typeId,system,identityToken))
+        return (typeId == null
+                        ? createEventType(session, title, system, identityToken)
+                        : createEventTypeWithId(session, title, typeId, system, identityToken))
                 .chain(type -> storeActorEventRow(session, event, actorScope, system, grouped, identityToken)
-                        .chain(() -> eventRoleId==null ? classes.create(session,"ActorEventType","Private actor event type",
-                                com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts.EventXEventType,system,identityToken)
-                                : classes.createWithId(session,"ActorEventType","Private actor event type",
-                                com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts.EventXEventType,system,eventRoleId,identityToken))
+                        .chain(() -> eventRoleId == null
+                                ? classes.create(
+                                        session,
+                                        "ActorEventType",
+                                        "Private actor event type",
+                                        com.guicedee.activitymaster.fsdm.client.services.classifications
+                                                .EnterpriseClassificationDataConcepts.EventXEventType,
+                                        system,
+                                        identityToken)
+                                : classes.createWithId(
+                                        session,
+                                        "ActorEventType",
+                                        "Private actor event type",
+                                        com.guicedee.activitymaster.fsdm.client.services.classifications
+                                                .EnterpriseClassificationDataConcepts.EventXEventType,
+                                        system,
+                                        eventRoleId,
+                                        identityToken))
                         .chain(role -> {
-                            var link = new EventXEventType().setEventID(event).setEventTypeID(new EventType().setId(type.getId()))
+                            var link = new EventXEventType()
+                                    .setEventID(event)
+                                    .setEventTypeID(new EventType().setId(type.getId()))
                                     .setClassificationID(new Classification().setId(role.getId()));
                             link.setValue("1");
                             return storeActorEventRow(session, link, actorScope, system, grouped, identityToken);
                         })
-                        .chain(() -> actorRoleId==null ? classes.create(session,"CreatedBy","Initiating actor",
-                                com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts.EventXInvolvedParty,system,identityToken)
-                                : classes.createWithId(session,"CreatedBy","Initiating actor",
-                                com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassificationDataConcepts.EventXInvolvedParty,system,actorRoleId,identityToken))
+                        .chain(() -> actorRoleId == null
+                                ? classes.create(
+                                        session,
+                                        "CreatedBy",
+                                        "Initiating actor",
+                                        com.guicedee.activitymaster.fsdm.client.services.classifications
+                                                .EnterpriseClassificationDataConcepts.EventXInvolvedParty,
+                                        system,
+                                        identityToken)
+                                : classes.createWithId(
+                                        session,
+                                        "CreatedBy",
+                                        "Initiating actor",
+                                        com.guicedee.activitymaster.fsdm.client.services.classifications
+                                                .EnterpriseClassificationDataConcepts.EventXInvolvedParty,
+                                        system,
+                                        actorRoleId,
+                                        identityToken))
                         .chain(role -> {
-                            var link = new EventXInvolvedParty().setEventID(event).setInvolvedPartyID(new InvolvedParty().setId(actor.getId()))
+                            var link = new EventXInvolvedParty()
+                                    .setEventID(event)
+                                    .setInvolvedPartyID(new InvolvedParty().setId(actor.getId()))
                                     .setClassificationID(new Classification().setId(role.getId()));
                             link.setValue("1");
                             return storeActorEventRow(session, link, actorScope, system, grouped, identityToken);
-                        })).replaceWith(event);
+                        }))
+                .replaceWith(event);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private Uni<Void> storeActorEventRow(Mutiny.StatelessSession session,
+    private Uni<Void> storeActorEventRow(
+            Mutiny.StatelessSession session,
             com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSCDTable row,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> actorScope,
-            ISystems<?, ?> system, boolean grouped, UUID[] tokens) {
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    actorScope,
+            ISystems<?, ?> system,
+            boolean grouped,
+            UUID[] tokens) {
         var now = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
-        row.setId(UUID.randomUUID()); row.setEnterpriseID(system.getEnterprise()); row.setSystemID(system);
-        row.setOriginalSourceSystemID(system.getId()); row.setOriginalSourceSystemUniqueID(new UUID(0, 0));
-        row.setWarehouseCreatedTimestamp(now); row.setWarehouseLastUpdatedTimestamp(now);
-        row.setEffectiveFromDate(now); row.setEffectiveToDate(java.time.OffsetDateTime.parse("2999-12-31T23:59:59Z"));
+        row.setId(UUID.randomUUID());
+        row.setEnterpriseID(system.getEnterprise());
+        row.setSystemID(system);
+        row.setOriginalSourceSystemID(system.getId());
+        row.setOriginalSourceSystemUniqueID(new UUID(0, 0));
+        row.setWarehouseCreatedTimestamp(now);
+        row.setWarehouseLastUpdatedTimestamp(now);
+        row.setEffectiveFromDate(now);
+        row.setEffectiveToDate(java.time.OffsetDateTime.parse("2999-12-31T23:59:59Z"));
         row.setWarehouseFromDate(now.toLocalDate());
         IActiveFlagService<?> flags = IGuiceContext.get(IActiveFlagService.class);
         com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> security =
                 IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
         return flags.getActiveFlag(session, system.getEnterprise(), tokens).chain(flag -> {
             row.setActiveFlagID(flag);
-            return session.insert(row).chain(() -> security.resolveDefaultGroupFolderTokens(session, system, tokens))
+            return session.insert(row)
+                    .chain(() -> security.resolveDefaultGroupFolderTokens(session, system, tokens))
                     .chain(groups -> grouped
-                            ? insertActorGrantsTogether(session,row,system,flag,groups,actorScope)
-                            : row.createScopeRestrictedSecurity(session, system, system.getEnterprise(), flag, groups, actorScope, tokens))
+                            ? insertActorGrantsTogether(session, row, system, flag, groups, actorScope)
+                            : row.createScopeRestrictedSecurity(
+                                    session, system, system.getEnterprise(), flag, groups, actorScope, tokens))
                     .replaceWithVoid();
         });
     }
 
     /** Prototype for private actor-event rows only. The existing role matrix is unchanged. */
-    @SuppressWarnings({"rawtypes","unchecked"})
-    private Uni<Long> insertActorGrantsTogether(Mutiny.StatelessSession session,
-            com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSCDTable row,ISystems<?, ?> system,
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Uni<Long> insertActorGrantsTogether(
+            Mutiny.StatelessSession session,
+            com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSCDTable row,
+            ISystems<?, ?> system,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> flag,
-            Map<String,com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>> groups,
+            Map<
+                            String,
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<
+                                    ?, ?>>
+                    groups,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scope) {
-        String table,idColumn,baseColumn;
-        if(row instanceof Event) {table="event.eventsecuritytoken";idColumn="eventssecuritytokenid";baseColumn="eventsid";}
-        else if(row instanceof EventXEventType) {table="event.eventxeventtypesecuritytoken";idColumn="eventxeventtypesecuritytokenid";baseColumn="eventxeventtypeid";}
-        else if(row instanceof EventXInvolvedParty) {table="event.eventxinvolvedpartysecuritytoken";idColumn="eventxinvolvedpartysecuritytokenid";baseColumn="eventxinvolvedpartyid";}
-        else return Uni.createFrom().failure(new IllegalArgumentException("Unsupported private event record"));
-        var keys=List.of("administrators","systems","applications","plugins");
-        if(groups==null || keys.stream().anyMatch(key -> groups.get(key)==null) || scope==null)
-            return Uni.createFrom().failure(new IllegalStateException("Required restricted security folders unavailable"));
-        var principals=new ArrayList<com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>>();
-        for(var key:keys)principals.add(groups.get(key));principals.add(scope);
-        var sql=new StringBuilder("insert into ").append(table).append(" (").append(idColumn).append(",").append(baseColumn)
-                .append(",activeflagid,enterpriseid,systemid,originalsourcesystemid,originalsourcesystemuniqueid,securitytokenid,createallowed,updateallowed,deleteallowed,readallowed,effectivefromdate,effectivetodate,warehousecreatedtimestamp,warehouselastupdatedtimestamp,warehousefromdate) values ");
-        for(int i=0;i<principals.size();i++) {
-            if(i>0)sql.append(',');
-            int create=i==4?0:1,update=i==4?0:1,delete=i==0?1:0;
-            sql.append("(:id").append(i).append(",:base,:flag,:enterprise,:system,:system,:origin,:principal").append(i)
-                    .append(',').append(create).append(',').append(update).append(',').append(delete)
-                    .append(",1,:from").append(i).append(",:to").append(i).append(",:created").append(i)
-                    .append(",:updated").append(i).append(",:date").append(i).append(')');
+        String table, idColumn, baseColumn;
+        if (row instanceof Event) {
+            table = "event.eventsecuritytoken";
+            idColumn = "eventssecuritytokenid";
+            baseColumn = "eventsid";
+        } else if (row instanceof EventXEventType) {
+            table = "event.eventxeventtypesecuritytoken";
+            idColumn = "eventxeventtypesecuritytokenid";
+            baseColumn = "eventxeventtypeid";
+        } else if (row instanceof EventXInvolvedParty) {
+            table = "event.eventxinvolvedpartysecuritytoken";
+            idColumn = "eventxinvolvedpartysecuritytokenid";
+            baseColumn = "eventxinvolvedpartyid";
+        } else return Uni.createFrom().failure(new IllegalArgumentException("Unsupported private event record"));
+        var keys = List.of("administrators", "systems", "applications", "plugins");
+        if (groups == null || keys.stream().anyMatch(key -> groups.get(key) == null) || scope == null)
+            return Uni.createFrom()
+                    .failure(new IllegalStateException("Required restricted security folders unavailable"));
+        var principals = new ArrayList<
+                com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>>();
+        for (var key : keys) principals.add(groups.get(key));
+        principals.add(scope);
+        var sql = new StringBuilder("insert into ")
+                .append(table)
+                .append(" (")
+                .append(idColumn)
+                .append(",")
+                .append(baseColumn)
+                .append(
+                        ",activeflagid,enterpriseid,systemid,originalsourcesystemid,originalsourcesystemuniqueid,securitytokenid,createallowed,updateallowed,deleteallowed,readallowed,effectivefromdate,effectivetodate,warehousecreatedtimestamp,warehouselastupdatedtimestamp,warehousefromdate) values ");
+        for (int i = 0; i < principals.size(); i++) {
+            if (i > 0) sql.append(',');
+            int create = i == 4 ? 0 : 1, update = i == 4 ? 0 : 1, delete = i == 0 ? 1 : 0;
+            sql.append("(:id")
+                    .append(i)
+                    .append(",:base,:flag,:enterprise,:system,:system,:origin,:principal")
+                    .append(i)
+                    .append(',')
+                    .append(create)
+                    .append(',')
+                    .append(update)
+                    .append(',')
+                    .append(delete)
+                    .append(",1,:from")
+                    .append(i)
+                    .append(",:to")
+                    .append(i)
+                    .append(",:created")
+                    .append(i)
+                    .append(",:updated")
+                    .append(i)
+                    .append(",:date")
+                    .append(i)
+                    .append(')');
         }
-        var query=session.createNativeQuery(sql.toString()).setParameter("base",row.getId()).setParameter("flag",flag.getId())
-                .setParameter("enterprise",system.getEnterprise().getId()).setParameter("system",system.getId()).setParameter("origin",new UUID(0,0));
-        for(int i=0;i<principals.size();i++) {
+        var query = session.createNativeQuery(sql.toString())
+                .setParameter("base", row.getId())
+                .setParameter("flag", flag.getId())
+                .setParameter("enterprise", system.getEnterprise().getId())
+                .setParameter("system", system.getId())
+                .setParameter("origin", new UUID(0, 0));
+        for (int i = 0; i < principals.size(); i++) {
             // The mapped security entity constructors supply the same SCD defaults as the normal path.
-            var defaults=new EventSecurityToken();
-            query.setParameter("id"+i,defaults.getId()).setParameter("principal"+i,principals.get(i).getId())
-                    .setParameter("from"+i,defaults.getEffectiveFromDate()).setParameter("to"+i,defaults.getEffectiveToDate())
-                    .setParameter("created"+i,defaults.getWarehouseCreatedTimestamp()).setParameter("updated"+i,defaults.getWarehouseLastUpdatedTimestamp())
-                    .setParameter("date"+i,defaults.getWarehouseFromDate());
+            var defaults = new EventSecurityToken();
+            query.setParameter("id" + i, defaults.getId())
+                    .setParameter("principal" + i, principals.get(i).getId())
+                    .setParameter("from" + i, defaults.getEffectiveFromDate())
+                    .setParameter("to" + i, defaults.getEffectiveToDate())
+                    .setParameter("created" + i, defaults.getWarehouseCreatedTimestamp())
+                    .setParameter("updated" + i, defaults.getWarehouseLastUpdatedTimestamp())
+                    .setParameter("date" + i, defaults.getWarehouseFromDate());
         }
         return query.executeUpdate().map(count -> {
-            if(count!=principals.size())throw new IllegalStateException("Private event grant insert was incomplete");
-            return (long)count;
+            if (count != principals.size())
+                throw new IllegalStateException("Private event grant insert was incomplete");
+            return (long) count;
         });
     }
 
@@ -177,20 +315,21 @@ public class EventsService
     private IClassificationService<?> classificationService;
 
     @Override
-    public Uni<IEvent<?, ?>> get()
-    {
-        return Uni.createFrom()
-                       .item(new Event());
+    public Uni<IEvent<?, ?>> get() {
+        return Uni.createFrom().item(new Event());
     }
 
-    private Uni<IEvent<?, ?>> createEventWithSecurity(Mutiny.StatelessSession session, String eventType, UUID key,
-            java.util.function.Function<Event, Uni<?>> securityFn, ISystems<?, ?> system, UUID... identityToken)
-    {
+    private Uni<IEvent<?, ?>> createEventWithSecurity(
+            Mutiny.StatelessSession session,
+            String eventType,
+            UUID key,
+            java.util.function.Function<Event, Uni<?>> securityFn,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
 
         Event event = new Event();
-        if (key != null)
-        {
+        if (key != null) {
             event.setId(key);
         }
         event.setEnterpriseID(enterprise);
@@ -198,21 +337,28 @@ public class EventsService
         event.setOriginalSourceSystemID(system.getId());
 
         IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-        return acService.getActiveFlag(session, enterprise, identityToken)
-                       .chain(activeFlag -> {
-                           event.setActiveFlagID(activeFlag);
-                           return session.insert(event)
-                                          .replaceWith(Uni.createFrom()
-                                                               .item(event));
-                       })
-                       .chain(persistedEvent -> {
-                           return securityFn.apply(persistedEvent)
-                               .onItem().invoke(() -> log.trace("Security setup completed successfully for event"))
-                               .onFailure().invoke(error -> log.warn("Error in security setup for event: " + error.getMessage()))
-                               .onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover)).recoverWithItem(() -> null)
-                               .chain(() -> persistedEvent.addEventTypes(session, eventType, "", NoClassification.toString(), system, identityToken)
-                                          .map(result -> persistedEvent));
-                       });
+        return acService
+                .getActiveFlag(session, enterprise, identityToken)
+                .chain(activeFlag -> {
+                    event.setActiveFlagID(activeFlag);
+                    return session.insert(event).replaceWith(Uni.createFrom().item(event));
+                })
+                .chain(persistedEvent -> {
+                    return securityFn
+                            .apply(persistedEvent)
+                            .onItem()
+                            .invoke(() -> log.trace("Security setup completed successfully for event"))
+                            .onFailure()
+                            .invoke(error -> log.warn("Error in security setup for event: " + error.getMessage()))
+                            .onFailure(failureToRecover ->
+                                    !com.guicedee.activitymaster.fsdm.client.services.SessionUtils
+                                            .isSerializationFailure((Throwable) failureToRecover))
+                            .recoverWithItem(() -> null)
+                            .chain(() -> persistedEvent
+                                    .addEventTypes(
+                                            session, eventType, "", NoClassification.toString(), system, identityToken)
+                                    .map(result -> persistedEvent));
+                });
     }
 
     // ============================================================================================
@@ -223,15 +369,15 @@ public class EventsService
     // ============================================================================================
 
     @Override
-    public Uni<IEvent<?, ?>> createEvent(Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEvent<?, ?>> createEvent(
+            Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken) {
         return createEvent(session, eventType, null, system, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IEvent<?, ?>> createEvent(Mutiny.StatelessSession session, String eventType, UUID key, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEvent<?, ?>> createEvent(
+            Mutiny.StatelessSession session, String eventType, UUID key, ISystems<?, ?> system, UUID... identityToken) {
         return createEventStateless(session, eventType, key, system, null, false, identityToken);
     }
 
@@ -242,18 +388,27 @@ public class EventsService
      * Each create runs on its own stateless unit, so independent stateless sessions can provision events in parallel.
      */
     @Override
-    public Uni<IEvent<?, ?>> createEventScopeRestricted(Mutiny.StatelessSession session, String eventType, UUID key,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-            ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEvent<?, ?>> createEventScopeRestricted(
+            Mutiny.StatelessSession session,
+            String eventType,
+            UUID key,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return createEventStateless(session, eventType, key, system, scopeToken, true, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<IEvent<?, ?>> createEventStateless(Mutiny.StatelessSession session, String eventType, UUID key, ISystems<?, ?> system,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-            boolean restricted, UUID... identityToken)
-    {
+    private Uni<IEvent<?, ?>> createEventStateless(
+            Mutiny.StatelessSession session,
+            String eventType,
+            UUID key,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
 
         Event event = new Event();
@@ -266,98 +421,101 @@ public class EventsService
         com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
                 IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
 
-        return acService.getActiveFlag(session, enterprise, identityToken)
-                       .chain(activeFlag -> {
-                           event.setActiveFlagID(activeFlag);
-                           return session.insert(event)
-                                          .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                  .chain(tokens -> restricted
-                                                          ? event.createScopeRestrictedSecurity(session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
-                                                          : event.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                                  .onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover)).recoverWithItem(0L)
-                                                  .replaceWithVoid())
-                                          .chain(() -> event.addEventTypes(session, eventType, "", NoClassification.toString(), system, identityToken))
-                                          .replaceWith((IEvent<?, ?>) event);
-                       });
+        return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
+            event.setActiveFlagID(activeFlag);
+            return session.insert(event)
+                    .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
+                            .chain(tokens -> restricted
+                                    ? event.createScopeRestrictedSecurity(
+                                            session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
+                                    : event.createDefaultSecurity(
+                                            session, system, enterprise, activeFlag, tokens, identityToken))
+                            .onFailure(failureToRecover ->
+                                    !com.guicedee.activitymaster.fsdm.client.services.SessionUtils
+                                            .isSerializationFailure((Throwable) failureToRecover))
+                            .recoverWithItem(0L)
+                            .replaceWithVoid())
+                    .chain(() -> event.addEventTypes(
+                            session, eventType, "", NoClassification.toString(), system, identityToken))
+                    .replaceWith((IEvent<?, ?>) event);
+        });
     }
 
     @Override
-    public Uni<IEventType<?, ?>> findEventType(Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEventType<?, ?>> findEventType(
+            Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
         // Resolve against the caller transaction: uncommitted or expired types cannot be shared.
-        return new EventType().builder(session)
-                       .withName(eventType)
-                       .withEnterprise(enterprise)
-                       .inActiveRange()
-                       .inDateRange()
-                       .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.events.EventType_.id)
-                       .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.events.EventType_.name)
-                       .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.events.EventType_.description)
-                       .get(Object[].class)
-                       .onItem().ifNull().failWith(() -> new EventException("Invalid Event Type - " + eventType))
-                       .map(row -> {
-                           EventType prepped = new EventType((UUID) row[0], (String) row[1], (String) row[2]);
-                           prepped.setEnterpriseID(enterprise);
-                           prepped.setFake(false);
-                           return (IEventType<?, ?>) prepped;
-                       });
+        return new EventType()
+                .builder(session)
+                .withName(eventType)
+                .withEnterprise(enterprise)
+                .inActiveRange()
+                .inDateRange()
+                .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.events.EventType_.id)
+                .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.events.EventType_.name)
+                .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.events.EventType_.description)
+                .get(Object[].class)
+                .onItem()
+                .ifNull()
+                .failWith(() -> new EventException("Invalid Event Type - " + eventType))
+                .map(row -> {
+                    EventType prepped = new EventType((UUID) row[0], (String) row[1], (String) row[2]);
+                    prepped.setEnterpriseID(enterprise);
+                    prepped.setFake(false);
+                    return (IEventType<?, ?>) prepped;
+                });
     }
 
     // --- Cross-domain searchable queries (EventX<DomainType>) ---
 
-    private Uni<List<IEvent<?, ?>>> findEventsByClassificationWithOp(Mutiny.StatelessSession session,
-                                                                      String classificationName,
-                                                                      IEvent<?, ?> withParent,
-                                                                      String value,
-                                                                      ISystems<?, ?> systems,
-                                                                      com.entityassist.enumerations.Operand op,
-                                                                      UUID... identityToken)
-    {
+    private Uni<List<IEvent<?, ?>>> findEventsByClassificationWithOp(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IEvent<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            com.entityassist.enumerations.Operand op,
+            UUID... identityToken) {
         log.trace("Finding events by classification op - name: {}, op: {}, value: {}", classificationName, op, value);
         var enterprise = systems.getEnterprise();
-        return classificationService.find(session, classificationName, systems, identityToken)
+        return classificationService
+                .find(session, classificationName, systems, identityToken)
                 .chain(classification -> {
-                    if (classification == null)
-                    {
+                    if (classification == null) {
                         return Uni.createFrom().item(Collections.<IEvent<?, ?>>emptyList());
                     }
                     EventQueryBuilder eqb = new Event().builder(session);
-                    eqb.withEnterprise(enterprise)
-                       .inActiveRange()
-                       .inDateRange();
+                    eqb.withEnterprise(enterprise).inActiveRange().inDateRange();
 
                     JoinExpression<Event, Classification, ?> je = new JoinExpression<>();
                     EventXClassificationQueryBuilder qb = new EventXClassification().builder(session);
                     qb.withEnterprise(enterprise)
-                      .withClassification((Classification) classification)
-                      .withValue(op, value)
-                      .inActiveRange()
-                      .inDateRange();
+                            .withClassification((Classification) classification)
+                            .withValue(op, value)
+                            .inActiveRange()
+                            .inDateRange();
                     eqb.join(Event_.classifications, qb, JoinType.INNER, je);
 
-                    if (withParent != null)
-                    {
-                        return new EventXEvent().builder(session)
+                    if (withParent != null) {
+                        return new EventXEvent()
+                                .builder(session)
                                 .inActiveRange()
                                 .inDateRange()
                                 .where(EventXEvent_.parentEventID, Equals, (Event) withParent)
                                 .getAll()
                                 .map(links -> {
                                     List<UUID> ids = new ArrayList<>();
-                                    for (EventXEvent l : links)
-                                    {
+                                    for (EventXEvent l : links) {
                                         Event child = l.getChildEventID();
-                                        if (child != null && child.getId() != null)
-                                        {
+                                        if (child != null && child.getId() != null) {
                                             ids.add(child.getId());
                                         }
                                     }
                                     return ids;
                                 })
                                 .chain(ids -> {
-                                    if (ids.isEmpty())
-                                    {
+                                    if (ids.isEmpty()) {
                                         return Uni.createFrom().item(Collections.<IEvent<?, ?>>emptyList());
                                     }
                                     eqb.where(Event_.id, InList, ids);
@@ -374,50 +532,71 @@ public class EventsService
     // Stateless finder twins (builder reads; event associations resolved via session.fetch).
     // ============================================================================================
 
-    private <L> Uni<List<IEvent<?, ?>>> fetchEventsStateless(Mutiny.StatelessSession session, List<L> links, java.util.function.Function<L, IEvent<?, ?>> getEvent)
-    {
+    private <L> Uni<List<IEvent<?, ?>>> fetchEventsStateless(
+            Mutiny.StatelessSession session, List<L> links, java.util.function.Function<L, IEvent<?, ?>> getEvent) {
         Uni<List<IEvent<?, ?>>> acc = Uni.createFrom().item(new ArrayList<>());
-        for (L l : links)
-        {
-            acc = acc.chain(out -> session.fetch(getEvent.apply(l)).map(e -> { out.add(e); return out; }));
+        for (L l : links) {
+            acc = acc.chain(out -> session.fetch(getEvent.apply(l)).map(e -> {
+                out.add(e);
+                return out;
+            }));
         }
         return acc;
     }
 
-    private Uni<List<java.util.UUID>> childEventIdsStateless(Mutiny.StatelessSession session, IEvent<?, ?> withParent)
-    {
-        return new EventXEvent().builder(session).inActiveRange().inDateRange()
+    private Uni<List<java.util.UUID>> childEventIdsStateless(Mutiny.StatelessSession session, IEvent<?, ?> withParent) {
+        return new EventXEvent()
+                .builder(session)
+                .inActiveRange()
+                .inDateRange()
                 .where(EventXEvent_.parentEventID, Equals, (Event) withParent)
                 .getAll()
                 .chain(links -> {
                     Uni<List<java.util.UUID>> acc = Uni.createFrom().item(new ArrayList<>());
-                    for (EventXEvent l : links)
-                    {
-                        acc = acc.chain(ids -> session.fetch(l.getChildEventID()).map(child -> {
-                            if (child != null && child.getId() != null) { ids.add(child.getId()); }
-                            return ids;
-                        }));
+                    for (EventXEvent l : links) {
+                        acc = acc.chain(ids -> session.fetch(l.getChildEventID())
+                                .map(child -> {
+                                    if (child != null && child.getId() != null) {
+                                        ids.add(child.getId());
+                                    }
+                                    return ids;
+                                }));
                     }
                     return acc;
                 });
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<List<IEvent<?, ?>>> findEventsByClassificationOpStateless(Mutiny.StatelessSession session, String classificationName, IEvent<?, ?> withParent, String value, ISystems<?, ?> systems, com.entityassist.enumerations.Operand op, UUID... identityToken)
-    {
+    private Uni<List<IEvent<?, ?>>> findEventsByClassificationOpStateless(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IEvent<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            com.entityassist.enumerations.Operand op,
+            UUID... identityToken) {
         var enterprise = systems.getEnterprise();
-        return classificationService.find(session, classificationName, systems, identityToken)
+        return classificationService
+                .find(session, classificationName, systems, identityToken)
                 .chain(classification -> {
-                    if (classification == null) { return Uni.createFrom().item(Collections.<IEvent<?, ?>>emptyList()); }
+                    if (classification == null) {
+                        return Uni.createFrom().item(Collections.<IEvent<?, ?>>emptyList());
+                    }
                     EventQueryBuilder eqb = new Event().builder(session);
                     eqb.withEnterprise(enterprise).inActiveRange().inDateRange();
                     JoinExpression<Event, Classification, ?> je = new JoinExpression<>();
                     EventXClassificationQueryBuilder qb = new EventXClassification().builder(session);
-                    qb.withEnterprise(enterprise).withClassification((Classification) classification).withValue(op, value).inActiveRange().inDateRange();
+                    qb.withEnterprise(enterprise)
+                            .withClassification((Classification) classification)
+                            .withValue(op, value)
+                            .inActiveRange()
+                            .inDateRange();
                     eqb.join(Event_.classifications, qb, JoinType.INNER, je);
                     if (withParent != null) {
                         return childEventIdsStateless(session, withParent).chain(ids -> {
-                            if (ids.isEmpty()) { return Uni.createFrom().item(Collections.<IEvent<?, ?>>emptyList()); }
+                            if (ids.isEmpty()) {
+                                return Uni.createFrom().item(Collections.<IEvent<?, ?>>emptyList());
+                            }
                             eqb.where(Event_.id, InList, ids);
                             eqb.orderBy(Event_.effectiveFromDate, OrderByType.DESC);
                             return eqb.getAll().map(l -> new ArrayList<IEvent<?, ?>>(l));
@@ -430,117 +609,215 @@ public class EventsService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IEvent<?, ?>> find(Mutiny.StatelessSession session, UUID id)
-    {
-        return (Uni) new Event().builder(session).find(id).get()
-                .onItem().ifNull().failWith(() -> new NoSuchElementException("Event not found with id: " + id));
+    public Uni<IEvent<?, ?>> find(Mutiny.StatelessSession session, UUID id) {
+        return (Uni) new Event()
+                .builder(session)
+                .find(id)
+                .get()
+                .onItem()
+                .ifNull()
+                .failWith(() -> new NoSuchElementException("Event not found with id: " + id));
     }
 
     @Override
-    public Uni<List<IEvent<?, ?>>> findEventsByClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> systems, UUID... identityToken)
-    {
-        return findEventsByClassificationOpStateless(session, classificationName, null, value, systems, Equals, identityToken);
+    public Uni<List<IEvent<?, ?>>> findEventsByClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findEventsByClassificationOpStateless(
+                session, classificationName, null, value, systems, Equals, identityToken);
     }
 
     @Override
-    public Uni<List<IEvent<?, ?>>> findEventsByClassification(Mutiny.StatelessSession session, String classificationName, IEvent<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken)
-    {
-        return findEventsByClassificationOpStateless(session, classificationName, withParent, value, systems, Equals, identityToken);
+    public Uni<List<IEvent<?, ?>>> findEventsByClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IEvent<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findEventsByClassificationOpStateless(
+                session, classificationName, withParent, value, systems, Equals, identityToken);
     }
 
     @Override
-    public Uni<List<IEvent<?, ?>>> findEventsByClassificationGT(Mutiny.StatelessSession session, String classificationName, IEvent<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken)
-    {
-        return findEventsByClassificationOpStateless(session, classificationName, withParent, value, systems, GreaterThan, identityToken);
+    public Uni<List<IEvent<?, ?>>> findEventsByClassificationGT(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IEvent<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findEventsByClassificationOpStateless(
+                session, classificationName, withParent, value, systems, GreaterThan, identityToken);
     }
 
     @Override
-    public Uni<List<IEvent<?, ?>>> findEventsByClassificationGTE(Mutiny.StatelessSession session, String classificationName, IEvent<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken)
-    {
-        return findEventsByClassificationOpStateless(session, classificationName, withParent, value, systems, GreaterThanEqualTo, identityToken);
+    public Uni<List<IEvent<?, ?>>> findEventsByClassificationGTE(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IEvent<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findEventsByClassificationOpStateless(
+                session, classificationName, withParent, value, systems, GreaterThanEqualTo, identityToken);
     }
 
     @Override
-    public Uni<List<IEvent<?, ?>>> findEventsByClassificationLT(Mutiny.StatelessSession session, String classificationName, IEvent<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken)
-    {
-        return findEventsByClassificationOpStateless(session, classificationName, withParent, value, systems, LessThan, identityToken);
+    public Uni<List<IEvent<?, ?>>> findEventsByClassificationLT(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IEvent<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findEventsByClassificationOpStateless(
+                session, classificationName, withParent, value, systems, LessThan, identityToken);
     }
 
     @Override
-    public Uni<List<IEvent<?, ?>>> findEventsByClassificationLTE(Mutiny.StatelessSession session, String classificationName, IEvent<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken)
-    {
-        return findEventsByClassificationOpStateless(session, classificationName, withParent, value, systems, LessThanEqualTo, identityToken);
+    public Uni<List<IEvent<?, ?>>> findEventsByClassificationLTE(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            IEvent<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findEventsByClassificationOpStateless(
+                session, classificationName, withParent, value, systems, LessThanEqualTo, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IEvent<?, ?>> findEventByResourceItem(Mutiny.StatelessSession session, IResourceItem<?, ?> resourceItem, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEvent<?, ?>> findEventByResourceItem(
+            Mutiny.StatelessSession session,
+            IResourceItem<?, ?> resourceItem,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return (Uni) classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXResourceItem().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return (Uni) classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXResourceItem()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXResourceItem_.resourceItemID, Equals, (ResourceItem) resourceItem)
                         .orderBy(EventXResourceItem_.effectiveFromDate, OrderByType.DESC)
                         .get()
-                        .chain(result -> result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
+                        .chain(result ->
+                                result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IEvent<?, ?>> findEventByArrangement(Mutiny.StatelessSession session, IArrangement<?, ?> arrangement, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEvent<?, ?>> findEventByArrangement(
+            Mutiny.StatelessSession session,
+            IArrangement<?, ?> arrangement,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return (Uni) classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXArrangement().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return (Uni) classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXArrangement()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXArrangement_.arrangementID, Equals, (Arrangement) arrangement)
                         .orderBy(EventXArrangement_.effectiveFromDate, OrderByType.DESC)
                         .get()
-                        .chain(result -> result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
+                        .chain(result ->
+                                result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IEvent<?, ?>> findEventByProduct(Mutiny.StatelessSession session, IProduct<?, ?> product, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEvent<?, ?>> findEventByProduct(
+            Mutiny.StatelessSession session,
+            IProduct<?, ?> product,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return (Uni) classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXProduct().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return (Uni) classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXProduct()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXProduct_.productID, Equals, (Product) product)
                         .orderBy(EventXProduct_.effectiveFromDate, OrderByType.DESC)
                         .get()
-                        .chain(result -> result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
+                        .chain(result ->
+                                result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IEvent<?, ?>> findEventByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<IEvent<?, ?>> findEventByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return (Uni) classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return (Uni) classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(EventXInvolvedParty_.effectiveFromDate, OrderByType.DESC)
                         .get()
-                        .chain(result -> result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
+                        .chain(result ->
+                                result == null ? Uni.createFrom().nullItem() : session.fetch(result.getEventID())));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IEvent<?, ?>>> findEventsByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<List<IEvent<?, ?>>> findEventsByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(EventXInvolvedParty_.effectiveFromDate, OrderByType.DESC)
                         .getAll()
@@ -549,14 +826,27 @@ public class EventsService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IEvent<?, ?>>> findEventsByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, LocalDateTime startDate, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<List<IEvent<?, ?>>> findEventsByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            LocalDateTime startDate,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange(startDate, com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderSCD.EndOfTime)
-                        .withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange(
+                                startDate,
+                                com.guicedee.activitymaster.fsdm.client.services.builders.IQueryBuilderSCD.EndOfTime)
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(EventXInvolvedParty_.effectiveFromDate, OrderByType.DESC)
                         .getAll()
@@ -565,14 +855,26 @@ public class EventsService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IEvent<?, ?>>> findEventsByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, LocalDateTime startDate, LocalDateTime endDate, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<List<IEvent<?, ?>>> findEventsByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            LocalDateTime startDate,
+            LocalDateTime endDate,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange(startDate, endDate)
-                        .withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange(startDate, endDate)
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(EventXInvolvedParty_.effectiveFromDate, OrderByType.DESC)
                         .getAll()
@@ -581,13 +883,24 @@ public class EventsService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IEvent<?, ?>>> findEventsByRules(Mutiny.StatelessSession session, IRules<?, ?> rules, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<List<IEvent<?, ?>>> findEventsByRules(
+            Mutiny.StatelessSession session,
+            IRules<?, ?> rules,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new EventXRules().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new EventXRules()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(EventXRules_.rulesID, Equals, (Rules) rules)
                         .orderBy(EventXRules_.effectiveFromDate, OrderByType.DESC)
                         .getAll()
@@ -596,11 +909,13 @@ public class EventsService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IEvent<?, ?>>> findAll(Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken)
-    {
+    public Uni<List<IEvent<?, ?>>> findAll(
+            Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken) {
         return findEventType(session, eventType, system, identityToken)
-                .chain(type -> new EventXEventType().builder(session)
-                        .inActiveRange().inDateRange()
+                .chain(type -> new EventXEventType()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
                         .findLink(null, (EventType) type, null)
                         .getAll()
                         .chain(links -> fetchEventsStateless(session, links, EventXEventType::getEventID)));
@@ -608,19 +923,26 @@ public class EventsService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IEventType<?, ?>> createEventType(Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken)
-    {
-        return createEventTypeInternal(session,eventType,null,system,identityToken);
+    public Uni<IEventType<?, ?>> createEventType(
+            Mutiny.StatelessSession session, String eventType, ISystems<?, ?> system, UUID... identityToken) {
+        return createEventTypeInternal(session, eventType, null, system, identityToken);
     }
 
     @Override
-    public Uni<IEventType<?, ?>> createEventTypeWithId(Mutiny.StatelessSession session, String eventType, UUID id, ISystems<?, ?> system, UUID... identityToken) {
-        return createEventTypeInternal(session,eventType,Objects.requireNonNull(id),system,identityToken);
+    public Uni<IEventType<?, ?>> createEventTypeWithId(
+            Mutiny.StatelessSession session, String eventType, UUID id, ISystems<?, ?> system, UUID... identityToken) {
+        return createEventTypeInternal(session, eventType, Objects.requireNonNull(id), system, identityToken);
     }
 
-    private Uni<IEventType<?, ?>> createEventTypeInternal(Mutiny.StatelessSession session, String eventType, UUID explicitId, ISystems<?, ?> system, UUID... identityToken) {
+    private Uni<IEventType<?, ?>> createEventTypeInternal(
+            Mutiny.StatelessSession session,
+            String eventType,
+            UUID explicitId,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return new EventType().builder(session)
+        return new EventType()
+                .builder(session)
                 .withName(eventType)
                 .withEnterprise(enterprise)
                 .inActiveRange()
@@ -631,24 +953,32 @@ public class EventsService
                         return findEventType(session, eventType, system, identityToken);
                     }
                     EventType etBuilt = new EventType();
-                    etBuilt.setId(explicitId==null?UUID.randomUUID():explicitId);
+                    etBuilt.setId(explicitId == null ? UUID.randomUUID() : explicitId);
                     etBuilt.setName(eventType);
                     etBuilt.setDescription(eventType);
                     etBuilt.setSystemID(system);
                     etBuilt.setEnterpriseID(enterprise);
                     etBuilt.setOriginalSourceSystemID(system.getId());
                     IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
-                            IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-                    return acService.getActiveFlag(session, enterprise, identityToken)
+                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts = IGuiceContext.get(
+                            com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
+                    return acService
+                            .getActiveFlag(session, enterprise, identityToken)
                             .chain(activeFlag -> {
                                 etBuilt.setActiveFlagID(activeFlag);
-                                com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable core =
-                                        (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable) etBuilt;
+                                com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base
+                                                .IWarehouseCoreTable
+                                        core = (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base
+                                                        .IWarehouseCoreTable)
+                                                etBuilt;
                                 return session.insert(etBuilt)
                                         .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                .chain(tokens -> core.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                                .onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover)).recoverWithItem(0L))
+                                                .chain(tokens -> core.createDefaultSecurity(
+                                                        session, system, enterprise, activeFlag, tokens, identityToken))
+                                                .onFailure(failureToRecover ->
+                                                        !com.guicedee.activitymaster.fsdm.client.services.SessionUtils
+                                                                .isSerializationFailure((Throwable) failureToRecover))
+                                                .recoverWithItem(0L))
                                         .replaceWith((IEventType<?, ?>) etBuilt);
                             });
                 });

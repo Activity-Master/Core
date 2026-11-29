@@ -43,7 +43,8 @@ import static com.guicedee.activitymaster.fsdm.client.services.classifications.t
  * All operations use reactive patterns with Uni return types and proper error handling.
  */
 @Log4j2
-public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMasterSystem<TimeSystem>, ITimeSystem, IProgressable {
+public class TimeSystem extends MasterDefaultSystem<TimeSystem>
+        implements IMasterSystem<TimeSystem>, ITimeSystem, IProgressable {
     private final AtomicInteger totalTasksCount = new AtomicInteger(0);
 
     // Counters for tracking created entities
@@ -62,54 +63,73 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
     @Inject
     private ISystemsService<?> systemsService;
 
-
     @Override
     public Uni<ISystems<?, ?>> registerSystem(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         log.info("🚀 Registering Time System for enterprise: '{}'", enterprise.getName());
         log.debug("📋 Creating Time System with session: {}", session.hashCode());
 
-        return systemsService.doesSystemExist(session, enterprise, getSystemName()).chain(exists -> {
-            if (!exists) {
-                return systemsService.create(session, enterprise, getSystemName(), getSystemDescription()).onFailure()
-                                     .call((err) -> {
-                                         log.warn("Time system [{}] creation returned null, trying to find it",
-                                                  getSystemName());
-                                         return Uni.createFrom().failure(err);
-                                     }).chain(system -> {
-                            if (system == null) {
-                                log.error("❌ Failed to resolve Time system for enterprise: '{}'", enterprise.getName());
-                                return Uni.createFrom().failure(new RuntimeException("Failed to resolve Time system"));
-                            }
-                            log.debug("✅ Found/Created Time System: '{}' with session: {}",
-                                      system.getName(),
-                                      session.hashCode());
+        return systemsService
+                .doesSystemExist(session, enterprise, getSystemName())
+                .chain(exists -> {
+                    if (!exists) {
+                        return systemsService
+                                .create(session, enterprise, getSystemName(), getSystemDescription())
+                                .onFailure()
+                                .call((err) -> {
+                                    log.warn(
+                                            "Time system [{}] creation returned null, trying to find it",
+                                            getSystemName());
+                                    return Uni.createFrom().failure(err);
+                                })
+                                .chain(system -> {
+                                    if (system == null) {
+                                        log.error(
+                                                "❌ Failed to resolve Time system for enterprise: '{}'",
+                                                enterprise.getName());
+                                        return Uni.createFrom()
+                                                .failure(new RuntimeException("Failed to resolve Time system"));
+                                    }
+                                    log.debug(
+                                            "✅ Found/Created Time System: '{}' with session: {}",
+                                            system.getName(),
+                                            session.hashCode());
 
-                            // Chain the registerNewSystem call properly
-                            return systemsService.registerNewSystem(session, enterprise, system).onItem().invoke(() -> {
-                                log.debug("✅ Registered system: {}", getSystemName());
-                                log.info("🎉 Successfully registered Time System for enterprise: '{}'",
-                                         enterprise.getName());
-                            }).onFailure().invoke(error -> log.error("❌ Error registering system: {}",
-                                                                     error.getMessage(),
-                                                                     error)).replaceWith(system); // Return the system
-                        }).onFailure().invoke(error -> log.error(
-                                "❌ Failed to create Time System: '{}' with session {}: {}",
-                                getSystemName(),
-                                session.hashCode(),
-                                error.getMessage(),
-                                error));
-            } else {
-                return systemsService.findSystem(session, enterprise, getSystemName(), null);
-            }
-        });
+                                    // Chain the registerNewSystem call properly
+                                    return systemsService
+                                            .registerNewSystem(session, enterprise, system)
+                                            .onItem()
+                                            .invoke(() -> {
+                                                log.debug("✅ Registered system: {}", getSystemName());
+                                                log.info(
+                                                        "🎉 Successfully registered Time System for enterprise: '{}'",
+                                                        enterprise.getName());
+                                            })
+                                            .onFailure()
+                                            .invoke(error -> log.error(
+                                                    "❌ Error registering system: {}", error.getMessage(), error))
+                                            .replaceWith(system); // Return the system
+                                })
+                                .onFailure()
+                                .invoke(error -> log.error(
+                                        "❌ Failed to create Time System: '{}' with session {}: {}",
+                                        getSystemName(),
+                                        session.hashCode(),
+                                        error.getMessage(),
+                                        error));
+                    } else {
+                        return systemsService.findSystem(session, enterprise, getSystemName(), null);
+                    }
+                });
     }
 
     /**
      * Stateless variant — the Time System loads its dimension data via {@code loadTimeRange}, not {@code createDefaults}.
      */
     @Override
-    public Uni<Void> createDefaults(Mutiny.StatelessSession session,
-                                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise) {
+    public Uni<Void> createDefaults(
+            Mutiny.StatelessSession session,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>
+                    enterprise) {
         log.info("(stateless) Creating TimeSystem defaults (no-op)");
         return Uni.createFrom().voidItem();
     }
@@ -142,104 +162,110 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         daysCreatedCount.set(0);
         uniqueYearsCreated.clear();
 
-        return Uni.createFrom().item(() -> {
-            // Calculate total days for progress tracking
-            LocalDate startDate = LocalDate.of(startYear, 1, 1);
-            LocalDate endDate = LocalDate.of(endYear, 12, 31);
-            long totalDays = java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1;
-            totalTasksCount.set((int) totalDays);
+        return Uni.createFrom()
+                .item(() -> {
+                    // Calculate total days for progress tracking
+                    LocalDate startDate = LocalDate.of(startYear, 1, 1);
+                    LocalDate endDate = LocalDate.of(endYear, 12, 31);
+                    long totalDays = java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1;
+                    totalTasksCount.set((int) totalDays);
 
-            log.info("📊 Calculated {} total days to process", totalDays);
-            return totalDays;
-        }).chain(totalDays -> {
-            // Process each day in the range
-            GregorianCalendar startYearGC = new GregorianCalendar();
-            startYearGC.set(Calendar.YEAR, startYear);
-            startYearGC.set(Calendar.MONTH, 0);
-            startYearGC.set(Calendar.DATE, 1);
+                    log.info("📊 Calculated {} total days to process", totalDays);
+                    return totalDays;
+                })
+                .chain(totalDays -> {
+                    // Process each day in the range
+                    GregorianCalendar startYearGC = new GregorianCalendar();
+                    startYearGC.set(Calendar.YEAR, startYear);
+                    startYearGC.set(Calendar.MONTH, 0);
+                    startYearGC.set(Calendar.DATE, 1);
 
-            GregorianCalendar endGC = new GregorianCalendar();
-            endGC.set(Calendar.YEAR, endYear);
-            endGC.set(Calendar.MONTH, 11);
-            endGC.set(Calendar.DATE, 31);
+                    GregorianCalendar endGC = new GregorianCalendar();
+                    endGC.set(Calendar.YEAR, endYear);
+                    endGC.set(Calendar.MONTH, 11);
+                    endGC.set(Calendar.DATE, 31);
 
-            log.debug("📋 Preparing day operations for processing in sequence");
+                    log.debug("📋 Preparing day operations for processing in sequence");
 
-            // Process all days in the range
-            int maxDaysToProcess = Integer.MAX_VALUE; // No limit
-            if (totalDays > 1000) {
-                log.info("⚠️ Processing a large number of days: {}", totalDays);
-            }
+                    // Process all days in the range
+                    int maxDaysToProcess = Integer.MAX_VALUE; // No limit
+                    if (totalDays > 1000) {
+                        log.info("⚠️ Processing a large number of days: {}", totalDays);
+                    }
 
-            // Create a chain of operations instead of a list for parallel processing
-            Uni<Void> chain = Uni.createFrom().voidItem();
-            int processedCount = 0;
+                    // Create a chain of operations instead of a list for parallel processing
+                    Uni<Void> chain = Uni.createFrom().voidItem();
+                    int processedCount = 0;
 
-            // Process days with error handling for each day
-            while (startYearGC.getTime().getTime() <= endGC.getTime()
-                                                           .getTime() && (processedCount < maxDaysToProcess || totalDays <= maxDaysToProcess)) {
-                final Date currentDate = startYearGC.getTime();
-                final int currentCount = processedCount;
+                    // Process days with error handling for each day
+                    while (startYearGC.getTime().getTime() <= endGC.getTime().getTime()
+                            && (processedCount < maxDaysToProcess || totalDays <= maxDaysToProcess)) {
+                        final Date currentDate = startYearGC.getTime();
+                        final int currentCount = processedCount;
 
-                // Get the year for tracking
-                final int currentYear = startYearGC.get(Calendar.YEAR);
-                uniqueYearsCreated.add(currentYear);
+                        // Get the year for tracking
+                        final int currentYear = startYearGC.get(Calendar.YEAR);
+                        uniqueYearsCreated.add(currentYear);
 
-                chain = chain.chain(() -> {
-                    log.debug("📋 Processing day: {}", currentDate);
-                    return SessionUtils.withActivityMasterStateless(ActivityMasterConfiguration.applicationEnterpriseName,
-                                                                    TimeSystemName,
-                                                                    tuple -> {
-                                                                        Mutiny.StatelessSession session = tuple.getItem1();
-                                                                        return getDay(session, currentDate).onItem()
-                                                                                                           .invoke(day -> {
-                                                                                                               // Increment days created counter
-                                                                                                               daysCreatedCount.incrementAndGet();
+                        chain = chain.chain(() -> {
+                            log.debug("📋 Processing day: {}", currentDate);
+                            return SessionUtils.withActivityMasterStateless(
+                                    ActivityMasterConfiguration.applicationEnterpriseName, TimeSystemName, tuple -> {
+                                        Mutiny.StatelessSession session = tuple.getItem1();
+                                        return getDay(session, currentDate)
+                                                .onItem()
+                                                .invoke(day -> {
+                                                    // Increment days created counter
+                                                    daysCreatedCount.incrementAndGet();
 
-                                                                                                               if ((currentCount + 1) % 10 == 0 || currentCount + 1 == totalDays || currentCount + 1 == maxDaysToProcess) {
-                                                                                                                   log.info(
-                                                                                                                           "📊 Progress: {}/{} days processed",
-                                                                                                                           (currentCount + 1),
-                                                                                                                           (totalDays > maxDaysToProcess ? maxDaysToProcess : totalDays));
-                                                                                                                   logProgress(
-                                                                                                                           "Time Loading",
-                                                                                                                           String.format(
-                                                                                                                                   "Processed %d days",
-                                                                                                                                   (currentCount + 1)));
-                                                                                                               }
-                                                                                                           })
-                                                                                                           .onFailure()
-                                                                                                           .recoverWithItem(
-                                                                                                                   error -> {
-                                                                                                                       log.fatal(
-                                                                                                                               "[X] Error processing day {}: {}",
-                                                                                                                               currentDate,
-                                                                                                                               error.getMessage());
-                                                                                                                       throw new RuntimeException(
-                                                                                                                               error);
-                                                                                                                   })
-                                                                                                           .replaceWithVoid();
-                                                                    });
+                                                    if ((currentCount + 1) % 10 == 0
+                                                            || currentCount + 1 == totalDays
+                                                            || currentCount + 1 == maxDaysToProcess) {
+                                                        log.info(
+                                                                "📊 Progress: {}/{} days processed",
+                                                                (currentCount + 1),
+                                                                (totalDays > maxDaysToProcess
+                                                                        ? maxDaysToProcess
+                                                                        : totalDays));
+                                                        logProgress(
+                                                                "Time Loading",
+                                                                String.format("Processed %d days", (currentCount + 1)));
+                                                    }
+                                                })
+                                                .onFailure()
+                                                .recoverWithItem(error -> {
+                                                    log.fatal(
+                                                            "[X] Error processing day {}: {}",
+                                                            currentDate,
+                                                            error.getMessage());
+                                                    throw new RuntimeException(error);
+                                                })
+                                                .replaceWithVoid();
+                                    });
+                        });
+
+                        startYearGC.add(Calendar.DATE, 1);
+                        processedCount++;
+
+                        // Break if we've reached our testing limit
+                        if (processedCount >= maxDaysToProcess && totalDays > maxDaysToProcess) {
+                            break;
+                        }
+                    }
+
+                    return chain;
+                })
+                .onItem()
+                .invoke(() -> {
+                    // Log the total number of days and years created
+                    log.info("📊 Total days created: {}", daysCreatedCount.get());
+                    log.info("📊 Total years created: {}", uniqueYearsCreated.size());
+                    log.info("🎉 Time range loading completed");
+                })
+                .onFailure()
+                .invoke(error -> {
+                    log.error("❌ Time range loading failed: {}", error.getMessage(), error);
                 });
-
-                startYearGC.add(Calendar.DATE, 1);
-                processedCount++;
-
-                // Break if we've reached our testing limit
-                if (processedCount >= maxDaysToProcess && totalDays > maxDaysToProcess) {
-                    break;
-                }
-            }
-
-            return chain;
-        }).onItem().invoke(() -> {
-            // Log the total number of days and years created
-            log.info("📊 Total days created: {}", daysCreatedCount.get());
-            log.info("📊 Total years created: {}", uniqueYearsCreated.size());
-            log.info("🎉 Time range loading completed");
-        }).onFailure().invoke(error -> {
-            log.error("❌ Time range loading failed: {}", error.getMessage(), error);
-        });
     }
 
     private Uni<Void> processDaysInBatches(List<Uni<Days>> dayOperations, int batchSize) {
@@ -283,14 +309,18 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
     public Uni<Years> getYear(Mutiny.StatelessSession session, Date date) {
         log.debug("🔍 Getting year for date: {}", date);
 
-        return getYearFromDatabase(session, date).onItem().invoke(year -> {
-            log.debug("✅ Retrieved year for date: {}", date);
-        }).onFailure().recoverWithUni(error -> {
-            log.debug("📋 Year not found for date: {}, creating new year", date);
-            return loadTimeRange(date.getYear(), date.getYear()).chain(a -> {
-                return getYearFromDatabase(session, date);
-            });
-        });
+        return getYearFromDatabase(session, date)
+                .onItem()
+                .invoke(year -> {
+                    log.debug("✅ Retrieved year for date: {}", date);
+                })
+                .onFailure()
+                .recoverWithUni(error -> {
+                    log.debug("📋 Year not found for date: {}, creating new year", date);
+                    return loadTimeRange(date.getYear(), date.getYear()).chain(a -> {
+                        return getYearFromDatabase(session, date);
+                    });
+                });
     }
 
     /**
@@ -302,8 +332,12 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
      */
     private Uni<Years> getYearFromDatabase(Mutiny.StatelessSession session, Date date) {
         Short yearId = Short.parseShort(YearIDFormat.getSimpleDateFormat().format(date));
-        return new Years().builder(session).find(yearId).get().onFailure(NoResultException.class)
-                          .recoverWithUni(createYear(session, date));
+        return new Years()
+                .builder(session)
+                .find(yearId)
+                .get()
+                .onFailure(NoResultException.class)
+                .recoverWithUni(createYear(session, date));
     }
 
     /**
@@ -338,7 +372,8 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
             year.setyYName(YearShortFormat.getSimpleDateFormat().format(date));
             year.setyYYName(YearYYYFormat.getSimpleDateFormat().format(date));
             year.setYearFullName(EnglishNumberToWords.convert(year.getId()));
-            year.setCentury(Short.parseShort(YearFullFormat.getSimpleDateFormat().format(date).substring(0, 2)));
+            year.setCentury(Short.parseShort(
+                    YearFullFormat.getSimpleDateFormat().format(date).substring(0, 2)));
 
             // Insert the year using the stateless session
             return session.insert(year).chain(() -> Uni.createFrom().item(year));
@@ -370,12 +405,16 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
     public Uni<Quarters> getQuarter(Mutiny.StatelessSession session, Date date) {
         log.debug("🔍 Getting quarter for date: {}", date);
 
-        return getQuarterFromDatabase(session, date).onItem().invoke(quarter -> {
-            log.debug("✅ Retrieved quarter for date: {}", date);
-        }).onFailure().recoverWithUni(error -> {
-            log.debug("📋 Quarter not found for date: {}, creating new quarter", date);
-            return createQuarter(session, date);
-        });
+        return getQuarterFromDatabase(session, date)
+                .onItem()
+                .invoke(quarter -> {
+                    log.debug("✅ Retrieved quarter for date: {}", date);
+                })
+                .onFailure()
+                .recoverWithUni(error -> {
+                    log.debug("📋 Quarter not found for date: {}, creating new quarter", date);
+                    return createQuarter(session, date);
+                });
     }
 
     /**
@@ -436,21 +475,19 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
 
                         // Set quarter descriptions
                         quarter.setQuarterInYear(quarterNumber);
-                        quarter.setQuarterDescription("Q" + quarterNumber + " " + YearIDFormat.getSimpleDateFormat()
-                                                                                              .format(date));
-                        quarter.setQuarterGraphDescription("Q" + quarterNumber + " - " + YearIDFormat
-                                .getSimpleDateFormat().format(date));
-                        quarter.setQuarterGridDescription("Quarter " + quarterNumber + " - " + YearIDFormat
-                                .getSimpleDateFormat().format(date));
-                        quarter.setQuarterQQMMDescription("Q" + String.format("%02d",
-                                                                              quarterNumber) + " " + MonthNumberFormat
-                                .getSimpleDateFormat().format(date));
-                        quarter.setQuarterSmallDescription("Quart " + quarterNumber + " " + YearIDFormat
-                                .getSimpleDateFormat().format(date));
-                        quarter.setQuarterYYMMDescription("'" + YearShortFormat.getSimpleDateFormat()
-                                                                               .format(date) + " Q" + String.format(
-                                "%02d",
-                                quarterNumber));
+                        quarter.setQuarterDescription("Q" + quarterNumber + " "
+                                + YearIDFormat.getSimpleDateFormat().format(date));
+                        quarter.setQuarterGraphDescription("Q" + quarterNumber + " - "
+                                + YearIDFormat.getSimpleDateFormat().format(date));
+                        quarter.setQuarterGridDescription("Quarter " + quarterNumber + " - "
+                                + YearIDFormat.getSimpleDateFormat().format(date));
+                        quarter.setQuarterQQMMDescription("Q" + String.format("%02d", quarterNumber) + " "
+                                + MonthNumberFormat.getSimpleDateFormat().format(date));
+                        quarter.setQuarterSmallDescription("Quart " + quarterNumber + " "
+                                + YearIDFormat.getSimpleDateFormat().format(date));
+                        quarter.setQuarterYYMMDescription(
+                                "'" + YearShortFormat.getSimpleDateFormat().format(date) + " Q"
+                                        + String.format("%02d", quarterNumber));
                         quarter.setQuarterYearDescription(quarter.getQuarterDescription());
 
                         // Persist the quarter
@@ -547,12 +584,16 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
     public Uni<Months> getMonth(Mutiny.StatelessSession session, Date date) {
         log.debug("🔍 Getting month for date: {}", date);
 
-        return getMonthFromDatabase(session, date).onItem().invoke(month -> {
-            log.debug("✅ Retrieved month for date: {}", date);
-        }).onFailure().recoverWithUni(error -> {
-            log.debug("📋 Month not found for date: {}, creating new month", date);
-            return createMonth(session, date);
-        });
+        return getMonthFromDatabase(session, date)
+                .onItem()
+                .invoke(month -> {
+                    log.debug("✅ Retrieved month for date: {}", date);
+                })
+                .onFailure()
+                .recoverWithUni(error -> {
+                    log.debug("📋 Month not found for date: {}, creating new month", date);
+                    return createMonth(session, date);
+                });
     }
 
     /**
@@ -619,20 +660,23 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
                             // Set month descriptions
                             GregorianCalendar gc = new GregorianCalendar();
                             gc.setTime(date);
-                            int yearId = Integer.parseInt(YearIDFormat.getSimpleDateFormat().format(date));
+                            int yearId = Integer.parseInt(
+                                    YearIDFormat.getSimpleDateFormat().format(date));
                             month.setYearID(yearId);
 
                             // Set month descriptions using the correct method names
-                            month.setMonthDescription(MonthDescriptionFormat.getSimpleDateFormat().format(date));
+                            month.setMonthDescription(
+                                    MonthDescriptionFormat.getSimpleDateFormat().format(date));
                             month.setMonthShortDescription(MonthShortDescriptionFormat.getSimpleDateFormat()
-                                                                                      .format(date));
-                            month.setMonthYYDescription(MonthMMYYDescriptionFormat.getSimpleDateFormat().format(date));
+                                    .format(date));
+                            month.setMonthYYDescription(MonthMMYYDescriptionFormat.getSimpleDateFormat()
+                                    .format(date));
                             month.setMonthMMMYYDescription(MonthMMMMYYDescriptionFormat.getSimpleDateFormat()
-                                                                                       .format(date));
+                                    .format(date));
                             month.setMonthMMYYYYDescription(MonthMMYYYYDescriptionFormat.getSimpleDateFormat()
-                                                                                        .format(date));
+                                    .format(date));
                             month.setMonthNameYYYYDescription(MonthMonthNameYYYYDescriptionFormat.getSimpleDateFormat()
-                                                                                                 .format(date));
+                                    .format(date));
 
                             // Set month day duration
                             month.setMonthDayDuration((short) gc.getActualMaximum(Calendar.DAY_OF_MONTH));
@@ -670,15 +714,20 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
      * @return A Uni containing the MonthOfYear entity
      */
     private Uni<MonthOfYear> getMonthOfYear(Mutiny.StatelessSession session, Integer monthNumber) {
-        return new MonthOfYear().builder(session).find(monthNumber).get().onItem().transform(optional -> {
-            if (optional != null) {
-                log.debug("✅ Found month of year with ID: {}", monthNumber);
-                return (MonthOfYear) optional;
-            } else {
-                log.warn("⚠️ Month of year not found with ID: {}", monthNumber);
-                throw new NoSuchElementException("Month of year not found for number: " + monthNumber);
-            }
-        });
+        return new MonthOfYear()
+                .builder(session)
+                .find(monthNumber)
+                .get()
+                .onItem()
+                .transform(optional -> {
+                    if (optional != null) {
+                        log.debug("✅ Found month of year with ID: {}", monthNumber);
+                        return (MonthOfYear) optional;
+                    } else {
+                        log.warn("⚠️ Month of year not found with ID: {}", monthNumber);
+                        throw new NoSuchElementException("Month of year not found for number: " + monthNumber);
+                    }
+                });
     }
 
     /**
@@ -706,12 +755,16 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
     public Uni<Weeks> getWeek(Mutiny.StatelessSession session, Date date) {
         log.debug("🔍 Getting week for date: {}", date);
 
-        return getWeekFromDatabase(session, date).onItem().invoke(week -> {
-            log.debug("✅ Retrieved week for date: {}", date);
-        }).onFailure().recoverWithUni(error -> {
-            log.debug("📋 Week not found for date: {}, creating new week", date);
-            return createWeek(session, date);
-        });
+        return getWeekFromDatabase(session, date)
+                .onItem()
+                .invoke(week -> {
+                    log.debug("✅ Retrieved week for date: {}", date);
+                })
+                .onFailure()
+                .recoverWithUni(error -> {
+                    log.debug("📋 Week not found for date: {}, creating new week", date);
+                    return createWeek(session, date);
+                });
     }
 
     /**
@@ -819,17 +872,22 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
     public Uni<Days> getDay(Mutiny.StatelessSession session, Date date) {
         log.debug("🔍 Getting day for date: {}", date);
 
-        return getDayFromDatabase(session, date).onItem().invoke(day -> {
-            log.debug("✅ Retrieved day for date: {}", date);
-        }).onFailure().recoverWithUni(error -> {
-            log.debug("📋 Day not found for date: {}, creating new day", date);
-            return createDay(session, date).chain(days -> {
-                return populateTransformationTables(session, date, -3).onFailure().invoke(t -> log.error(
-                        "Failed to populate transformation tables for day - {}",
-                        date,
-                        t)).replaceWith(Uni.createFrom().item(days));
-            });
-        });
+        return getDayFromDatabase(session, date)
+                .onItem()
+                .invoke(day -> {
+                    log.debug("✅ Retrieved day for date: {}", date);
+                })
+                .onFailure()
+                .recoverWithUni(error -> {
+                    log.debug("📋 Day not found for date: {}, creating new day", date);
+                    return createDay(session, date).chain(days -> {
+                        return populateTransformationTables(session, date, -3)
+                                .onFailure()
+                                .invoke(t ->
+                                        log.error("Failed to populate transformation tables for day - {}", date, t))
+                                .replaceWith(Uni.createFrom().item(days));
+                    });
+                });
     }
 
     private Uni<Days> getDayFromDatabase(Mutiny.StatelessSession session, Date date) {
@@ -858,9 +916,8 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         day.setDayDate(localDate);
         // Create an OffsetDateTime at midnight with the system default timezone offset
         LocalDateTime localDateTime = LocalDateTime.of(localDate, LocalTime.MIDNIGHT);
-        OffsetDateTime offsetDateTime = OffsetDateTime.of(localDateTime,
-                                                          ZoneOffset.systemDefault().getRules()
-                                                                    .getOffset(localDateTime));
+        OffsetDateTime offsetDateTime = OffsetDateTime.of(
+                localDateTime, ZoneOffset.systemDefault().getRules().getOffset(localDateTime));
         // Set the OffsetDateTime value
         day.setDayDateTime(offsetDateTime);
         // Log the conversion for debugging
@@ -904,30 +961,36 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
                             prevDayGc.add(Calendar.DAY_OF_MONTH, -1);
                             Date prevDay = prevDayGc.getTime();
 
-                            day.setLastDayID(Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(prevDay)));
-                            day.setLastMonthID(Integer.parseInt(MonthIDFormat.getSimpleDateFormat().format(prevDay)));
+                            day.setLastDayID(Integer.parseInt(
+                                    DayIDFormat.getSimpleDateFormat().format(prevDay)));
+                            day.setLastMonthID(Integer.parseInt(
+                                    MonthIDFormat.getSimpleDateFormat().format(prevDay)));
                             day.setLastQuarterID(getQuarterID(prevDay));
-                            day.setLastYearID(Integer.parseInt(YearIDFormat.getSimpleDateFormat().format(prevDay)));
+                            day.setLastYearID(Integer.parseInt(
+                                    YearIDFormat.getSimpleDateFormat().format(prevDay)));
 
                             // Set day descriptions
-                            String dayMonthDesc = DayMonthDescriptionFormat.getSimpleDateFormat().format(date);
+                            String dayMonthDesc = DayMonthDescriptionFormat.getSimpleDateFormat()
+                                    .format(date);
                             day.setDayMonthDescription(dayMonthDesc);
-                            day.setDayDDMMYYYYDescription(DayDDMMYYYYFormat.getSimpleDateFormat().format(date));
-                            day.setDayDDMMYYYYSlashDescription(DaySlashDDMMYYYYFormat.getSimpleDateFormat()
-                                                                                     .format(date));
+                            day.setDayDDMMYYYYDescription(
+                                    DayDDMMYYYYFormat.getSimpleDateFormat().format(date));
+                            day.setDayDDMMYYYYSlashDescription(
+                                    DaySlashDDMMYYYYFormat.getSimpleDateFormat().format(date));
                             day.setDayDDMMYYYYHyphenDescription(DayHyphenDDMMYYYYFormat.getSimpleDateFormat()
-                                                                                       .format(date));
-                            day.setDayLongDescription(DayLongDescriptionFormat.getSimpleDateFormat().format(date));
-                            day.setDayFullDescription(DayFullDescriptionFormat.getSimpleDateFormat().format(date));
+                                    .format(date));
+                            day.setDayLongDescription(DayLongDescriptionFormat.getSimpleDateFormat()
+                                    .format(date));
+                            day.setDayFullDescription(DayFullDescriptionFormat.getSimpleDateFormat()
+                                    .format(date));
 
                             // Set additional required descriptions
-                            String mmQQDesc = String.format("%02d", gc.get(Calendar.MONTH) + 1) + "Q" + String.format(
-                                    "%d",
-                                    getQuarterNumber(gc));
+                            String mmQQDesc = String.format("%02d", gc.get(Calendar.MONTH) + 1) + "Q"
+                                    + String.format("%d", getQuarterNumber(gc));
                             day.setDayMMQQDescription(mmQQDesc);
 
-                            String yyyyMMDesc = String.format("%04d", gc.get(Calendar.YEAR)) + String.format("%02d",
-                                                                                                             gc.get(Calendar.MONTH) + 1);
+                            String yyyyMMDesc = String.format("%04d", gc.get(Calendar.YEAR))
+                                    + String.format("%02d", gc.get(Calendar.MONTH) + 1);
                             day.setDayYYYYMMDescription(yyyyMMDesc);
 
                             // Set day is public holiday flag
@@ -963,16 +1026,22 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
      * @return A Uni containing the DayNames entity
      */
     private Uni<DayNames> getDayNameEntity(Mutiny.StatelessSession session, String dayName) {
-        return new DayNames().builder(session).where(DayNames_.dayName, Equals, dayName).get().onItem()
-                             .transform(optional -> {
-                                 if (optional != null) {
-                                     log.debug("Found day name: " + dayName);
-                                     return (DayNames) optional;
-                                 } else {
-                                     log.debug("Day name not found: " + dayName);
-                                     throw new NoSuchElementException("Day name not found: " + dayName);
-                                 }
-                             }).onFailure().recoverWithUni(() -> createDayNameEntity(session, dayName));
+        return new DayNames()
+                .builder(session)
+                .where(DayNames_.dayName, Equals, dayName)
+                .get()
+                .onItem()
+                .transform(optional -> {
+                    if (optional != null) {
+                        log.debug("Found day name: " + dayName);
+                        return (DayNames) optional;
+                    } else {
+                        log.debug("Day name not found: " + dayName);
+                        throw new NoSuchElementException("Day name not found: " + dayName);
+                    }
+                })
+                .onFailure()
+                .recoverWithUni(() -> createDayNameEntity(session, dayName));
     }
 
     /**
@@ -1009,375 +1078,314 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         log.info("🚀 Creating time entities");
 
         // First check if Hours entities already exist
-        return SessionUtils.withActivityMasterStateless(ActivityMasterConfiguration.applicationEnterpriseName,
-                                                        TimeSystemName,
-                                                        tuple -> {
-                                                            Mutiny.StatelessSession session = tuple.getItem1();
-                                                            return new Hours().builder(session)
-                                                                              .where(Hours_.id, Equals, 1).get()
-                                                                              .onItem().transformToUni(hour -> {
-                                                                        // Hours already exist, return empty Uni
-                                                                        log.info("✅ Time entities already exist");
-                                                                        return Uni.createFrom().voidItem();
-                                                                    }).onFailure(NoResultException.class)
-                                                                              .recoverWithUni(() -> {
-                                                                                  // Hours don't exist, create them
-                                                                                  log.info(
-                                                                                          "🚀 Creating time entities (hours, minutes, half-hours)");
-                                                                                  final AtomicInteger dayPartCount = new AtomicInteger(
-                                                                                          0);
+        return SessionUtils.withActivityMasterStateless(
+                ActivityMasterConfiguration.applicationEnterpriseName, TimeSystemName, tuple -> {
+                    Mutiny.StatelessSession session = tuple.getItem1();
+                    return new Hours()
+                            .builder(session)
+                            .where(Hours_.id, Equals, 1)
+                            .get()
+                            .onItem()
+                            .transformToUni(hour -> {
+                                // Hours already exist, return empty Uni
+                                log.info("✅ Time entities already exist");
+                                return Uni.createFrom().voidItem();
+                            })
+                            .onFailure(NoResultException.class)
+                            .recoverWithUni(() -> {
+                                // Hours don't exist, create them
+                                log.info("🚀 Creating time entities (hours, minutes, half-hours)");
+                                final AtomicInteger dayPartCount = new AtomicInteger(0);
 
-                                                                                  // Create a chain for sequential processing
-                                                                                  Uni<Void> chain = Uni.createFrom()
-                                                                                                       .voidItem();
+                                // Create a chain for sequential processing
+                                Uni<Void> chain = Uni.createFrom().voidItem();
 
-                                                                                  // Process all 24 hours
-                                                                                  for (int hr = 0; hr < 24; hr++) {
-                                                                                      final int hour = hr;
+                                // Process all 24 hours
+                                for (int hr = 0; hr < 24; hr++) {
+                                    final int hour = hr;
 
-                                                                                      // Create hour entity
-                                                                                      Hours hourEntity = new Hours(hour);
-                                                                                      hourEntity.setAmPmDesc(hour < 13 ? "AM" : "PM");
-                                                                                      hourEntity.setTwelveHour(hour > 12 ? "" + String.format(
-                                                                                              "%02d",
-                                                                                              hour - 12) + ":" + String.format(
-                                                                                              "%02d",
-                                                                                              0) : String.format("%02d",
-                                                                                                                 hour) + ":" + String.format(
-                                                                                              "%02d",
-                                                                                              0));
-                                                                                      hourEntity.setTwentyFourHour(
-                                                                                              String.format("%02d",
-                                                                                                            hour) + ":" + String.format(
-                                                                                                      "%02d",
-                                                                                                      0));
-                                                                                      hourEntity.setPreviousHourID(hour == 0 ? 23 : hour - 1);
+                                    // Create hour entity
+                                    Hours hourEntity = new Hours(hour);
+                                    hourEntity.setAmPmDesc(hour < 13 ? "AM" : "PM");
+                                    hourEntity.setTwelveHour(
+                                            hour > 12
+                                                    ? "" + String.format("%02d", hour - 12) + ":"
+                                                            + String.format("%02d", 0)
+                                                    : String.format("%02d", hour) + ":" + String.format("%02d", 0));
+                                    hourEntity.setTwentyFourHour(
+                                            String.format("%02d", hour) + ":" + String.format("%02d", 0));
+                                    hourEntity.setPreviousHourID(hour == 0 ? 23 : hour - 1);
 
-                                                                                      // Add hour persistence to the chain
-                                                                                      chain = chain.chain(() -> {
-                                                                                          log.debug(
-                                                                                                  "📋 Creating hour: {}",
-                                                                                                  hour);
-                                                                                          return session
-                                                                                                  .insert(hourEntity)
-                                                                                                  .onItem()
-                                                                                                  .invoke(() -> {
-                                                                                                      log.debug(
-                                                                                                              "✅ Created hour: {}",
-                                                                                                              hour);
-                                                                                                  }).onFailure()
-                                                                                                  .invoke(e -> {
-                                                                                                      log.error(
-                                                                                                              "❌ Failed to create hour {}: {}",
-                                                                                                              hour,
-                                                                                                              e.getMessage(),
-                                                                                                              e);
-                                                                                                  });
-                                                                                      });
+                                    // Add hour persistence to the chain
+                                    chain = chain.chain(() -> {
+                                        log.debug("📋 Creating hour: {}", hour);
+                                        return session.insert(hourEntity)
+                                                .onItem()
+                                                .invoke(() -> {
+                                                    log.debug("✅ Created hour: {}", hour);
+                                                })
+                                                .onFailure()
+                                                .invoke(e -> {
+                                                    log.error(
+                                                            "❌ Failed to create hour {}: {}", hour, e.getMessage(), e);
+                                                });
+                                    });
 
-                                                                                      // Create minute entities for this hour - one at a time
-                                                                                      // For testing, only create a few minutes per hour
-                                                                                      for (int min = 0; min < 60; min += 15) {
-                                                                                          final int minute = min;
+                                    // Create minute entities for this hour - one at a time
+                                    // For testing, only create a few minutes per hour
+                                    for (int min = 0; min < 60; min += 15) {
+                                        final int minute = min;
 
-                                                                                          // Create time entity
-                                                                                          TimePK timePK = new TimePK(
-                                                                                                  hour,
-                                                                                                  minute);
-                                                                                          Time time = new Time(timePK);
-                                                                                          time.setAmPmDesc(hour < 13 ? "AM" : "PM");
-                                                                                          time.setTwelveHoursDesc(hour > 12 ? "" + String.format(
-                                                                                                  "%02d",
-                                                                                                  hour - 12) + ":" + String.format(
-                                                                                                  "%02d",
-                                                                                                  minute) : String.format(
-                                                                                                  "%02d",
-                                                                                                  hour) + ":" + String.format(
-                                                                                                  "%02d",
-                                                                                                  minute));
-                                                                                          time.setTwentyFourHoursDesc(
-                                                                                                  String.format("%02d",
-                                                                                                                hour) + ":" + String.format(
-                                                                                                          "%02d",
-                                                                                                          minute));
-                                                                                          time.setPreviousHourID(hour == 0 ? 23 : hour - 1);
-                                                                                          time.setPreviousMinuteID(
-                                                                                                  minute == 0 ? 59 : minute - 1);
+                                        // Create time entity
+                                        TimePK timePK = new TimePK(hour, minute);
+                                        Time time = new Time(timePK);
+                                        time.setAmPmDesc(hour < 13 ? "AM" : "PM");
+                                        time.setTwelveHoursDesc(
+                                                hour > 12
+                                                        ? "" + String.format("%02d", hour - 12) + ":"
+                                                                + String.format("%02d", minute)
+                                                        : String.format("%02d", hour) + ":"
+                                                                + String.format("%02d", minute));
+                                        time.setTwentyFourHoursDesc(
+                                                String.format("%02d", hour) + ":" + String.format("%02d", minute));
+                                        time.setPreviousHourID(hour == 0 ? 23 : hour - 1);
+                                        time.setPreviousMinuteID(minute == 0 ? 59 : minute - 1);
 
-                                                                                          // Add time insertence to the chain
-                                                                                          final Time finalTime = time;
-                                                                                          chain = chain.chain(() -> {
-                                                                                              log.debug(
-                                                                                                      "📋 Creating time: {}",
-                                                                                                      finalTime.getId());
-                                                                                              return session
-                                                                                                      .insert(finalTime)
-                                                                                                      .onItem()
-                                                                                                      .invoke(() -> {
-                                                                                                          log.debug(
-                                                                                                                  "✅ Created time: {}",
-                                                                                                                  finalTime.getId());
-                                                                                                      }).onFailure()
-                                                                                                      .invoke(e -> {
-                                                                                                          log.error(
-                                                                                                                  "❌ Failed to create time {}: {}",
-                                                                                                                  finalTime.getId(),
-                                                                                                                  e.getMessage(),
-                                                                                                                  e);
-                                                                                                      });
-                                                                                          });
+                                        // Add time insertence to the chain
+                                        final Time finalTime = time;
+                                        chain = chain.chain(() -> {
+                                            log.debug("📋 Creating time: {}", finalTime.getId());
+                                            return session.insert(finalTime)
+                                                    .onItem()
+                                                    .invoke(() -> {
+                                                        log.debug("✅ Created time: {}", finalTime.getId());
+                                                    })
+                                                    .onFailure()
+                                                    .invoke(e -> {
+                                                        log.error(
+                                                                "❌ Failed to create time {}: {}",
+                                                                finalTime.getId(),
+                                                                e.getMessage(),
+                                                                e);
+                                                    });
+                                        });
 
-                                                                                          // Create half-hour entities at 0 and 30 minutes
-                                                                                          if (minute == 0 || minute == 30) {
-                                                                                              HalfHours halfHour = new HalfHours(
-                                                                                                      new TimePK(hour,
-                                                                                                                 minute));
-                                                                                              halfHour.setAmPmDesc(hour < 13 ? "AM" : "PM");
-                                                                                              halfHour.setTwelveHourClockDesc(
-                                                                                                      hour > 12 ? "" + String.format(
-                                                                                                              "%02d",
-                                                                                                              hour - 12) + ":" + String.format(
-                                                                                                              "%02d",
-                                                                                                              minute) : String.format(
-                                                                                                              "%02d",
-                                                                                                              hour) + ":" + String.format(
-                                                                                                              "%02d",
-                                                                                                              minute));
-                                                                                              halfHour.setTwentyFourHourClockDesc(
-                                                                                                      String.format(
-                                                                                                              "%02d",
-                                                                                                              hour) + ":" + String.format(
-                                                                                                              "%02d",
-                                                                                                              minute));
-                                                                                              halfHour.setPreviousHourID(
-                                                                                                      hour == 0 ? 23 : hour - 1);
-                                                                                              halfHour.setPreviousHalfHourMinuteID(
-                                                                                                      minute == 0 ? 30 : 0);
+                                        // Create half-hour entities at 0 and 30 minutes
+                                        if (minute == 0 || minute == 30) {
+                                            HalfHours halfHour = new HalfHours(new TimePK(hour, minute));
+                                            halfHour.setAmPmDesc(hour < 13 ? "AM" : "PM");
+                                            halfHour.setTwelveHourClockDesc(
+                                                    hour > 12
+                                                            ? "" + String.format("%02d", hour - 12) + ":"
+                                                                    + String.format("%02d", minute)
+                                                            : String.format("%02d", hour) + ":"
+                                                                    + String.format("%02d", minute));
+                                            halfHour.setTwentyFourHourClockDesc(
+                                                    String.format("%02d", hour) + ":" + String.format("%02d", minute));
+                                            halfHour.setPreviousHourID(hour == 0 ? 23 : hour - 1);
+                                            halfHour.setPreviousHalfHourMinuteID(minute == 0 ? 30 : 0);
 
-                                                                                              final HalfHours finalHalfHour = halfHour;
-                                                                                              chain = chain.chain(() -> {
-                                                                                                  log.debug(
-                                                                                                          "📋 Creating half-hour: {}",
-                                                                                                          finalHalfHour.getId());
-                                                                                                  return session
-                                                                                                          .insert(finalHalfHour)
-                                                                                                          .chain(() -> {
-                                                                                                              // Create HalfHourDayParts entity
-                                                                                                              int currentDayPartCount = dayPartCount.getAndIncrement();
-                                                                                                              HalfHourDayParts halfHourDayParts = new HalfHourDayParts();
-                                                                                                              halfHourDayParts.setId(
-                                                                                                                      currentDayPartCount);
-                                                                                                              halfHourDayParts.setHourID(
-                                                                                                                      finalHalfHour
-                                                                                                                              .getId()
-                                                                                                                              .getHourID());
-                                                                                                              halfHourDayParts.setMinuteID(
-                                                                                                                      finalHalfHour
-                                                                                                                              .getId()
-                                                                                                                              .getMinuteID());
+                                            final HalfHours finalHalfHour = halfHour;
+                                            chain = chain.chain(() -> {
+                                                log.debug("📋 Creating half-hour: {}", finalHalfHour.getId());
+                                                return session.insert(finalHalfHour)
+                                                        .chain(() -> {
+                                                            // Create HalfHourDayParts entity
+                                                            int currentDayPartCount = dayPartCount.getAndIncrement();
+                                                            HalfHourDayParts halfHourDayParts = new HalfHourDayParts();
+                                                            halfHourDayParts.setId(currentDayPartCount);
+                                                            halfHourDayParts.setHourID(finalHalfHour
+                                                                    .getId()
+                                                                    .getHourID());
+                                                            halfHourDayParts.setMinuteID(finalHalfHour
+                                                                    .getId()
+                                                                    .getMinuteID());
 
-                                                                                                              // Get DayPart from TimeService
-                                                                                                              int dayPartId = getDayPartId(
-                                                                                                                      finalHalfHour
-                                                                                                                              .getId()
-                                                                                                                              .getHourID(),
-                                                                                                                      finalHalfHour
-                                                                                                                              .getId()
-                                                                                                                              .getMinuteID());
-                                                                                                              log.debug(
-                                                                                                                      "📋 Finding DayPart: {}",
-                                                                                                                      dayPartId);
-                                                                                                              return session
-                                                                                                                      .get(DayParts.class,
-                                                                                                                           dayPartId)
-                                                                                                                      .chain(dayPart -> {
-                                                                                                                          if (dayPart == null) {
-                                                                                                                              // Create the DayPart if it doesn't exist
-                                                                                                                              log.debug(
-                                                                                                                                      "📋 Creating missing DayPart: {}",
-                                                                                                                                      dayPartId);
-                                                                                                                              DayParts newDayPart = new DayParts();
-                                                                                                                              newDayPart.setId(
-                                                                                                                                      dayPartId);
+                                                            // Get DayPart from TimeService
+                                                            int dayPartId = getDayPartId(
+                                                                    finalHalfHour
+                                                                            .getId()
+                                                                            .getHourID(),
+                                                                    finalHalfHour
+                                                                            .getId()
+                                                                            .getMinuteID());
+                                                            log.debug("📋 Finding DayPart: {}", dayPartId);
+                                                            return session.get(DayParts.class, dayPartId)
+                                                                    .chain(dayPart -> {
+                                                                        if (dayPart == null) {
+                                                                            // Create the DayPart if it doesn't exist
+                                                                            log.debug(
+                                                                                    "📋 Creating missing DayPart: {}",
+                                                                                    dayPartId);
+                                                                            DayParts newDayPart = new DayParts();
+                                                                            newDayPart.setId(dayPartId);
 
-                                                                                                                              // Set day part descriptions based on the time of day
-                                                                                                                              String dayPartName;
-                                                                                                                              String dayPartDesc;
-                                                                                                                              if (dayPartId == 1) {
-                                                                                                                                  dayPartName = "Early Morning";
-                                                                                                                                  dayPartDesc = "12am-6am";
-                                                                                                                              } else if (dayPartId == 2) {
-                                                                                                                                  dayPartName = "Morning";
-                                                                                                                                  dayPartDesc = "6am-12pm";
-                                                                                                                              } else if (dayPartId == 3) {
-                                                                                                                                  dayPartName = "Afternoon";
-                                                                                                                                  dayPartDesc = "12pm-6pm";
-                                                                                                                              } else {
-                                                                                                                                  dayPartName = "Evening";
-                                                                                                                                  dayPartDesc = "6pm-12am";
-                                                                                                                              }
+                                                                            // Set day part descriptions based on the
+                                                                            // time of day
+                                                                            String dayPartName;
+                                                                            String dayPartDesc;
+                                                                            if (dayPartId == 1) {
+                                                                                dayPartName = "Early Morning";
+                                                                                dayPartDesc = "12am-6am";
+                                                                            } else if (dayPartId == 2) {
+                                                                                dayPartName = "Morning";
+                                                                                dayPartDesc = "6am-12pm";
+                                                                            } else if (dayPartId == 3) {
+                                                                                dayPartName = "Afternoon";
+                                                                                dayPartDesc = "12pm-6pm";
+                                                                            } else {
+                                                                                dayPartName = "Evening";
+                                                                                dayPartDesc = "6pm-12am";
+                                                                            }
 
-                                                                                                                              newDayPart.setDayPartName(
-                                                                                                                                      dayPartName);
-                                                                                                                              newDayPart.setDayPartDescription(
-                                                                                                                                      dayPartDesc);
-                                                                                                                              newDayPart.setDayPartSortOrder(
-                                                                                                                                      dayPartId);
+                                                                            newDayPart.setDayPartName(dayPartName);
+                                                                            newDayPart.setDayPartDescription(
+                                                                                    dayPartDesc);
+                                                                            newDayPart.setDayPartSortOrder(dayPartId);
 
-                                                                                                                              return session
-                                                                                                                                      .insert(newDayPart)
-                                                                                                                                      .chain(() -> {
-                                                                                                                                          log.info(
-                                                                                                                                                  "✅ Created DayPart: " + dayPartId);
-                                                                                                                                          halfHourDayParts.setDayPartID(
-                                                                                                                                                  newDayPart);
-                                                                                                                                          log.info(
-                                                                                                                                                  "📋 Creating HalfHourDayParts: {}",
-                                                                                                                                                  halfHourDayParts.getId());
-                                                                                                                                          return session
-                                                                                                                                                  .insert(halfHourDayParts)
-                                                                                                                                                  .onItem()
-                                                                                                                                                  .invoke(() -> {
-                                                                                                                                                      log.info(
-                                                                                                                                                              "✅ Created HalfHourDayParts: {}",
-                                                                                                                                                              halfHourDayParts.getId());
-                                                                                                                                                  })
-                                                                                                                                                  .onFailure()
-                                                                                                                                                  .invoke(e -> {
-                                                                                                                                                      log.error(
-                                                                                                                                                              "❌ Failed to create HalfHourDayParts {}: {}",
-                                                                                                                                                              halfHourDayParts.getId(),
-                                                                                                                                                              e.getMessage(),
-                                                                                                                                                              e);
-                                                                                                                                                  });
-                                                                                                                                      })
-                                                                                                                                      .onFailure()
-                                                                                                                                      .invoke(e -> {
-                                                                                                                                          log.error(
-                                                                                                                                                  "❌ Failed to create DayPart {}: {}",
-                                                                                                                                                  dayPartId,
-                                                                                                                                                  e.getMessage(),
-                                                                                                                                                  e);
-                                                                                                                                      });
-                                                                                                                          } else {
-                                                                                                                              halfHourDayParts.setDayPartID(
-                                                                                                                                      dayPart);
-                                                                                                                              log.info(
-                                                                                                                                      "📋 Creating HalfHourDayParts with existing DayPart: {}",
-                                                                                                                                      halfHourDayParts.getId());
-                                                                                                                              return session
-                                                                                                                                      .insert(halfHourDayParts)
-                                                                                                                                      .onItem()
-                                                                                                                                      .invoke(() -> {
-                                                                                                                                          log.info(
-                                                                                                                                                  "✅ Created HalfHourDayParts: {}",
-                                                                                                                                                  halfHourDayParts.getId());
-                                                                                                                                      })
-                                                                                                                                      .onFailure()
-                                                                                                                                      .invoke(e -> {
-                                                                                                                                          log.error(
-                                                                                                                                                  "❌ Failed to create HalfHourDayParts {}: {}",
-                                                                                                                                                  halfHourDayParts.getId(),
-                                                                                                                                                  e.getMessage(),
-                                                                                                                                                  e);
-                                                                                                                                      });
-                                                                                                                          }
-                                                                                                                      })
-                                                                                                                      .onFailure()
-                                                                                                                      .invoke(e -> {
-                                                                                                                          log.error(
-                                                                                                                                  "❌ Failed to find DayPart {}: {}",
-                                                                                                                                  dayPartId,
-                                                                                                                                  e.getMessage(),
-                                                                                                                                  e);
-                                                                                                                      });
-                                                                                                          }).onItem()
-                                                                                                          .invoke(() -> {
-                                                                                                              log.info(
-                                                                                                                      "✅ Created half-hour: " + finalHalfHour.getId());
-                                                                                                          }).onFailure()
-                                                                                                          .invoke(e -> {
-                                                                                                              log.error(
-                                                                                                                      "❌ Failed to create half-hour {}: {}",
-                                                                                                                      finalHalfHour.getId(),
-                                                                                                                      e.getMessage(),
-                                                                                                                      e);
-                                                                                                          });
-                                                                                              });
-                                                                                          }
-                                                                                      }
-                                                                                  }
-
-                                                                                  // Add logging of created entities to the chain
-                                                                                  chain = chain.chain(() -> {
-                                                                                      log.info(
-                                                                                              "🔍 Collecting created hours and half-hours for logging");
-                                                                                      return session.createQuery(
-                                                                                                            "SELECT h FROM Hours h ORDER BY h.id",
-                                                                                                            Hours.class)
-                                                                                                    .getResultList()
-                                                                                                    .onItem()
-                                                                                                    .invoke(hours -> {
-                                                                                                        log.info(
-                                                                                                                "📊 Collected {} hours",
-                                                                                                                hours.size());
-                                                                                                        log.info(
-                                                                                                                "📋 Created Hours Summary:");
-                                                                                                        for (Hours hour : hours) {
-                                                                                                            log.info(
-                                                                                                                    "  Hour: {}, 12h: {}, 24h: {}",
-                                                                                                                    hour.getId(),
-                                                                                                                    hour.getTwelveHour(),
-                                                                                                                    hour.getTwentyFourHour());
-                                                                                                        }
-                                                                                                    })
-                                                                                                    .chain(() -> session
-                                                                                                            .createQuery(
-                                                                                                                    "SELECT h FROM HalfHours h ORDER BY h.id.hourID, h.id.minuteID",
-                                                                                                                    HalfHours.class)
-                                                                                                            .getResultList()
-                                                                                                            .onItem()
-                                                                                                            .invoke(halfHours -> {
-                                                                                                                log.info(
-                                                                                                                        "📊 Collected {} half-hours",
-                                                                                                                        halfHours.size());
-                                                                                                                log.info(
-                                                                                                                        "📋 Created Half-Hours Summary:");
-                                                                                                                for (HalfHours halfHour : halfHours) {
-                                                                                                                    log.info(
-                                                                                                                            "  Half-Hour: {}:{}, 12h: {}, 24h: {}",
-                                                                                                                            halfHour
-                                                                                                                                    .getId()
-                                                                                                                                    .getHourID(),
-                                                                                                                            halfHour
-                                                                                                                                    .getId()
-                                                                                                                                    .getMinuteID(),
-                                                                                                                            halfHour.getTwelveHourClockDesc(),
-                                                                                                                            halfHour.getTwentyFourHourClockDesc());
-                                                                                                                }
-                                                                                                            })
-                                                                                                            .replaceWith(
-                                                                                                                    Uni
-                                                                                                                            .createFrom()
-                                                                                                                            .voidItem()));
-                                                                                  });
-
-                                                                                  // Return the chain to ensure all operations are executed
-                                                                                  return chain.onItem().invoke(() -> {
-                                                                                      log.info(
-                                                                                              "✅ Time entities creation completed");
-                                                                                  }).onFailure().invoke(e -> {
-                                                                                      log.error(
-                                                                                              "❌ Failed to create time entities: {}",
-                                                                                              e.getMessage(),
-                                                                                              e);
-                                                                                  });
-                                                                              }).onFailure().invoke(e -> {
-                                                                        log.error("❌ Failed in createTime: {}",
-                                                                                  e.getMessage(),
-                                                                                  e);
+                                                                            return session.insert(newDayPart)
+                                                                                    .chain(() -> {
+                                                                                        log.info("✅ Created DayPart: "
+                                                                                                + dayPartId);
+                                                                                        halfHourDayParts.setDayPartID(
+                                                                                                newDayPart);
+                                                                                        log.info(
+                                                                                                "📋 Creating HalfHourDayParts: {}",
+                                                                                                halfHourDayParts
+                                                                                                        .getId());
+                                                                                        return session.insert(
+                                                                                                        halfHourDayParts)
+                                                                                                .onItem()
+                                                                                                .invoke(() -> {
+                                                                                                    log.info(
+                                                                                                            "✅ Created HalfHourDayParts: {}",
+                                                                                                            halfHourDayParts
+                                                                                                                    .getId());
+                                                                                                })
+                                                                                                .onFailure()
+                                                                                                .invoke(e -> {
+                                                                                                    log.error(
+                                                                                                            "❌ Failed to create HalfHourDayParts {}: {}",
+                                                                                                            halfHourDayParts
+                                                                                                                    .getId(),
+                                                                                                            e
+                                                                                                                    .getMessage(),
+                                                                                                            e);
+                                                                                                });
+                                                                                    })
+                                                                                    .onFailure()
+                                                                                    .invoke(e -> {
+                                                                                        log.error(
+                                                                                                "❌ Failed to create DayPart {}: {}",
+                                                                                                dayPartId,
+                                                                                                e.getMessage(),
+                                                                                                e);
+                                                                                    });
+                                                                        } else {
+                                                                            halfHourDayParts.setDayPartID(dayPart);
+                                                                            log.info(
+                                                                                    "📋 Creating HalfHourDayParts with existing DayPart: {}",
+                                                                                    halfHourDayParts.getId());
+                                                                            return session.insert(halfHourDayParts)
+                                                                                    .onItem()
+                                                                                    .invoke(() -> {
+                                                                                        log.info(
+                                                                                                "✅ Created HalfHourDayParts: {}",
+                                                                                                halfHourDayParts
+                                                                                                        .getId());
+                                                                                    })
+                                                                                    .onFailure()
+                                                                                    .invoke(e -> {
+                                                                                        log.error(
+                                                                                                "❌ Failed to create HalfHourDayParts {}: {}",
+                                                                                                halfHourDayParts
+                                                                                                        .getId(),
+                                                                                                e.getMessage(),
+                                                                                                e);
+                                                                                    });
+                                                                        }
+                                                                    })
+                                                                    .onFailure()
+                                                                    .invoke(e -> {
+                                                                        log.error(
+                                                                                "❌ Failed to find DayPart {}: {}",
+                                                                                dayPartId,
+                                                                                e.getMessage(),
+                                                                                e);
                                                                     });
+                                                        })
+                                                        .onItem()
+                                                        .invoke(() -> {
+                                                            log.info("✅ Created half-hour: " + finalHalfHour.getId());
+                                                        })
+                                                        .onFailure()
+                                                        .invoke(e -> {
+                                                            log.error(
+                                                                    "❌ Failed to create half-hour {}: {}",
+                                                                    finalHalfHour.getId(),
+                                                                    e.getMessage(),
+                                                                    e);
                                                         });
+                                            });
+                                        }
+                                    }
+                                }
+
+                                // Add logging of created entities to the chain
+                                chain = chain.chain(() -> {
+                                    log.info("🔍 Collecting created hours and half-hours for logging");
+                                    return session.createQuery("SELECT h FROM Hours h ORDER BY h.id", Hours.class)
+                                            .getResultList()
+                                            .onItem()
+                                            .invoke(hours -> {
+                                                log.info("📊 Collected {} hours", hours.size());
+                                                log.info("📋 Created Hours Summary:");
+                                                for (Hours hour : hours) {
+                                                    log.info(
+                                                            "  Hour: {}, 12h: {}, 24h: {}",
+                                                            hour.getId(),
+                                                            hour.getTwelveHour(),
+                                                            hour.getTwentyFourHour());
+                                                }
+                                            })
+                                            .chain(() -> session.createQuery(
+                                                            "SELECT h FROM HalfHours h ORDER BY h.id.hourID, h.id.minuteID",
+                                                            HalfHours.class)
+                                                    .getResultList()
+                                                    .onItem()
+                                                    .invoke(halfHours -> {
+                                                        log.info("📊 Collected {} half-hours", halfHours.size());
+                                                        log.info("📋 Created Half-Hours Summary:");
+                                                        for (HalfHours halfHour : halfHours) {
+                                                            log.info(
+                                                                    "  Half-Hour: {}:{}, 12h: {}, 24h: {}",
+                                                                    halfHour.getId()
+                                                                            .getHourID(),
+                                                                    halfHour.getId()
+                                                                            .getMinuteID(),
+                                                                    halfHour.getTwelveHourClockDesc(),
+                                                                    halfHour.getTwentyFourHourClockDesc());
+                                                        }
+                                                    })
+                                                    .replaceWith(
+                                                            Uni.createFrom().voidItem()));
+                                });
+
+                                // Return the chain to ensure all operations are executed
+                                return chain.onItem()
+                                        .invoke(() -> {
+                                            log.info("✅ Time entities creation completed");
+                                        })
+                                        .onFailure()
+                                        .invoke(e -> {
+                                            log.error("❌ Failed to create time entities: {}", e.getMessage(), e);
+                                        });
+                            })
+                            .onFailure()
+                            .invoke(e -> {
+                                log.error("❌ Failed in createTime: {}", e.getMessage(), e);
+                            });
+                });
     }
 
     /**
@@ -1427,32 +1435,37 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
 
         // Build all entities sequentially (cannot run parallel on same session)
         return getDayYTD(session, date)
-                .chain(ytdEntities -> getDayQTD(session, date).chain(qtdEntities -> getDayMTD(session, date).chain(
-                        mtdEntities -> getDayFiscal(session, date, fiscalLag).chain(fiscalEntities -> {
+                .chain(ytdEntities -> getDayQTD(session, date)
+                        .chain(qtdEntities -> getDayMTD(session, date)
+                                .chain(mtdEntities -> getDayFiscal(session, date, fiscalLag)
+                                        .chain(fiscalEntities -> {
+                                            log.info("Created {} YTD relationships", ytdEntities.size());
+                                            log.info("Created {} QTD relationships", qtdEntities.size());
+                                            log.info("Created {} MTD relationships", mtdEntities.size());
+                                            log.info("Created {} fiscal relationships", fiscalEntities.size());
 
-                            log.info("Created {} YTD relationships", ytdEntities.size());
-                            log.info("Created {} QTD relationships", qtdEntities.size());
-                            log.info("Created {} MTD relationships", mtdEntities.size());
-                            log.info("Created {} fiscal relationships", fiscalEntities.size());
+                                            List<Object> allEntities = new ArrayList<>();
+                                            allEntities.addAll(ytdEntities);
+                                            allEntities.addAll(qtdEntities);
+                                            allEntities.addAll(mtdEntities);
+                                            allEntities.addAll(fiscalEntities);
 
-                            List<Object> allEntities = new ArrayList<>();
-                            allEntities.addAll(ytdEntities);
-                            allEntities.addAll(qtdEntities);
-                            allEntities.addAll(mtdEntities);
-                            allEntities.addAll(fiscalEntities);
+                                            log.info(
+                                                    "Inserting {} total relationships using stateless session (sequential insert)",
+                                                    allEntities.size());
 
-                            log.info("Inserting {} total relationships using stateless session (sequential insert)",
-                                     allEntities.size());
-
-                            Uni<Void> insertChain = Uni.createFrom().voidItem();
-                            for (Object entity : allEntities) {
-                                insertChain = insertChain.chain(() -> session.insert(entity));
-                            }
-                            return insertChain.replaceWithVoid();
-                        })))).onItem().invoke(() -> log.info("Transformation tables populated for date: {}", date))
-                .onFailure().invoke(error -> log.error("❌ Failed to populate transformation tables: {}",
-                                                       error.getMessage(),
-                                                       error));
+                                            Uni<Void> insertChain =
+                                                    Uni.createFrom().voidItem();
+                                            for (Object entity : allEntities) {
+                                                insertChain = insertChain.chain(() -> session.insert(entity));
+                                            }
+                                            return insertChain.replaceWithVoid();
+                                        }))))
+                .onItem()
+                .invoke(() -> log.info("Transformation tables populated for date: {}", date))
+                .onFailure()
+                .invoke(error ->
+                        log.error("❌ Failed to populate transformation tables: {}", error.getMessage(), error));
     }
 
     /**
@@ -1503,17 +1516,20 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         // Create TransYtd entities for each day from start of year to given date
         while (startYearGC.getTime().getTime() <= gc.getTime().getTime()) {
             final Date currentDate = startYearGC.getTime();
-            final int ytdDayId = Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(currentDate));
+            final int ytdDayId =
+                    Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(currentDate));
             totalDays++;
 
             // Create TransYtd entity
-            final TransYtd transYtd = new TransYtd().setId(new TransYtdPK().setDayID(dayId).setYtdDayID(ytdDayId));
+            final TransYtd transYtd =
+                    new TransYtd().setId(new TransYtdPK().setDayID(dayId).setYtdDayID(ytdDayId));
 
             // Add to list
             ytdEntities.add(transYtd);
-            log.debug("📋 Created YTD relationship: {} -> {}",
-                      transYtd.getId().getDayID(),
-                      transYtd.getId().getYtdDayID());
+            log.debug(
+                    "📋 Created YTD relationship: {} -> {}",
+                    transYtd.getId().getDayID(),
+                    transYtd.getId().getYtdDayID());
 
             // Move to next day
             startYearGC.add(Calendar.DATE, 1);
@@ -1522,11 +1538,17 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         final int finalTotalDays = totalDays;
 
         // Return the list of entities
-        return Uni.createFrom().item(ytdEntities).onItem().invoke(() -> {
-            log.info("✅ YTD relationships created for date: " + date + " (" + finalTotalDays + " relationships)");
-        }).onFailure().invoke(error -> {
-            log.error("❌ Failed to create YTD relationships: {}", error.getMessage(), error);
-        });
+        return Uni.createFrom()
+                .item(ytdEntities)
+                .onItem()
+                .invoke(() -> {
+                    log.info("✅ YTD relationships created for date: " + date + " (" + finalTotalDays
+                            + " relationships)");
+                })
+                .onFailure()
+                .invoke(error -> {
+                    log.error("❌ Failed to create YTD relationships: {}", error.getMessage(), error);
+                });
     }
 
     /**
@@ -1601,17 +1623,20 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         // Create TransQtd entities for each day from start of quarter to given date
         while (startQuarterGC.getTime().getTime() <= gc.getTime().getTime()) {
             final Date currentDate = startQuarterGC.getTime();
-            final int qtdDayId = Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(currentDate));
+            final int qtdDayId =
+                    Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(currentDate));
             totalDays++;
 
             // Create TransQtd entity
-            final TransQtd transQtd = new TransQtd().setId(new TransQtdPK().setDayID(dayId).setQtdDayID(qtdDayId));
+            final TransQtd transQtd =
+                    new TransQtd().setId(new TransQtdPK().setDayID(dayId).setQtdDayID(qtdDayId));
 
             // Add to list
             qtdEntities.add(transQtd);
-            log.debug("📋 Created QTD relationship: {} -> {}",
-                      transQtd.getId().getDayID(),
-                      transQtd.getId().getQtdDayID());
+            log.debug(
+                    "📋 Created QTD relationship: {} -> {}",
+                    transQtd.getId().getDayID(),
+                    transQtd.getId().getQtdDayID());
 
             // Move to next day
             startQuarterGC.add(Calendar.DATE, 1);
@@ -1620,11 +1645,17 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         final int finalTotalDays = totalDays;
 
         // Return the list of entities
-        return Uni.createFrom().item(qtdEntities).onItem().invoke(() -> {
-            log.info("✅ QTD relationships created for date: " + date + " (" + finalTotalDays + " relationships)");
-        }).onFailure().invoke(error -> {
-            log.error("❌ Failed to create QTD relationships: {}", error.getMessage(), error);
-        });
+        return Uni.createFrom()
+                .item(qtdEntities)
+                .onItem()
+                .invoke(() -> {
+                    log.info("✅ QTD relationships created for date: " + date + " (" + finalTotalDays
+                            + " relationships)");
+                })
+                .onFailure()
+                .invoke(error -> {
+                    log.error("❌ Failed to create QTD relationships: {}", error.getMessage(), error);
+                });
     }
 
     /**
@@ -1667,10 +1698,11 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         // Get the day ID for the given date
         int dayId = Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(date));
 
-        log.debug("📋 Preparing MTD relationships for day ID: {} (Month: {}/{})",
-                  dayId,
-                  (startMonthGC.get(Calendar.MONTH) + 1),
-                  startMonthGC.get(Calendar.YEAR));
+        log.debug(
+                "📋 Preparing MTD relationships for day ID: {} (Month: {}/{})",
+                dayId,
+                (startMonthGC.get(Calendar.MONTH) + 1),
+                startMonthGC.get(Calendar.YEAR));
 
         // Create a list to hold all entities
         List<TransMtd> mtdEntities = new ArrayList<>();
@@ -1679,17 +1711,20 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         // Create TransMtd entities for each day from start of month to given date
         while (startMonthGC.getTime().getTime() <= gc.getTime().getTime()) {
             final Date currentDate = startMonthGC.getTime();
-            final int mtdDayId = Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(currentDate));
+            final int mtdDayId =
+                    Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(currentDate));
             totalDays++;
 
             // Create TransMtd entity
-            final TransMtd transMtd = new TransMtd().setId(new TransMtdPK().setDayID(dayId).setMtdDayID(mtdDayId));
+            final TransMtd transMtd =
+                    new TransMtd().setId(new TransMtdPK().setDayID(dayId).setMtdDayID(mtdDayId));
 
             // Add to list
             mtdEntities.add(transMtd);
-            log.debug("📋 Created MTD relationship: {} -> {}",
-                      transMtd.getId().getDayID(),
-                      transMtd.getId().getMtdDayID());
+            log.debug(
+                    "📋 Created MTD relationship: {} -> {}",
+                    transMtd.getId().getDayID(),
+                    transMtd.getId().getMtdDayID());
 
             // Move to next day
             startMonthGC.add(Calendar.DATE, 1);
@@ -1698,11 +1733,17 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         final int finalTotalDays = totalDays;
 
         // Return the list of entities
-        return Uni.createFrom().item(mtdEntities).onItem().invoke(() -> {
-            log.info("✅ MTD relationships created for date: " + date + " (" + finalTotalDays + " relationships)");
-        }).onFailure().invoke(error -> {
-            log.error("❌ Failed to create MTD relationships: {}", error.getMessage(), error);
-        });
+        return Uni.createFrom()
+                .item(mtdEntities)
+                .onItem()
+                .invoke(() -> {
+                    log.info("✅ MTD relationships created for date: " + date + " (" + finalTotalDays
+                            + " relationships)");
+                })
+                .onFailure()
+                .invoke(error -> {
+                    log.error("❌ Failed to create MTD relationships: {}", error.getMessage(), error);
+                });
     }
 
     /**
@@ -1761,11 +1802,16 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem> implements IMast
         log.debug("📋 Created fiscal relationship: {} -> {}", dayId, fiscalDayId);
 
         // Return the list with the single entity
-        return Uni.createFrom().item(fiscalEntities).onItem().invoke(() -> {
-            log.info("Fiscal relationship created for date: " + date + " with fiscal date: " + fiscalGC.getTime());
-        }).onFailure().invoke(error -> {
-            log.error("❌ Failed to create fiscal relationship: {}", error.getMessage(), error);
-        });
+        return Uni.createFrom()
+                .item(fiscalEntities)
+                .onItem()
+                .invoke(() -> {
+                    log.info("Fiscal relationship created for date: " + date + " with fiscal date: "
+                            + fiscalGC.getTime());
+                })
+                .onFailure()
+                .invoke(error -> {
+                    log.error("❌ Failed to create fiscal relationship: {}", error.getMessage(), error);
+                });
     }
-
 }

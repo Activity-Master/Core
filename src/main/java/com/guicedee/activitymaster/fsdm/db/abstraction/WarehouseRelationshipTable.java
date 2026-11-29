@@ -16,7 +16,6 @@ import java.lang.reflect.ParameterizedType;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-
 /**
  * @param <S>
  * @param <J>
@@ -28,83 +27,69 @@ import java.util.UUID;
  */
 @MappedSuperclass
 public abstract class WarehouseRelationshipTable<
-                                                        P extends WarehouseBaseTable<P, ?, ?>,
-                                                        S extends WarehouseBaseTable<S, ?, ?>,
-                                                        J extends WarehouseRelationshipTable<P, S, J, Q, I, QS>,
-                                                        Q extends QueryBuilderRelationship<P, S, Q, J, I, ?>,
-                                                        I extends java.util.UUID,
-                                                        QS extends WarehouseSecurityTable<QS, ?, I>>
-        extends WarehouseSCDTable<J, Q, I, QS>
-        implements IWarehouseRelationshipTable<J, Q, P, S, I, QS>
-{
+                P extends WarehouseBaseTable<P, ?, ?>,
+                S extends WarehouseBaseTable<S, ?, ?>,
+                J extends WarehouseRelationshipTable<P, S, J, Q, I, QS>,
+                Q extends QueryBuilderRelationship<P, S, Q, J, I, ?>,
+                I extends java.util.UUID,
+                QS extends WarehouseSecurityTable<QS, ?, I>>
+        extends WarehouseSCDTable<J, Q, I, QS> implements IWarehouseRelationshipTable<J, Q, P, S, I, QS> {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     @Basic(optional = false)
     @NotNull
-    @Column(nullable = false,
-            name = "Value")
+    @Column(nullable = false, name = "Value")
     private String value;
 
-
     @Override
-    public Class<QS> findPersistentSecurityClass()
-    {
+    public Class<QS> findPersistentSecurityClass() {
         return (Class<QS>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[4];
     }
 
-    public WarehouseRelationshipTable()
-    {
-        //No configuration needed
+    public WarehouseRelationshipTable() {
+        // No configuration needed
     }
 
     @Override
-    public Integer getValueAsNumber()
-    {
+    public Integer getValueAsNumber() {
         return Integer.parseInt(value);
     }
 
     @Override
-    public Long getValueAsLong()
-    {
+    public Long getValueAsLong() {
         return Long.parseLong(value);
     }
 
     @Override
-    public Boolean getValueAsBoolean()
-    {
+    public Boolean getValueAsBoolean() {
         return Boolean.parseBoolean(value);
     }
 
     @Override
-    public BigDecimal getValueAsBigDecimal()
-    {
+    public BigDecimal getValueAsBigDecimal() {
         return BigDecimal.valueOf(getValueAsDouble());
     }
 
     @Override
-    public Double getValueAsDouble()
-    {
+    public Double getValueAsDouble() {
         return Double.parseDouble(value);
     }
 
-    public String getValue()
-    {
+    public String getValue() {
         return value;
     }
 
     @Override
-    public void setValue(String value)
-    {
+    public void setValue(String value) {
         this.value = Strings.nullToEmpty(value);
     }
 
     @Override
     @NotNull
     @SuppressWarnings("unchecked")
-    protected Class<Q> getClassQueryBuilderClass()
-    {
+    protected Class<Q> getClassQueryBuilderClass() {
         return (Class<Q>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[3];
     }
 
@@ -116,40 +101,38 @@ public abstract class WarehouseRelationshipTable<
     @Override
     @NotNull
     @SuppressWarnings("unchecked")
-    public Class<I> getClassIDType()
-    {
+    public Class<I> getClassIDType() {
         return (Class<I>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[4];
     }
 
     @SuppressWarnings("unchecked")
-    public @NotNull Uni<J> update(Mutiny.StatelessSession session, String newValue, UUID... identifyingToken)
-    {
+    public @NotNull Uni<J> update(Mutiny.StatelessSession session, String newValue, UUID... identifyingToken) {
         IActiveFlagService<?> service = IGuiceContext.get(IActiveFlagService.class);
         return (Uni) service.getDeletedFlag(session, getEnterpriseID(), identifyingToken)
-                       .chain(flag -> {
-                           setActiveFlagID(flag);
-                           setEffectiveToDate(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
-                           setWarehouseLastUpdatedTimestamp(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
-                           return session.update(this).replaceWith(this);
-                       })
-                       .chain(deleted -> {
-                           setId(null);
-                           setValue(newValue);
-                           setEffectiveFromDate(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
-                           setEffectiveToDate(EndOfTime.atOffset(java.time.ZoneOffset.UTC));
-                           setWarehouseCreatedTimestamp(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
-                           setWarehouseLastUpdatedTimestamp(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
-                           return service.getActiveFlag(session, getEnterpriseID(), identifyingToken)
-                                          .chain(flag -> {
-                                              setActiveFlagID(flag);
-                                              return session.insert(this)
-                                                                    .chain(a -> {
-                                                                        return createDefaultSecurity(session,getSystemID())
-                                                                                   .replaceWith(Uni.createFrom()
-                                                                                       .item(this));
-                                                                    });
-
-                                          });
-                       });
+                .chain(flag -> {
+                    setActiveFlagID(flag);
+                    setEffectiveToDate(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
+                    setWarehouseLastUpdatedTimestamp(
+                            QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
+                    return session.update(this).replaceWith(this);
+                })
+                .chain(deleted -> {
+                    setId(null);
+                    setValue(newValue);
+                    setEffectiveFromDate(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
+                    setEffectiveToDate(EndOfTime.atOffset(java.time.ZoneOffset.UTC));
+                    setWarehouseCreatedTimestamp(
+                            QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
+                    setWarehouseLastUpdatedTimestamp(
+                            QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
+                    return service.getActiveFlag(session, getEnterpriseID(), identifyingToken)
+                            .chain(flag -> {
+                                setActiveFlagID(flag);
+                                return session.insert(this).chain(a -> {
+                                    return createDefaultSecurity(session, getSystemID())
+                                            .replaceWith(Uni.createFrom().item(this));
+                                });
+                            });
+                });
     }
 }

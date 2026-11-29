@@ -25,88 +25,69 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Security", name = "SecurityTokenXSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SecurityTokenXSecurityToken
-        extends WarehouseClassificationRelationshipTable<SecurityToken,
-                                SecurityToken,
-                                SecurityTokenXSecurityToken,
-                                SecurityTokenXSecurityTokenQueryBuilder,
-                                UUID,
-                                SecurityTokenXSecurityTokenSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                SecurityToken,
+                SecurityToken,
+                SecurityTokenXSecurityToken,
+                SecurityTokenXSecurityTokenQueryBuilder,
+                UUID,
+                SecurityTokenXSecurityTokenSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "SecurityTokenXSecurityTokenID")
-
+    @Column(nullable = false, name = "SecurityTokenXSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ParentSecurityTokenID",
-            referencedColumnName = "SecurityTokenID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ParentSecurityTokenID", referencedColumnName = "SecurityTokenID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private SecurityToken parentSecurityTokenID;
 
-    @JoinColumn(name = "ChildSecurityTokenID",
-            referencedColumnName = "SecurityTokenID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "ChildSecurityTokenID", referencedColumnName = "SecurityTokenID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private SecurityToken childSecurityTokenID;
 
     @Override
-    public void configureSecurityEntity(SecurityTokenXSecurityTokenSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(SecurityTokenXSecurityTokenSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public SecurityToken getParentSecurityTokenID()
-    {
+    public SecurityToken getParentSecurityTokenID() {
         return this.parentSecurityTokenID;
     }
 
-    public SecurityTokenXSecurityToken setParentSecurityTokenID(SecurityToken parentSecurityTokenID)
-    {
+    public SecurityTokenXSecurityToken setParentSecurityTokenID(SecurityToken parentSecurityTokenID) {
         this.parentSecurityTokenID = parentSecurityTokenID;
         return this;
     }
 
-    public SecurityToken getChildSecurityTokenID()
-    {
+    public SecurityToken getChildSecurityTokenID() {
         return this.childSecurityTokenID;
     }
 
-    public SecurityTokenXSecurityToken setChildSecurityTokenID(SecurityToken childSecurityTokenID)
-    {
+    public SecurityTokenXSecurityToken setChildSecurityTokenID(SecurityToken childSecurityTokenID) {
         this.childSecurityTokenID = childSecurityTokenID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         SecurityTokenXSecurityToken that = (SecurityTokenXSecurityToken) o;
@@ -114,20 +95,17 @@ public class SecurityTokenXSecurityToken
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public SecurityToken getPrimary()
-    {
+    public SecurityToken getPrimary() {
         return getParentSecurityTokenID();
     }
 
     @Override
-    public SecurityToken getSecondary()
-    {
+    public SecurityToken getSecondary() {
         return getChildSecurityTokenID();
     }
 }

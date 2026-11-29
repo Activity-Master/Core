@@ -27,7 +27,6 @@ package com.guicedee.activitymaster.fsdm;
  * <p>
  * See ReactivityMigrationGuide.md for more details on these rules.
  */
-
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.*;
@@ -79,23 +78,25 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     private static final double DEFAULT_SPLIT_IDENT_TYPE = parseDoubleProp("fsdm.ip.cache.split.identType", 0.2);
     private static final long TOTAL_MB = parseLongProp("fsdm.ip.cache.total.mb", 300);
     private static final long ENTRY_EST_BYTES = parseLongProp("fsdm.ip.cache.entry.estimate.bytes", 256);
-    private static final double[] SPLITS = normalizeSplits(new double[]{DEFAULT_SPLIT_PARTY, DEFAULT_SPLIT_TYPE, DEFAULT_SPLIT_NAME_TYPE, DEFAULT_SPLIT_IDENT_TYPE});
+    private static final double[] SPLITS = normalizeSplits(
+            new double[] {DEFAULT_SPLIT_PARTY, DEFAULT_SPLIT_TYPE, DEFAULT_SPLIT_NAME_TYPE, DEFAULT_SPLIT_IDENT_TYPE});
     private static final int PARTY_MAX = computeMaxEntries(SPLITS[0], TOTAL_MB, ENTRY_EST_BYTES);
     private static final int TYPE_MAX = computeMaxEntries(SPLITS[1], TOTAL_MB, ENTRY_EST_BYTES);
     private static final int NAME_TYPE_MAX = computeMaxEntries(SPLITS[2], TOTAL_MB, ENTRY_EST_BYTES);
     private static final int IDENT_TYPE_MAX = computeMaxEntries(SPLITS[3], TOTAL_MB, ENTRY_EST_BYTES);
 
     // New: cache for InvolvedParty entity lookups by identification key
-    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID> involvedPartyKeyToId = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(
-            PARTY_MAX);
-    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<java.util.UUID, IInvolvedParty<?, ?>> involvedPartyIdToStatelessEntity = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(
-            PARTY_MAX);
-    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID> involvedPartyTypeKeyToId = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(
-            TYPE_MAX);
-    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID> involvedPartyNameTypeKeyToId = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(
-            NAME_TYPE_MAX);
-    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID> involvedPartyIdentificationTypeKeyToId = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(
-            IDENT_TYPE_MAX);
+    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID> involvedPartyKeyToId =
+            new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(PARTY_MAX);
+    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<java.util.UUID, IInvolvedParty<?, ?>>
+            involvedPartyIdToStatelessEntity = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(PARTY_MAX);
+    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID>
+            involvedPartyTypeKeyToId = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(TYPE_MAX);
+    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID>
+            involvedPartyNameTypeKeyToId = new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(NAME_TYPE_MAX);
+    private final com.guicedee.activitymaster.fsdm.util.BoundedLruCache<String, java.util.UUID>
+            involvedPartyIdentificationTypeKeyToId =
+                    new com.guicedee.activitymaster.fsdm.util.BoundedLruCache<>(IDENT_TYPE_MAX);
 
     // --- Cache configuration helpers & static log ---
     private static long mbToBytes(long mb) {
@@ -124,7 +125,7 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
             sum += Math.max(0.0, v);
         }
         if (sum <= 0.0) {
-            return new double[]{1.0, 0.0, 0.0, 0.0};
+            return new double[] {1.0, 0.0, 0.0, 0.0};
         }
         double[] out = new double[s.length];
         for (int i = 0; i < s.length; i++) {
@@ -164,11 +165,11 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     }
 
     // Helper to load InvolvedParty by ID (eligible for Hibernate 2nd-level cache)
-    public io.smallrye.mutiny.Uni<com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.party.IInvolvedParty<?, ?>> getInvolvedPartyById(
-            org.hibernate.reactive.mutiny.Mutiny.StatelessSession session,
-            java.util.UUID id) {
-        return (io.smallrye.mutiny.Uni) session.get(com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedParty.class,
-                                                     id);
+    public io.smallrye.mutiny.Uni<
+                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.party.IInvolvedParty<?, ?>>
+            getInvolvedPartyById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
+        return (io.smallrye.mutiny.Uni)
+                session.get(com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedParty.class, id);
     }
 
     private Uni<IInvolvedParty<?, ?>> getStatelessInvolvedPartyById(Mutiny.StatelessSession session, UUID id) {
@@ -182,11 +183,15 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Uni<IInvolvedParty<?, ?>> loadStatelessInvolvedPartyById(Mutiny.StatelessSession session, UUID id) {
-        return (Uni) new InvolvedParty().builder(session).find(id).get().onFailure(NoResultException.class)
-                                        .invoke(e -> log.warn(
-                                                "InvolvedParty with UUID '{}' could not be found (stateless)",
-                                                id)).onItem().ifNull()
-                                        .failWith(() -> new InvolvedPartyException("The InvolvedParty does not exist - " + id));
+        return (Uni) new InvolvedParty()
+                .builder(session)
+                .find(id)
+                .get()
+                .onFailure(NoResultException.class)
+                .invoke(e -> log.warn("InvolvedParty with UUID '{}' could not be found (stateless)", id))
+                .onItem()
+                .ifNull()
+                .failWith(() -> new InvolvedPartyException("The InvolvedParty does not exist - " + id));
     }
 
     private void cacheStatelessInvolvedParty(IInvolvedParty<?, ?> involvedParty) {
@@ -196,18 +201,18 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     }
 
     // UUID-based helpers delegating to session.get(...)
-    public io.smallrye.mutiny.Uni getInvolvedPartyTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session,
-                                                           java.util.UUID id) {
+    public io.smallrye.mutiny.Uni getInvolvedPartyTypeById(
+            org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         return session.get(InvolvedPartyType.class, id);
     }
 
-    public io.smallrye.mutiny.Uni getInvolvedPartyNameTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session,
-                                                               java.util.UUID id) {
+    public io.smallrye.mutiny.Uni getInvolvedPartyNameTypeById(
+            org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         return session.get(InvolvedPartyNameType.class, id);
     }
 
-    public io.smallrye.mutiny.Uni getInvolvedPartyIdentificationTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session,
-                                                                         java.util.UUID id) {
+    public io.smallrye.mutiny.Uni getInvolvedPartyIdentificationTypeById(
+            org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         return session.get(InvolvedPartyIdentificationType.class, id);
     }
 
@@ -219,7 +224,7 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
 
     @Override
     public IInvolvedParty<?, ?> get() {
-      //  log.debug("Getting new InvolvedParty instance");
+        //  log.debug("Getting new InvolvedParty instance");
         return new InvolvedParty();
     }
 
@@ -240,24 +245,29 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     @Override
     // Caller transactions may observe newly created taxonomy that later rolls back.
     // Resolve current rows rather than publishing uncommitted identities into a shared cache.
-    public Uni<IInvolvedPartyIdentificationType<?, ?>> findInvolvedPartyIdentificationType(Mutiny.StatelessSession session,
-                                                                                           @CacheKey String idType,
-                                                                                           @CacheKey ISystems<?, ?> system,
-                                                                                           UUID... identityToken) {
+    public Uni<IInvolvedPartyIdentificationType<?, ?>> findInvolvedPartyIdentificationType(
+            Mutiny.StatelessSession session,
+            @CacheKey String idType,
+            @CacheKey ISystems<?, ?> system,
+            UUID... identityToken) {
         if (idType == null) {
             return Uni.createFrom()
-                      .failure(new NoResultException("InvolvedPartyIdentificationType name must not be null"));
+                    .failure(new NoResultException("InvolvedPartyIdentificationType name must not be null"));
         }
         var enterprise = system.getEnterprise();
-        return new InvolvedPartyIdentificationType().builder(session).withName(idType).inActiveRange().inDateRange()
-                                                    .withEnterprise(enterprise)
-                                                    .selectColumn(InvolvedPartyIdentificationType_.id)
-                                                    .selectColumn(InvolvedPartyIdentificationType_.name)
-                                                    .selectColumn(InvolvedPartyIdentificationType_.description)
-                                                    .get(Object[].class).map(row -> {
-                    InvolvedPartyIdentificationType prepped = new InvolvedPartyIdentificationType((UUID) row[0],
-                                                                                                  (String) row[1],
-                                                                                                  (String) row[2]);
+        return new InvolvedPartyIdentificationType()
+                .builder(session)
+                .withName(idType)
+                .inActiveRange()
+                .inDateRange()
+                .withEnterprise(enterprise)
+                .selectColumn(InvolvedPartyIdentificationType_.id)
+                .selectColumn(InvolvedPartyIdentificationType_.name)
+                .selectColumn(InvolvedPartyIdentificationType_.description)
+                .get(Object[].class)
+                .map(row -> {
+                    InvolvedPartyIdentificationType prepped =
+                            new InvolvedPartyIdentificationType((UUID) row[0], (String) row[1], (String) row[2]);
                     prepped.setEnterpriseID(enterprise);
                     prepped.setFake(false);
                     return (IInvolvedPartyIdentificationType<?, ?>) prepped;
@@ -266,42 +276,56 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
 
     @Override
     @CacheResult(cacheName = "InvolvedPartyNameTypeFindByNameStateless")
-    public Uni<IInvolvedPartyNameType<?, ?>> findInvolvedPartyNameType(Mutiny.StatelessSession session,
-                                                                       @CacheKey String nameType,
-                                                                       @CacheKey ISystems<?, ?> system,
-                                                                       UUID... identityToken) {
+    public Uni<IInvolvedPartyNameType<?, ?>> findInvolvedPartyNameType(
+            Mutiny.StatelessSession session,
+            @CacheKey String nameType,
+            @CacheKey ISystems<?, ?> system,
+            UUID... identityToken) {
         if (nameType == null) {
             return Uni.createFrom().failure(new NoResultException("InvolvedPartyNameType name must not be null"));
         }
         var enterprise = system.getEnterprise();
-        return new InvolvedPartyNameType().builder(session).withName(nameType).inActiveRange().inDateRange()
-                                          .withEnterprise(enterprise).selectColumn(InvolvedPartyNameType_.id)
-                                          .selectColumn(InvolvedPartyNameType_.name)
-                                          .selectColumn(InvolvedPartyNameType_.description).get(Object[].class)
-                                          .map(row -> {
-                                              InvolvedPartyNameType prepped = new InvolvedPartyNameType((UUID) row[0],
-                                                                                                        (String) row[1],
-                                                                                                        (String) row[2]);
-                                              prepped.setEnterpriseID(enterprise);
-                                              prepped.setFake(false);
-                                              return (IInvolvedPartyNameType<?, ?>) prepped;
-                                          });
+        return new InvolvedPartyNameType()
+                .builder(session)
+                .withName(nameType)
+                .inActiveRange()
+                .inDateRange()
+                .withEnterprise(enterprise)
+                .selectColumn(InvolvedPartyNameType_.id)
+                .selectColumn(InvolvedPartyNameType_.name)
+                .selectColumn(InvolvedPartyNameType_.description)
+                .get(Object[].class)
+                .map(row -> {
+                    InvolvedPartyNameType prepped =
+                            new InvolvedPartyNameType((UUID) row[0], (String) row[1], (String) row[2]);
+                    prepped.setEnterpriseID(enterprise);
+                    prepped.setFake(false);
+                    return (IInvolvedPartyNameType<?, ?>) prepped;
+                });
     }
 
     @Override
     @CacheResult(cacheName = "InvolvedPartyTypeFindByNameStateless")
-    public Uni<IInvolvedPartyType<?, ?>> findType(Mutiny.StatelessSession session,
-                                                  @CacheKey String nameType,
-                                                  @CacheKey ISystems<?, ?> system,
-                                                  UUID... identityToken) {
+    public Uni<IInvolvedPartyType<?, ?>> findType(
+            Mutiny.StatelessSession session,
+            @CacheKey String nameType,
+            @CacheKey ISystems<?, ?> system,
+            UUID... identityToken) {
         if (nameType == null) {
             return Uni.createFrom().failure(new NoResultException("InvolvedPartyType name must not be null"));
         }
         var enterprise = system.getEnterprise();
-        return new InvolvedPartyType().builder(session).withName(nameType).inActiveRange().inDateRange()
-                                      .withEnterprise(enterprise).selectColumn(InvolvedPartyType_.id)
-                                      .selectColumn(InvolvedPartyType_.name)
-                                      .selectColumn(InvolvedPartyType_.description).get(Object[].class).map(row -> {
+        return new InvolvedPartyType()
+                .builder(session)
+                .withName(nameType)
+                .inActiveRange()
+                .inDateRange()
+                .withEnterprise(enterprise)
+                .selectColumn(InvolvedPartyType_.id)
+                .selectColumn(InvolvedPartyType_.name)
+                .selectColumn(InvolvedPartyType_.description)
+                .get(Object[].class)
+                .map(row -> {
                     InvolvedPartyType prepped = new InvolvedPartyType((UUID) row[0], (String) row[1], (String) row[2]);
                     prepped.setEnterpriseID(enterprise);
                     prepped.setFake(false);
@@ -310,130 +334,146 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     }
 
     @Override
-    public Uni<IInvolvedPartyIdentificationType<?, ?>> createIdentificationType(Mutiny.StatelessSession session,
-                                                                                ISystems<?, ?> system,
-                                                                                String name,
-                                                                                String description,
-                                                                                UUID... identityToken) {
-        return createIdentificationTypeInternal(session,system,name,description,null,identityToken);
+    public Uni<IInvolvedPartyIdentificationType<?, ?>> createIdentificationType(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            String name,
+            String description,
+            UUID... identityToken) {
+        return createIdentificationTypeInternal(session, system, name, description, null, identityToken);
     }
 
     @Override
-    public Uni<IInvolvedPartyIdentificationType<?, ?>> createIdentificationTypeWithId(Mutiny.StatelessSession session,
-            ISystems<?, ?> system, String name, String description, UUID id, UUID... identityToken) {
-        return createIdentificationTypeInternal(session,system,name,description,java.util.Objects.requireNonNull(id),identityToken);
+    public Uni<IInvolvedPartyIdentificationType<?, ?>> createIdentificationTypeWithId(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            String name,
+            String description,
+            UUID id,
+            UUID... identityToken) {
+        return createIdentificationTypeInternal(
+                session, system, name, description, java.util.Objects.requireNonNull(id), identityToken);
     }
 
-    private Uni<IInvolvedPartyIdentificationType<?, ?>> createIdentificationTypeInternal(Mutiny.StatelessSession session,
-            ISystems<?, ?> system, String name, String description, UUID explicitId, UUID... identityToken) {
+    private Uni<IInvolvedPartyIdentificationType<?, ?>> createIdentificationTypeInternal(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            String name,
+            String description,
+            UUID explicitId,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return findInvolvedPartyIdentificationType(session, name, system, identityToken).onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover))
-                                                                                        .recoverWithUni(err -> {
-                                                                                            InvolvedPartyIdentificationType xr = new InvolvedPartyIdentificationType();
-                                                                                            if(explicitId!=null)xr.setId(explicitId);
-                                                                                            xr.setName(name);
-                                                                                            xr.setDescription(
-                                                                                                    description);
-                                                                                            xr.setSystemID(system);
-                                                                                            xr.setOriginalSourceSystemID(
-                                                                                                    system.getId());
-                                                                                            xr.setEnterpriseID(
-                                                                                                    enterprise);
-                                                                                            IActiveFlagService<?> acService = IGuiceContext.get(
-                                                                                                    IActiveFlagService.class);
-                                                                                            ISecurityTokenService<?> sts = IGuiceContext.get(
-                                                                                                    ISecurityTokenService.class);
-                                                                                            return acService
-                                                                                                    .getActiveFlag(
-                                                                                                            session,
-                                                                                                            enterprise,
-                                                                                                            identityToken)
-                                                                                                    .chain(activeFlag -> {
-                                                                                                        xr.setActiveFlagID(
-                                                                                                                activeFlag);
-                                                                                                        return xr
-                                                                                                                .builder(
-                                                                                                                        session)
-                                                                                                                .persist(
-                                                                                                                        xr)
-                                                                                                                .chain(persisted -> sts
-                                                                                                                        .resolveDefaultGroupFolderTokens(
-                                                                                                                                session,
-                                                                                                                                system,
-                                                                                                                                identityToken)
-                                                                                                                        .chain(tokens -> xr.createDefaultSecurity(
-                                                                                                                                session,
-                                                                                                                                system,
-                                                                                                                                enterprise,
-                                                                                                                                activeFlag,
-                                                                                                                                tokens))
-                                                                                                                        .onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover))
-                                                                                                                        .recoverWithItem(
-                                                                                                                                0L)
-                                                                                                                        .replaceWith(
-                                                                                                                                (IInvolvedPartyIdentificationType<?, ?>) xr));
-                                                                                                    });
-                                                                                        });
+        return findInvolvedPartyIdentificationType(session, name, system, identityToken)
+                .onFailure(failureToRecover ->
+                        !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure(
+                                (Throwable) failureToRecover))
+                .recoverWithUni(err -> {
+                    InvolvedPartyIdentificationType xr = new InvolvedPartyIdentificationType();
+                    if (explicitId != null) xr.setId(explicitId);
+                    xr.setName(name);
+                    xr.setDescription(description);
+                    xr.setSystemID(system);
+                    xr.setOriginalSourceSystemID(system.getId());
+                    xr.setEnterpriseID(enterprise);
+                    IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
+                    ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
+                    return acService
+                            .getActiveFlag(session, enterprise, identityToken)
+                            .chain(activeFlag -> {
+                                xr.setActiveFlagID(activeFlag);
+                                return xr.builder(session)
+                                        .persist(xr)
+                                        .chain(persisted -> sts.resolveDefaultGroupFolderTokens(
+                                                        session, system, identityToken)
+                                                .chain(tokens -> xr.createDefaultSecurity(
+                                                        session, system, enterprise, activeFlag, tokens))
+                                                .onFailure(failureToRecover ->
+                                                        !com.guicedee.activitymaster.fsdm.client.services.SessionUtils
+                                                                .isSerializationFailure((Throwable) failureToRecover))
+                                                .recoverWithItem(0L)
+                                                .replaceWith((IInvolvedPartyIdentificationType<?, ?>) xr));
+                            });
+                });
     }
 
     @Override
-    public Uni<IInvolvedPartyNameType<?, ?>> createNameType(Mutiny.StatelessSession session,
-                                                            String name,
-                                                            String description,
-                                                            ISystems<?, ?> system,
-                                                            UUID... identityToken) {
+    public Uni<IInvolvedPartyNameType<?, ?>> createNameType(
+            Mutiny.StatelessSession session,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return findInvolvedPartyNameType(session, name, system, identityToken).onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover)).recoverWithUni(err -> {
-            InvolvedPartyNameType xr = new InvolvedPartyNameType();
-            xr.setName(name);
-            xr.setDescription(description);
-            xr.setSystemID(system);
-            xr.setOriginalSourceSystemID(system.getId());
-            xr.setEnterpriseID(enterprise);
-            IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-            ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
-            return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-                xr.setActiveFlagID(activeFlag);
-                return xr.builder(session).persist(xr)
-                         .chain(persisted -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                .chain(tokens -> xr.createDefaultSecurity(session,
-                                                                                          system,
-                                                                                          enterprise,
-                                                                                          activeFlag,
-                                                                                          tokens)).onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover))
-                                                .recoverWithItem(0L).replaceWith((IInvolvedPartyNameType<?, ?>) xr));
-            });
-        });
+        return findInvolvedPartyNameType(session, name, system, identityToken)
+                .onFailure(failureToRecover ->
+                        !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure(
+                                (Throwable) failureToRecover))
+                .recoverWithUni(err -> {
+                    InvolvedPartyNameType xr = new InvolvedPartyNameType();
+                    xr.setName(name);
+                    xr.setDescription(description);
+                    xr.setSystemID(system);
+                    xr.setOriginalSourceSystemID(system.getId());
+                    xr.setEnterpriseID(enterprise);
+                    IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
+                    ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
+                    return acService
+                            .getActiveFlag(session, enterprise, identityToken)
+                            .chain(activeFlag -> {
+                                xr.setActiveFlagID(activeFlag);
+                                return xr.builder(session)
+                                        .persist(xr)
+                                        .chain(persisted -> sts.resolveDefaultGroupFolderTokens(
+                                                        session, system, identityToken)
+                                                .chain(tokens -> xr.createDefaultSecurity(
+                                                        session, system, enterprise, activeFlag, tokens))
+                                                .onFailure(failureToRecover ->
+                                                        !com.guicedee.activitymaster.fsdm.client.services.SessionUtils
+                                                                .isSerializationFailure((Throwable) failureToRecover))
+                                                .recoverWithItem(0L)
+                                                .replaceWith((IInvolvedPartyNameType<?, ?>) xr));
+                            });
+                });
     }
 
     @Override
-    public Uni<IInvolvedPartyType<?, ?>> createType(Mutiny.StatelessSession session,
-                                                    ISystems<?, ?> system,
-                                                    String name,
-                                                    String description,
-                                                    UUID... identityToken) {
+    public Uni<IInvolvedPartyType<?, ?>> createType(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            String name,
+            String description,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return findType(session, name, system, identityToken).onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover)).recoverWithUni(err -> {
-            InvolvedPartyType xr = new InvolvedPartyType();
-            xr.setName(name);
-            xr.setDescription(description);
-            xr.setSystemID(system);
-            xr.setOriginalSourceSystemID(system.getId());
-            xr.setEnterpriseID(enterprise);
-            IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-            ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
-            return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-                xr.setActiveFlagID(activeFlag);
-                return xr.builder(session).persist(xr)
-                         .chain(persisted -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                .chain(tokens -> xr.createDefaultSecurity(session,
-                                                                                          system,
-                                                                                          enterprise,
-                                                                                          activeFlag,
-                                                                                          tokens)).onFailure(failureToRecover -> !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure((Throwable)failureToRecover))
-                                                .recoverWithItem(0L).replaceWith((IInvolvedPartyType<?, ?>) xr));
-            });
-        });
+        return findType(session, name, system, identityToken)
+                .onFailure(failureToRecover ->
+                        !com.guicedee.activitymaster.fsdm.client.services.SessionUtils.isSerializationFailure(
+                                (Throwable) failureToRecover))
+                .recoverWithUni(err -> {
+                    InvolvedPartyType xr = new InvolvedPartyType();
+                    xr.setName(name);
+                    xr.setDescription(description);
+                    xr.setSystemID(system);
+                    xr.setOriginalSourceSystemID(system.getId());
+                    xr.setEnterpriseID(enterprise);
+                    IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
+                    ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
+                    return acService
+                            .getActiveFlag(session, enterprise, identityToken)
+                            .chain(activeFlag -> {
+                                xr.setActiveFlagID(activeFlag);
+                                return xr.builder(session)
+                                        .persist(xr)
+                                        .chain(persisted -> sts.resolveDefaultGroupFolderTokens(
+                                                        session, system, identityToken)
+                                                .chain(tokens -> xr.createDefaultSecurity(
+                                                        session, system, enterprise, activeFlag, tokens))
+                                                .onFailure(failureToRecover ->
+                                                        !com.guicedee.activitymaster.fsdm.client.services.SessionUtils
+                                                                .isSerializationFailure((Throwable) failureToRecover))
+                                                .recoverWithItem(0L)
+                                                .replaceWith((IInvolvedPartyType<?, ?>) xr));
+                            });
+                });
     }
 
     // ============================================================================================
@@ -444,22 +484,24 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     // ============================================================================================
 
     @Override
-    public Uni<IInvolvedParty<?, ?>> create(Mutiny.StatelessSession session,
-                                            ISystems<?, ?> system,
-                                            Pair<String, String> idTypes,
-                                            boolean isOrganic,
-                                            UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> create(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            Pair<String, String> idTypes,
+            boolean isOrganic,
+            UUID... identityToken) {
         return create(session, system, null, idTypes, isOrganic, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IInvolvedParty<?, ?>> create(Mutiny.StatelessSession session,
-                                            ISystems<?, ?> system,
-                                            UUID key,
-                                            Pair<String, String> idTypes,
-                                            boolean isOrganic,
-                                            UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> create(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            UUID key,
+            Pair<String, String> idTypes,
+            boolean isOrganic,
+            UUID... identityToken) {
         return createStateless(session, system, key, idTypes, isOrganic, null, false, identityToken);
     }
 
@@ -471,25 +513,27 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
      * independent stateless sessions can provision parties in parallel.
      */
     @Override
-    public Uni<IInvolvedParty<?, ?>> createScopeRestricted(Mutiny.StatelessSession session,
-                                                           ISystems<?, ?> system,
-                                                           UUID key,
-                                                           Pair<String, String> idTypes,
-                                                           boolean isOrganic,
-                                                           ISecurityToken<?, ?> scopeToken,
-                                                           UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> createScopeRestricted(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            UUID key,
+            Pair<String, String> idTypes,
+            boolean isOrganic,
+            ISecurityToken<?, ?> scopeToken,
+            UUID... identityToken) {
         return createStateless(session, system, key, idTypes, isOrganic, scopeToken, true, identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<IInvolvedParty<?, ?>> createStateless(Mutiny.StatelessSession session,
-                                                      ISystems<?, ?> system,
-                                                      UUID key,
-                                                      Pair<String, String> idTypes,
-                                                      boolean isOrganic,
-                                                      ISecurityToken<?, ?> scopeToken,
-                                                      boolean restricted,
-                                                      UUID... identityToken) {
+    private Uni<IInvolvedParty<?, ?>> createStateless(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            UUID key,
+            Pair<String, String> idTypes,
+            boolean isOrganic,
+            ISecurityToken<?, ?> scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
         final InvolvedParty ip = new InvolvedParty();
         ip.setEnterpriseID(enterprise);
@@ -502,49 +546,37 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
         ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
         return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
             ip.setActiveFlagID(activeFlag);
-            return session.insert(ip).chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                     .chain(tokens -> restricted ? ip.createScopeRestrictedSecurity(
-                                                             session,
-                                                             system,
-                                                             enterprise,
-                                                             activeFlag,
-                                                             tokens,
-                                                             scopeToken,
-                                                             identityToken) : ip.createDefaultSecurity(session,
-                                                                                                       system,
-                                                                                                       enterprise,
-                                                                                                       activeFlag,
-                                                                                                       tokens,
-                                                                                                       identityToken))
-                                                     .replaceWithVoid())
-                          .chain(() -> findInvolvedPartyIdentificationType(session,
-                                                                           idTypes.getKey(),
-                                                                           system,
-                                                                           identityToken).chain(ipIdType -> ip.addOrReuseInvolvedPartyIdentificationType(
-                                  session,
-                                  NoClassification.toString(),
-                                  ipIdType,
-                                  idTypes.getValue(),
-                                  system,
-                                  identityToken))).chain(() -> setupInvolvedPartyOrganicStatusStateless(session,
-                                                                                                        isOrganic,
-                                                                                                        ip,
-                                                                                                        system,
-                                                                                                        scopeToken,
-                                                                                                        restricted,
-                                                                                                        identityToken))
-                          .replaceWith((IInvolvedParty<?, ?>) ip);
+            return session.insert(ip)
+                    .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
+                            .chain(tokens -> restricted
+                                    ? ip.createScopeRestrictedSecurity(
+                                            session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
+                                    : ip.createDefaultSecurity(
+                                            session, system, enterprise, activeFlag, tokens, identityToken))
+                            .replaceWithVoid())
+                    .chain(() -> findInvolvedPartyIdentificationType(session, idTypes.getKey(), system, identityToken)
+                            .chain(ipIdType -> ip.addOrReuseInvolvedPartyIdentificationType(
+                                    session,
+                                    NoClassification.toString(),
+                                    ipIdType,
+                                    idTypes.getValue(),
+                                    system,
+                                    identityToken)))
+                    .chain(() -> setupInvolvedPartyOrganicStatusStateless(
+                            session, isOrganic, ip, system, scopeToken, restricted, identityToken))
+                    .replaceWith((IInvolvedParty<?, ?>) ip);
         });
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<Void> setupInvolvedPartyOrganicStatusStateless(Mutiny.StatelessSession session,
-                                                               boolean isOrganic,
-                                                               InvolvedParty ip,
-                                                               ISystems<?, ?> system,
-                                                               ISecurityToken<?, ?> scopeToken,
-                                                               boolean restricted,
-                                                               UUID... identityToken) {
+    private Uni<Void> setupInvolvedPartyOrganicStatusStateless(
+            Mutiny.StatelessSession session,
+            boolean isOrganic,
+            InvolvedParty ip,
+            ISystems<?, ?> system,
+            ISecurityToken<?, ?> scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
         IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
         ISecurityTokenService<?> sts = IGuiceContext.get(ISecurityTokenService.class);
@@ -570,31 +602,32 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
                 record = ipo;
             }
             return session.insert(record)
-                          .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                          .chain(tokens -> restricted ? ((IWarehouseCoreTable) record).createScopeRestrictedSecurity(
-                                                  session,
-                                                  system,
-                                                  enterprise,
-                                                  activeFlag,
-                                                  tokens,
-                                                  scopeToken,
-                                                  identityToken) : ((IWarehouseCoreTable) record).createDefaultSecurity(
-                                                  session,
-                                                  system,
-                                                  enterprise,
-                                                  activeFlag,
-                                                  tokens,
-                                                  identityToken)).replaceWithVoid());
+                    .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
+                            .chain(tokens -> restricted
+                                    ? ((IWarehouseCoreTable) record)
+                                            .createScopeRestrictedSecurity(
+                                                    session,
+                                                    system,
+                                                    enterprise,
+                                                    activeFlag,
+                                                    tokens,
+                                                    scopeToken,
+                                                    identityToken)
+                                    : ((IWarehouseCoreTable) record)
+                                            .createDefaultSecurity(
+                                                    session, system, enterprise, activeFlag, tokens, identityToken))
+                            .replaceWithVoid());
         });
     }
 
-    private Uni<InvolvedPartyOrganicType> createOrganicType(Mutiny.StatelessSession session,
-                                                            ISystems<?, ?> system,
-                                                            UUID key,
-                                                            String name,
-                                                            String description,
-                                                            UUID... identityToken) {
-     //   log.debug("Creating InvolvedPartyOrganicType: name={}, description={}", name, description);
+    private Uni<InvolvedPartyOrganicType> createOrganicType(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            UUID key,
+            String name,
+            String description,
+            UUID... identityToken) {
+        //   log.debug("Creating InvolvedPartyOrganicType: name={}, description={}", name, description);
 
         var enterprise = system.getEnterprise();
 
@@ -607,30 +640,36 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
         xr.setEnterpriseID(enterprise);
 
         IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-        return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-            xr.setActiveFlagID(activeFlag);
-            return session.insert(xr).replaceWith(Uni.createFrom().item(xr));
-        }).chain(persisted -> {
-            // Get activity master system and handle security setup sequentially
-            return systemsService.findSystem(session, enterprise, ActivityMasterSystemName)
-                                 .chain(activityMasterSystem -> {
-                                     return persisted
-                                             .createDefaultSecurity(session, activityMasterSystem, identityToken)
-                                             .onItem().invoke(result -> log.debug(
-                                                     "Security setup completed successfully for organic type {}",
-                                                     persisted.getName()))
-                                             .chain(() -> Uni.createFrom().item(persisted));
-                                 });
-        });
+        return acService
+                .getActiveFlag(session, enterprise, identityToken)
+                .chain(activeFlag -> {
+                    xr.setActiveFlagID(activeFlag);
+                    return session.insert(xr).replaceWith(Uni.createFrom().item(xr));
+                })
+                .chain(persisted -> {
+                    // Get activity master system and handle security setup sequentially
+                    return systemsService
+                            .findSystem(session, enterprise, ActivityMasterSystemName)
+                            .chain(activityMasterSystem -> {
+                                return persisted
+                                        .createDefaultSecurity(session, activityMasterSystem, identityToken)
+                                        .onItem()
+                                        .invoke(result -> log.debug(
+                                                "Security setup completed successfully for organic type {}",
+                                                persisted.getName()))
+                                        .chain(() -> Uni.createFrom().item(persisted));
+                            });
+                });
     }
 
-    private Uni<IInvolvedParty<?, ?>> createWithSecurity(Mutiny.StatelessSession session,
-                                                         ISystems<?, ?> system,
-                                                         UUID key,
-                                                         Pair<String, String> idTypes,
-                                                         boolean isOrganic,
-                                                         java.util.function.Function<IWarehouseCoreTable<?, ?, ?, ?>, Uni<?>> securityFn,
-                                                         UUID... identityToken) {
+    private Uni<IInvolvedParty<?, ?>> createWithSecurity(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            UUID key,
+            Pair<String, String> idTypes,
+            boolean isOrganic,
+            java.util.function.Function<IWarehouseCoreTable<?, ?, ?, ?>, Uni<?>> securityFn,
+            UUID... identityToken) {
         log.trace("Creating InvolvedParty: key={}, idTypes={}, isOrganic={}", key, idTypes, isOrganic);
 
         var enterprise = system.getEnterprise();
@@ -644,49 +683,58 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
         ip.setOriginalSourceSystemID(system.getId());
 
         IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-        return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-            ip.setActiveFlagID(activeFlag);
-            return session.insert(ip).replaceWith(ip);
-        }).chain(persisted -> {
-            // Handle security setup sequentially (strategy supplied by the caller).
-            return securityFn.apply(persisted).chain(() -> findInvolvedPartyIdentificationType(session,
-                                                                                               idTypes.getKey(),
-                                                                                               system,
-                                                                                               identityToken)
-                    .chain(involvedPartyIdentificationType -> {
-                        // Add identification type to involved party
-                        try {
-                            return persisted.addOrUpdateInvolvedPartyIdentificationType(session,
-                                                                                        NoClassification.toString(),
-                                                                                        involvedPartyIdentificationType,
-                                                                                        idTypes.getValue(),
-                                                                                        idTypes.getValue(),
-                                                                                        system,
-                                                                                        identityToken)
-                                            .replaceWith(persisted);
-                        } catch (Exception e) {
-                            return Uni.createFrom().failure(e);
-                        }
-                    }).chain(updatedPersisted -> {
-                        // Setup organic status sequentially
-                        return setupInvolvedPartyOrganicStatus(session,
-                                                               isOrganic,
-                                                               updatedPersisted,
-                                                               securityFn,
-                                                               system,
-                                                               identityToken).chain(() -> Uni.createFrom()
-                                                                                             .item((IInvolvedParty<?, ?>) updatedPersisted));
-                    }));
-        });
+        return acService
+                .getActiveFlag(session, enterprise, identityToken)
+                .chain(activeFlag -> {
+                    ip.setActiveFlagID(activeFlag);
+                    return session.insert(ip).replaceWith(ip);
+                })
+                .chain(persisted -> {
+                    // Handle security setup sequentially (strategy supplied by the caller).
+                    return securityFn
+                            .apply(persisted)
+                            .chain(() -> findInvolvedPartyIdentificationType(
+                                            session, idTypes.getKey(), system, identityToken)
+                                    .chain(involvedPartyIdentificationType -> {
+                                        // Add identification type to involved party
+                                        try {
+                                            return persisted
+                                                    .addOrUpdateInvolvedPartyIdentificationType(
+                                                            session,
+                                                            NoClassification.toString(),
+                                                            involvedPartyIdentificationType,
+                                                            idTypes.getValue(),
+                                                            idTypes.getValue(),
+                                                            system,
+                                                            identityToken)
+                                                    .replaceWith(persisted);
+                                        } catch (Exception e) {
+                                            return Uni.createFrom().failure(e);
+                                        }
+                                    })
+                                    .chain(updatedPersisted -> {
+                                        // Setup organic status sequentially
+                                        return setupInvolvedPartyOrganicStatus(
+                                                        session,
+                                                        isOrganic,
+                                                        updatedPersisted,
+                                                        securityFn,
+                                                        system,
+                                                        identityToken)
+                                                .chain(() ->
+                                                        Uni.createFrom().item((IInvolvedParty<?, ?>) updatedPersisted));
+                                    }));
+                });
     }
 
-    private Uni<Void> setupInvolvedPartyOrganicStatus(Mutiny.StatelessSession session,
-                                                      boolean isOrganic,
-                                                      IInvolvedParty<?, ?> ip,
-                                                      java.util.function.Function<IWarehouseCoreTable<?, ?, ?, ?>, Uni<?>> securityFn,
-                                                      ISystems<?, ?> system,
-                                                      UUID... identityToken) {
-       // log.debug("Setting up InvolvedParty organic status: isOrganic={}, id={}", isOrganic, ip.getId());
+    private Uni<Void> setupInvolvedPartyOrganicStatus(
+            Mutiny.StatelessSession session,
+            boolean isOrganic,
+            IInvolvedParty<?, ?> ip,
+            java.util.function.Function<IWarehouseCoreTable<?, ?, ?, ?>, Uni<?>> securityFn,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        // log.debug("Setting up InvolvedParty organic status: isOrganic={}, id={}", isOrganic, ip.getId());
 
         var enterprise = system.getEnterprise();
 
@@ -699,15 +747,22 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
             ipo.setSystemID(system);
             ipo.setOriginalSourceSystemID(system.getId());
 
-            return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-                ipo.setActiveFlagID(activeFlag);
-                return session.insert(ipo).replaceWith(ipo);
-            }).chain(persisted -> {
-                // Handle security setup sequentially
-                return securityFn.apply(persisted).onItem().invoke(result -> log.debug(
-                        "Security setup completed successfully for organic involved party {}",
-                        persisted.getId())).replaceWithVoid();
-            });
+            return acService
+                    .getActiveFlag(session, enterprise, identityToken)
+                    .chain(activeFlag -> {
+                        ipo.setActiveFlagID(activeFlag);
+                        return session.insert(ipo).replaceWith(ipo);
+                    })
+                    .chain(persisted -> {
+                        // Handle security setup sequentially
+                        return securityFn
+                                .apply(persisted)
+                                .onItem()
+                                .invoke(result -> log.debug(
+                                        "Security setup completed successfully for organic involved party {}",
+                                        persisted.getId()))
+                                .replaceWithVoid();
+                    });
         } else {
             InvolvedPartyNonOrganic ipo = new InvolvedPartyNonOrganic();
             ipo.setInvolvedParty((InvolvedParty) ip);
@@ -716,35 +771,49 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
             ipo.setSystemID(system);
             ipo.setOriginalSourceSystemID(system.getId());
 
-            return acService.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-                ipo.setActiveFlagID(activeFlag);
-                return session.insert(ipo).replaceWith(ipo);
-            }).chain(persisted -> {
-                // Handle security setup sequentially
-                return securityFn.apply(persisted).onItem().invoke(result -> log.debug(
-                        "Security setup completed successfully for non-organic involved party {}",
-                        persisted.getId())).replaceWithVoid();
-            });
+            return acService
+                    .getActiveFlag(session, enterprise, identityToken)
+                    .chain(activeFlag -> {
+                        ipo.setActiveFlagID(activeFlag);
+                        return session.insert(ipo).replaceWith(ipo);
+                    })
+                    .chain(persisted -> {
+                        // Handle security setup sequentially
+                        return securityFn
+                                .apply(persisted)
+                                .onItem()
+                                .invoke(result -> log.debug(
+                                        "Security setup completed successfully for non-organic involved party {}",
+                                        persisted.getId()))
+                                .replaceWithVoid();
+                    });
         }
     }
 
-    private Uni<IInvolvedParty<?, ?>> proceedFindByTokenColdPath(Mutiny.StatelessSession session,
-                                                                 ISecurityToken<?, ?> token,
-                                                                 UUID... identityToken) {
-        return findInvolvedPartyIdentificationType(session,
-                                                   IdentificationTypeUUID.toString(),
-                                                   ((SecurityToken) token).getSystemID(),
-                                                   identityToken).chain(id -> {
-            InvolvedPartyXInvolvedPartyIdentificationType idType = new InvolvedPartyXInvolvedPartyIdentificationType();
-            return idType.builder(session)
-                         .withEnterprise(((SecurityToken) token).getSystemID().getEnterprise())
-                         .findLink(null, (InvolvedPartyIdentificationType) id, token.getSecurityToken()).inActiveRange()
-                         .inDateRange().canRead(((SecurityToken) token).getSystemID(), identityToken).get()
-                         .onFailure(NoResultException.class).invoke(e -> log.warn(
-                            "InvolvedParty by token '{}' could not be found",
-                            token.getSecurityToken())).onItem()
-                         .transform(item -> (IInvolvedParty<?, ?>) item.getInvolvedPartyID());
-        });
+    private Uni<IInvolvedParty<?, ?>> proceedFindByTokenColdPath(
+            Mutiny.StatelessSession session, ISecurityToken<?, ?> token, UUID... identityToken) {
+        return findInvolvedPartyIdentificationType(
+                        session,
+                        IdentificationTypeUUID.toString(),
+                        ((SecurityToken) token).getSystemID(),
+                        identityToken)
+                .chain(id -> {
+                    InvolvedPartyXInvolvedPartyIdentificationType idType =
+                            new InvolvedPartyXInvolvedPartyIdentificationType();
+                    return idType.builder(session)
+                            .withEnterprise(
+                                    ((SecurityToken) token).getSystemID().getEnterprise())
+                            .findLink(null, (InvolvedPartyIdentificationType) id, token.getSecurityToken())
+                            .inActiveRange()
+                            .inDateRange()
+                            .canRead(((SecurityToken) token).getSystemID(), identityToken)
+                            .get()
+                            .onFailure(NoResultException.class)
+                            .invoke(e -> log.warn(
+                                    "InvolvedParty by token '{}' could not be found", token.getSecurityToken()))
+                            .onItem()
+                            .transform(item -> (IInvolvedParty<?, ?>) item.getInvolvedPartyID());
+                });
     }
 
     @Override
@@ -757,58 +826,74 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     @Override
     public Uni<IInvolvedPartyType<?, ?>> findType(Mutiny.StatelessSession session, UUID uuid) {
         log.debug("🔍 Finding InvolvedPartyType by UUID: {} with session: {}", uuid, session.hashCode());
-        return new InvolvedPartyType().builder(session).find(uuid).get().onFailure(NoResultException.class)
-                                      .invoke(e -> log.warn("InvolvedPartyType with UUID '{}' could not be found",
-                                                            uuid)).onItem().invoke(result -> {
+        return new InvolvedPartyType()
+                .builder(session)
+                .find(uuid)
+                .get()
+                .onFailure(NoResultException.class)
+                .invoke(e -> log.warn("InvolvedPartyType with UUID '{}' could not be found", uuid))
+                .onItem()
+                .invoke(result -> {
                     if (result != null) {
                         log.debug("✅ Found InvolvedPartyType with UUID: {}", uuid);
                     } else {
                         log.debug("⚠️ InvolvedPartyType with UUID: {} not found", uuid);
                     }
-                }).onItem().ifNull()
-                                      .failWith(() -> new InvolvedPartyException(
-                                              "The InvolvedPartyType does not exist - " + uuid))
-                                      .map(involvedPartyType -> involvedPartyType);
+                })
+                .onItem()
+                .ifNull()
+                .failWith(() -> new InvolvedPartyException("The InvolvedPartyType does not exist - " + uuid))
+                .map(involvedPartyType -> involvedPartyType);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Uni<IInvolvedPartyNameType<?, ?>> findNameType(Mutiny.StatelessSession session, UUID uuid) {
         log.debug("🔍 Finding InvolvedPartyNameType by UUID (stateless): {}", uuid);
-        return (Uni) new InvolvedPartyNameType().builder(session).find(uuid).get().onFailure(NoResultException.class)
-                                                .invoke(e -> log.warn(
-                                                        "InvolvedPartyNameType with UUID '{}' could not be found (stateless)",
-                                                        uuid)).onItem().ifNull()
-                                                .failWith(() -> new InvolvedPartyException(
-                                                        "The InvolvedPartyNameType does not exist - " + uuid));
+        return (Uni) new InvolvedPartyNameType()
+                .builder(session)
+                .find(uuid)
+                .get()
+                .onFailure(NoResultException.class)
+                .invoke(e -> log.warn("InvolvedPartyNameType with UUID '{}' could not be found (stateless)", uuid))
+                .onItem()
+                .ifNull()
+                .failWith(() -> new InvolvedPartyException("The InvolvedPartyNameType does not exist - " + uuid));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IInvolvedPartyIdentificationType<?, ?>> findIdentificationType(Mutiny.StatelessSession session,
-                                                                              UUID uuid) {
+    public Uni<IInvolvedPartyIdentificationType<?, ?>> findIdentificationType(
+            Mutiny.StatelessSession session, UUID uuid) {
         log.debug("Finding InvolvedPartyIdentificationType by UUID (stateless): {}", uuid);
-        return (Uni) new InvolvedPartyIdentificationType().builder(session).find(uuid).get()
-                                                          .onFailure(NoResultException.class).invoke(e -> log.warn(
-                        "InvolvedPartyIdentificationType with UUID '{}' could not be found (stateless)",
-                        uuid));
+        return (Uni) new InvolvedPartyIdentificationType()
+                .builder(session)
+                .find(uuid)
+                .get()
+                .onFailure(NoResultException.class)
+                .invoke(e -> log.warn(
+                        "InvolvedPartyIdentificationType with UUID '{}' could not be found (stateless)", uuid));
     }
 
-    private Uni<IInvolvedParty<?, ?>> proceedFindByUUIDColdPath(Mutiny.StatelessSession session,
-                                                                UUID token,
-                                                                ISystems<?, ?> system,
-                                                                UUID... identityToken) {
+    private Uni<IInvolvedParty<?, ?>> proceedFindByUUIDColdPath(
+            Mutiny.StatelessSession session, UUID token, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
         return findInvolvedPartyIdentificationType(session, IdentificationTypeUUID.toString(), system, identityToken)
                 .chain(id -> {
-                    InvolvedPartyXInvolvedPartyIdentificationType idType = new InvolvedPartyXInvolvedPartyIdentificationType();
+                    InvolvedPartyXInvolvedPartyIdentificationType idType =
+                            new InvolvedPartyXInvolvedPartyIdentificationType();
                     return idType.builder(session)
-                                 .withEnterprise(enterprise)
-                                 .findLink(null, (InvolvedPartyIdentificationType) id, token.toString()).inActiveRange()
-                                 .inDateRange().withEnterprise(enterprise).canRead(system, identityToken).get()
-                                 .onFailure(NoResultException.class)
-                                 .invoke(e -> log.warn("InvolvedParty by UUID '{}' could not be found", token));
-                }).chain(idxid -> session.fetch(idxid.getInvolvedPartyID()));
+                            .withEnterprise(enterprise)
+                            .findLink(null, (InvolvedPartyIdentificationType) id, token.toString())
+                            .inActiveRange()
+                            .inDateRange()
+                            .withEnterprise(enterprise)
+                            .canRead(system, identityToken)
+                            .get()
+                            .onFailure(NoResultException.class)
+                            .invoke(e -> log.warn("InvolvedParty by UUID '{}' could not be found", token));
+                })
+                .chain(idxid -> session.fetch(idxid.getInvolvedPartyID()));
     }
 
     // ============================================================================================
@@ -817,44 +902,50 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IInvolvedParty<?, ?>> findByResourceItem(Mutiny.StatelessSession session,
-                                                        IResourceItem<?, ?> idType,
-                                                        String value,
-                                                        ISystems<?, ?> system,
-                                                        UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> findByResourceItem(
+            Mutiny.StatelessSession session,
+            IResourceItem<?, ?> idType,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         log.debug("Finding InvolvedParty by ResourceItem (stateless): value={}", value);
-        return (Uni) new InvolvedPartyXResourceItem().builder(session).canRead(system, identityToken).inActiveRange()
-                                                     .inDateRange().findLink(null, (ResourceItem) idType, value)
-                                                     .setReturnFirst(true).get().onFailure(NoResultException.class)
-                                                     .invoke(e -> log.warn(
-                                                             "InvolvedParty by ResourceItem (stateless) with value '{}' could not be found",
-                                                             value)).chain(item -> item == null ? Uni.createFrom()
-                                                                                                     .nullItem() : session.fetch(
-                        item.getInvolvedPartyID()));
+        return (Uni) new InvolvedPartyXResourceItem()
+                .builder(session)
+                .canRead(system, identityToken)
+                .inActiveRange()
+                .inDateRange()
+                .findLink(null, (ResourceItem) idType, value)
+                .setReturnFirst(true)
+                .get()
+                .onFailure(NoResultException.class)
+                .invoke(e ->
+                        log.warn("InvolvedParty by ResourceItem (stateless) with value '{}' could not be found", value))
+                .chain(item -> item == null ? Uni.createFrom().nullItem() : session.fetch(item.getInvolvedPartyID()));
     }
 
     @Override
-    public Uni<IInvolvedParty<?, ?>> findByToken(Mutiny.StatelessSession session,
-                                                 ISecurityToken<?, ?> token,
-                                                 UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> findByToken(
+            Mutiny.StatelessSession session, ISecurityToken<?, ?> token, UUID... identityToken) {
         log.debug("Finding InvolvedParty by token (stateless): {}", token.getSecurityToken());
         var sys = ((SecurityToken) token).getSystemID();
-        return findInvolvedPartyIdentificationType(session,
-                                                   IdentificationTypeUUID.toString(),
-                                                   sys,
-                                                   identityToken).chain(id -> new InvolvedPartyXInvolvedPartyIdentificationType()
-                .builder(session).withEnterprise(sys.getEnterprise()).findLink(null, (InvolvedPartyIdentificationType) id, token.getSecurityToken())
-                .inActiveRange().inDateRange().canRead(sys, identityToken).get().onFailure(NoResultException.class)
-                .invoke(e -> log.warn("InvolvedParty by token (stateless) '{}' could not be found",
-                                      token.getSecurityToken()))
-                .chain(item -> session.fetch(item.getInvolvedPartyID())));
+        return findInvolvedPartyIdentificationType(session, IdentificationTypeUUID.toString(), sys, identityToken)
+                .chain(id -> new InvolvedPartyXInvolvedPartyIdentificationType()
+                        .builder(session)
+                        .withEnterprise(sys.getEnterprise())
+                        .findLink(null, (InvolvedPartyIdentificationType) id, token.getSecurityToken())
+                        .inActiveRange()
+                        .inDateRange()
+                        .canRead(sys, identityToken)
+                        .get()
+                        .onFailure(NoResultException.class)
+                        .invoke(e -> log.warn(
+                                "InvolvedParty by token (stateless) '{}' could not be found", token.getSecurityToken()))
+                        .chain(item -> session.fetch(item.getInvolvedPartyID())));
     }
 
     @Override
-    public Uni<IInvolvedParty<?, ?>> findByUUID(Mutiny.StatelessSession session,
-                                                UUID token,
-                                                ISystems<?, ?> system,
-                                                UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> findByUUID(
+            Mutiny.StatelessSession session, UUID token, ISystems<?, ?> system, UUID... identityToken) {
         log.trace("Finding InvolvedParty by UUID token (stateless): {}", token);
         var enterprise = system.getEnterprise();
         java.util.UUID enterpriseId = null;
@@ -875,104 +966,108 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
         }
 
         return findInvolvedPartyIdentificationType(session, identTypeName, system, identityToken)
-                .chain(id -> new InvolvedPartyXInvolvedPartyIdentificationType().builder(session).withEnterprise(enterprise).findLink(null,
-                                                                                                           (InvolvedPartyIdentificationType) id,
-                                                                                                           token.toString())
-                                                                                .inActiveRange().inDateRange()
-                                                                                .withEnterprise(enterprise)
-                                                                                .canRead(system, identityToken).get()
-                                                                                .onFailure(NoResultException.class)
-                                                                                .invoke(e -> log.warn(
-                                                                                        "InvolvedParty by UUID (stateless) '{}' could not be found",
-                                                                                        token)))
-                .chain(idxid -> session.fetch(idxid.getInvolvedPartyID())).invoke(involvedParty -> {
+                .chain(id -> new InvolvedPartyXInvolvedPartyIdentificationType()
+                        .builder(session)
+                        .withEnterprise(enterprise)
+                        .findLink(null, (InvolvedPartyIdentificationType) id, token.toString())
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .canRead(system, identityToken)
+                        .get()
+                        .onFailure(NoResultException.class)
+                        .invoke(e -> log.warn("InvolvedParty by UUID (stateless) '{}' could not be found", token)))
+                .chain(idxid -> session.fetch(idxid.getInvolvedPartyID()))
+                .invoke(involvedParty -> {
                     if (involvedParty != null && involvedParty.getId() != null) {
                         involvedPartyKeyToId.put(key, (UUID) involvedParty.getId());
                         cacheStatelessInvolvedParty((IInvolvedParty<?, ?>) involvedParty);
                     }
-                }).map(involvedParty -> (IInvolvedParty<?, ?>) involvedParty);
+                })
+                .map(involvedParty -> (IInvolvedParty<?, ?>) involvedParty);
     }
 
     @Override
-    public Uni<List<IRelationshipValue<IInvolvedParty<?, ?>, IInvolvedPartyIdentificationType<?, ?>, ?>>> findAllByIdentificationType(
-            Mutiny.StatelessSession session,
-            String identificationType,
-            String value) {
-        log.debug("Finding all InvolvedParties by identification type (stateless): {}, value: {}",
-                  identificationType,
-                  value);
+    public Uni<List<IRelationshipValue<IInvolvedParty<?, ?>, IInvolvedPartyIdentificationType<?, ?>, ?>>>
+            findAllByIdentificationType(Mutiny.StatelessSession session, String identificationType, String value) {
+        log.debug(
+                "Finding all InvolvedParties by identification type (stateless): {}, value: {}",
+                identificationType,
+                value);
         InvolvedPartyIdentificationTypeQueryBuilder builder = new InvolvedPartyIdentificationType().builder(session);
         builder.inDateRange().where(InvolvedPartyIdentificationType_.name, Equals, identificationType);
 
-        InvolvedPartyXInvolvedPartyIdentificationTypeQueryBuilder ipQb = new InvolvedPartyXInvolvedPartyIdentificationType().builder(
-                session);
+        InvolvedPartyXInvolvedPartyIdentificationTypeQueryBuilder ipQb =
+                new InvolvedPartyXInvolvedPartyIdentificationType().builder(session);
         if (value != null) {
             ipQb.withValue(value);
         }
         ipQb.inDateRange()
-            .orderBy(InvolvedPartyXInvolvedPartyIdentificationType_.involvedPartyIdentificationTypeID, DESC).join(
-                    InvolvedPartyXInvolvedPartyIdentificationType_.involvedPartyIdentificationTypeID,
-                    builder,
-                    JoinType.INNER);
+                .orderBy(InvolvedPartyXInvolvedPartyIdentificationType_.involvedPartyIdentificationTypeID, DESC)
+                .join(
+                        InvolvedPartyXInvolvedPartyIdentificationType_.involvedPartyIdentificationTypeID,
+                        builder,
+                        JoinType.INNER);
 
         return ipQb.getAll()
-                   .map(list -> (List<IRelationshipValue<IInvolvedParty<?, ?>, IInvolvedPartyIdentificationType<?, ?>, ?>>) (List<?>) list);
+                .map(list -> (List<IRelationshipValue<IInvolvedParty<?, ?>, IInvolvedPartyIdentificationType<?, ?>, ?>>)
+                        (List<?>) list);
     }
 
     @Override
-    public Uni<List<IInvolvedParty<?, ?>>> findByRulesClassification(Mutiny.StatelessSession session,
-                                                                     String classification,
-                                                                     String value,
-                                                                     ISystems<?, ?> system,
-                                                                     UUID... identityToken) {
+    public Uni<List<IInvolvedParty<?, ?>>> findByRulesClassification(
+            Mutiny.StatelessSession session,
+            String classification,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         log.debug("Finding InvolvedParties by rules classification (stateless): {}, value: {}", classification, value);
-        return classificationService.find(session, classification, system, identityToken)
-                                    .chain(classification1 -> new InvolvedPartyXRules().builder(session)
-                                                                                       .withClassification(
-                                                                                               classification1)
-                                                                                       .withValue(value).inActiveRange()
-                                                                                       .inDateRange().getAll()
-                                                                                       .chain(list -> {
-                                                                                           Uni<List<IInvolvedParty<?, ?>>> acc = Uni
-                                                                                                   .createFrom()
-                                                                                                   .item(new ArrayList<>());
-                                                                                           for (InvolvedPartyXRules item : list) {
-                                                                                               acc = acc.chain(result -> session
-                                                                                                       .fetch(item.getInvolvedPartyID())
-                                                                                                       .map(p -> {
-                                                                                                           result.add(p);
-                                                                                                           return result;
-                                                                                                       }));
-                                                                                           }
-                                                                                           return acc;
-                                                                                       }));
+        return classificationService
+                .find(session, classification, system, identityToken)
+                .chain(classification1 -> new InvolvedPartyXRules()
+                        .builder(session)
+                        .withClassification(classification1)
+                        .withValue(value)
+                        .inActiveRange()
+                        .inDateRange()
+                        .getAll()
+                        .chain(list -> {
+                            Uni<List<IInvolvedParty<?, ?>>> acc =
+                                    Uni.createFrom().item(new ArrayList<>());
+                            for (InvolvedPartyXRules item : list) {
+                                acc = acc.chain(result -> session.fetch(item.getInvolvedPartyID())
+                                        .map(p -> {
+                                            result.add(p);
+                                            return result;
+                                        }));
+                            }
+                            return acc;
+                        }));
     }
 
     @Override
-    public Uni<IInvolvedParty<?, ?>> findByClassification(Mutiny.StatelessSession session,
-                                                          String classification,
-                                                          String value,
-                                                          ISystems<?, ?> system,
-                                                          UUID... identityToken) {
+    public Uni<IInvolvedParty<?, ?>> findByClassification(
+            Mutiny.StatelessSession session,
+            String classification,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         log.debug("Finding InvolvedParty by classification (stateless): {}, value: {}", classification, value);
-        return classificationService.find(session, classification, system, identityToken)
-                                    .chain(classification1 -> new InvolvedPartyXClassification().builder(session)
-                                                                                                .withClassification(
-                                                                                                        classification1)
-                                                                                                .withValue(value)
-                                                                                                .inActiveRange()
-                                                                                                .inDateRange().get()
-                                                                                                .onFailure(
-                                                                                                        NoResultException.class)
-                                                                                                .invoke(e -> log.warn(
-                                                                                                        "InvolvedParty by classification value {}  (stateless) '{}' could not be found",
-                                                                                                        classification,
-                                                                                                        value))
-                                                                                                .chain(item -> item == null ? Uni
-                                                                                                                              .createFrom()
-                                                                                                                              .nullItem() : session.fetch(
-                                                                                                        item.getPrimary()))
-                                                                                                .map(p -> (IInvolvedParty<?, ?>) p));
+        return classificationService
+                .find(session, classification, system, identityToken)
+                .chain(classification1 -> new InvolvedPartyXClassification()
+                        .builder(session)
+                        .withClassification(classification1)
+                        .withValue(value)
+                        .inActiveRange()
+                        .inDateRange()
+                        .get()
+                        .onFailure(NoResultException.class)
+                        .invoke(e -> log.warn(
+                                "InvolvedParty by classification value {}  (stateless) '{}' could not be found",
+                                classification,
+                                value))
+                        .chain(item -> item == null ? Uni.createFrom().nullItem() : session.fetch(item.getPrimary()))
+                        .map(p -> (IInvolvedParty<?, ?>) p));
     }
 }
-

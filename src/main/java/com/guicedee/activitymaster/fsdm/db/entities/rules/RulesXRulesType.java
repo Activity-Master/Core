@@ -1,6 +1,5 @@
 package com.guicedee.activitymaster.fsdm.db.entities.rules;
 
-
 import com.fasterxml.jackson.annotation.*;
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseClassificationRelationshipTable;
 import com.guicedee.activitymaster.fsdm.db.entities.rules.builders.RulesXRulesTypeQueryBuilder;
@@ -24,102 +23,80 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(schema = "Rules",
-        name = "RulesXRulesType")
+@Table(schema = "Rules", name = "RulesXRulesType")
 @XmlRootElement
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXRulesType
-        extends WarehouseClassificationRelationshipTable<Rules,
-                                RulesType,
-                                RulesXRulesType,
-                                RulesXRulesTypeQueryBuilder,
-                                UUID,
-                                RulesXRulesTypeSecurityToken>
-{
+        extends WarehouseClassificationRelationshipTable<
+                Rules, RulesType, RulesXRulesType, RulesXRulesTypeQueryBuilder, UUID, RulesXRulesTypeSecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXRulesTypeID")
-
+    @Column(nullable = false, name = "RulesXRulesTypeID")
     private java.util.UUID id;
+
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesXRulesTypeSecurityToken> securities;
-    @JoinColumn(name = "RulesID",
-            referencedColumnName = "RulesID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Rules rulesID;
-    @JoinColumn(name = "RulesTypeID",
-            referencedColumnName = "RulesTypeID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "RulesTypeID", referencedColumnName = "RulesTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private RulesType rulesTypeID;
 
     @Override
-    public void configureSecurityEntity(RulesXRulesTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(RulesXRulesTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<RulesXRulesTypeSecurityToken> getSecurities()
-    {
+    public List<RulesXRulesTypeSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public RulesXRulesType setSecurities(List<RulesXRulesTypeSecurityToken> securities)
-    {
+    public RulesXRulesType setSecurities(List<RulesXRulesTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Rules getRulesID()
-    {
+    public Rules getRulesID() {
         return this.rulesID;
     }
 
-    public RulesXRulesType setRulesID(Rules rulesID)
-    {
+    public RulesXRulesType setRulesID(Rules rulesID) {
         this.rulesID = rulesID;
         return this;
     }
 
-    public RulesType getRulesTypeID()
-    {
+    public RulesType getRulesTypeID() {
         return this.rulesTypeID;
     }
 
-    public RulesXRulesType setRulesTypeID(RulesType rulesTypeID)
-    {
+    public RulesXRulesType setRulesTypeID(RulesType rulesTypeID) {
         this.rulesTypeID = rulesTypeID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         RulesXRulesType that = (RulesXRulesType) o;
@@ -127,20 +104,17 @@ public class RulesXRulesType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Rules getPrimary()
-    {
+    public Rules getPrimary() {
         return getRulesID();
     }
 
     @Override
-    public RulesType getSecondary()
-    {
+    public RulesType getSecondary() {
         return getRulesTypeID();
     }
 }

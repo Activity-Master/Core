@@ -32,23 +32,19 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class TestActivityMasterSecurityRest
-{
+public class TestActivityMasterSecurityRest {
     private static final String SYSTEM = ISystemsService.ActivityMasterSystemName;
 
     private Mutiny.SessionFactory sessionFactory;
 
-    private String enterprise()
-    {
+    private String enterprise() {
         return TestEnterprise.name();
     }
 
     @BeforeAll
-    public void setup()
-    {
+    public void setup() {
         LogUtils.addConsoleLogger(Level.INFO);
-        ActivityMasterConfiguration.get()
-                .setApplicationEnterpriseName(TestEnterprise.name());
+        ActivityMasterConfiguration.get().setApplicationEnterpriseName(TestEnterprise.name());
         IGuiceContext.instance();
 
         sessionFactory = IGuiceContext.get(Key.get(Mutiny.SessionFactory.class, Names.named("ActivityMaster-Test")));
@@ -58,27 +54,31 @@ public class TestActivityMasterSecurityRest
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin + post-startups. Idempotent: create only when absent, always start.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for security REST tests");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "adminadmin!@"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(2));
+                .await()
+                .atMost(Duration.ofMinutes(2));
     }
 
-    private static <T> T await(Uni<T> uni)
-    {
+    private static <T> T await(Uni<T> uni) {
         return uni.await().atMost(Duration.ofMinutes(2));
     }
 
-    private SecurityRestService rest()
-    {
+    private SecurityRestService rest() {
         SecurityRestService rest = IGuiceContext.get(SecurityRestService.class);
         assertNotNull(rest, "SecurityRestService should be injectable");
         return rest;
@@ -90,8 +90,7 @@ public class TestActivityMasterSecurityRest
 
     @Test
     @Order(1)
-    public void createAndFindGroup()
-    {
+    public void createAndFindGroup() {
         SecurityRestService rest = rest();
 
         SecurityTokenCreateDTO create = new SecurityTokenCreateDTO();
@@ -117,8 +116,7 @@ public class TestActivityMasterSecurityRest
 
     @Test
     @Order(2)
-    public void addAndListMember()
-    {
+    public void addAndListMember() {
         SecurityRestService rest = rest();
 
         SecurityTokenCreateDTO child = new SecurityTokenCreateDTO();
@@ -132,14 +130,14 @@ public class TestActivityMasterSecurityRest
         add.childName = "REST_SecGroup_Child";
         SecurityTokenDTO parent = await(rest.addMember(enterprise(), SYSTEM, add));
         assertNotNull(parent.members, "members should be hydrated after add");
-        assertTrue(parent.members.stream().anyMatch(m -> "REST_SecGroup_Child".equals(m.name)),
+        assertTrue(
+                parent.members.stream().anyMatch(m -> "REST_SecGroup_Child".equals(m.name)),
                 "the child should appear among the parent's members");
     }
 
     @Test
     @Order(3)
-    public void resolveApplicableForAdmin()
-    {
+    public void resolveApplicableForAdmin() {
         SecurityRestService rest = rest();
 
         SecurityTokenResolveDTO resolve = new SecurityTokenResolveDTO();
@@ -149,7 +147,8 @@ public class TestActivityMasterSecurityRest
         assertNotNull(applicable, "resolve should return a DTO");
         assertNotNull(applicable.applicableIds, "resolve should return applicable ids");
         assertFalse(applicable.applicableIds.isEmpty(), "admin should expand to at least its own token");
-        assertTrue(applicable.applicable.stream().anyMatch(r -> "Administrators".equalsIgnoreCase(r.name)),
+        assertTrue(
+                applicable.applicable.stream().anyMatch(r -> "Administrators".equalsIgnoreCase(r.name)),
                 "admin should expand to include the Administrators folder");
     }
 
@@ -159,16 +158,15 @@ public class TestActivityMasterSecurityRest
 
     @Test
     @Order(10)
-    public void cannotCreateSystemApplicationOrPluginTypes()
-    {
+    public void cannotCreateSystemApplicationOrPluginTypes() {
         SecurityRestService rest = rest();
-        for (String managedType : List.of("System", "Application", "Plugin"))
-        {
+        for (String managedType : List.of("System", "Application", "Plugin")) {
             SecurityTokenCreateDTO create = new SecurityTokenCreateDTO();
             create.name = "REST_Illegal_" + managedType;
             create.description = "should be rejected";
             create.type = managedType;
-            assertThrows(ForbiddenException.class,
+            assertThrows(
+                    ForbiddenException.class,
                     () -> await(rest.create(enterprise(), SYSTEM, create)),
                     managedType + "-typed tokens are library-managed and must be rejected (403)");
         }
@@ -176,36 +174,36 @@ public class TestActivityMasterSecurityRest
 
     @Test
     @Order(11)
-    public void cannotManageTheApplicationsFolder()
-    {
+    public void cannotManageTheApplicationsFolder() {
         SecurityRestService rest = rest();
 
         SecurityTokenUpdateDTO update = new SecurityTokenUpdateDTO();
         update.name = "Applications";
         update.description = "trying to tamper";
-        assertThrows(ForbiddenException.class,
+        assertThrows(
+                ForbiddenException.class,
                 () -> await(rest.update(enterprise(), SYSTEM, update)),
                 "the Applications folder is library-managed and must not be updatable");
 
         SecurityTokenFindDTO delete = new SecurityTokenFindDTO();
         delete.name = "Plugins";
-        assertThrows(ForbiddenException.class,
+        assertThrows(
+                ForbiddenException.class,
                 () -> await(rest.delete(enterprise(), SYSTEM, delete)),
                 "the Plugins folder is library-managed and must not be deletable");
     }
 
     @Test
     @Order(12)
-    public void cannotAddMembersIntoManagedFolders()
-    {
+    public void cannotAddMembersIntoManagedFolders() {
         SecurityRestService rest = rest();
 
         SecurityTokenMembershipDTO add = new SecurityTokenMembershipDTO();
-        add.parentName = "System";          // the Systems folder
+        add.parentName = "System"; // the Systems folder
         add.childName = "REST_SecGroup_1";
-        assertThrows(ForbiddenException.class,
+        assertThrows(
+                ForbiddenException.class,
                 () -> await(rest.addMember(enterprise(), SYSTEM, add)),
                 "adding members into the Systems folder must be rejected (403)");
     }
 }
-

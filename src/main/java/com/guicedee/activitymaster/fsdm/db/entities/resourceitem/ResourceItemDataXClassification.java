@@ -27,87 +27,72 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Resource", name = "ResourceItemDataXClassification")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResourceItemDataXClassification
-        extends WarehouseClassificationRelationshipTable<ResourceItemData,
-                                Classification,
-                                ResourceItemDataXClassification,
-                                ResourceItemDataXClassificationQueryBuilder,
-                                UUID,
-                                ResourceItemDataXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                ResourceItemData,
+                Classification,
+                ResourceItemDataXClassification,
+                ResourceItemDataXClassificationQueryBuilder,
+                UUID,
+                ResourceItemDataXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ResourceItemDataXClassificationID")
-
+    @Column(nullable = false, name = "ResourceItemDataXClassificationID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "ResourceItemDataID",
-            referencedColumnName = "ResourceItemDataID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "ResourceItemDataID", referencedColumnName = "ResourceItemDataID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItemData resourceItemDataID;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ResourceItemDataXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(ResourceItemDataXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ResourceItemDataXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public ResourceItemData getResourceItemDataID()
-    {
+    public ResourceItemData getResourceItemDataID() {
         return this.resourceItemDataID;
     }
 
-    public ResourceItemDataXClassification setResourceItemDataID(ResourceItemData resourceItemDataID)
-    {
+    public ResourceItemDataXClassification setResourceItemDataID(ResourceItemData resourceItemDataID) {
         this.resourceItemDataID = resourceItemDataID;
         return this;
     }
 
-    public List<ResourceItemDataXClassificationSecurityToken> getSecurities()
-    {
+    public List<ResourceItemDataXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public ResourceItemDataXClassification setSecurities(List<ResourceItemDataXClassificationSecurityToken> securities)
-    {
+    public ResourceItemDataXClassification setSecurities(
+            List<ResourceItemDataXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ResourceItemDataXClassification that = (ResourceItemDataXClassification) o;
@@ -115,20 +100,17 @@ public class ResourceItemDataXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public ResourceItemData getPrimary()
-    {
+    public ResourceItemData getPrimary() {
         return getResourceItemDataID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getClassificationID();
     }
 }

@@ -18,21 +18,17 @@ import java.time.Duration;
  * production {@link ActivityMasterMongoModule} stays disabled during tests and there is exactly one MongoClient
  * binding.
  */
-public class MongoTestDBModule extends MongoModule<MongoTestDBModule>
-        implements IGuiceModule<MongoTestDBModule>
-{
+public class MongoTestDBModule extends MongoModule<MongoTestDBModule> implements IGuiceModule<MongoTestDBModule> {
     private static final MongoDBContainer mongoContainer =
             new MongoDBContainer("mongo:7.0").withStartupTimeout(Duration.ofMinutes(2));
 
-    static
-    {
+    static {
         mongoContainer.start();
         System.out.println("✅ MongoDB test container started at: " + mongoContainer.getConnectionString());
     }
 
     @Override
-    protected MongoConnectionInfo getMongoConnectionInfo()
-    {
+    protected MongoConnectionInfo getMongoConnectionInfo() {
         return new MongoConnectionInfo()
                 .setName(ActivityMasterMongoModule.CONNECTION_NAME)
                 .setConnectionString(mongoContainer.getConnectionString())
@@ -41,15 +37,12 @@ public class MongoTestDBModule extends MongoModule<MongoTestDBModule>
     }
 
     @Override
-    public Integer sortOrder()
-    {
+    public Integer sortOrder() {
         return 20;
     }
 
     /** Exposes the underlying Testcontainers instance for reuse in other tests. */
-    public static MongoDBContainer getMongoContainer()
-    {
+    public static MongoDBContainer getMongoContainer() {
         return mongoContainer;
     }
 }
-

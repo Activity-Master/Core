@@ -13,71 +13,54 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-
-public abstract class QueryBuilderDefault<J extends QueryBuilderDefault<J, E, I>,
-        E extends WarehouseBaseTable<E, J, I>,
-        I extends java.util.UUID>
-        extends QueryBuilderSCDEntity<J, E, I>
-        implements IQueryBuilderDefault<J, E, I>
-{
-    public QueryBuilderDefault()
-    {
-        //setRunDetached(true);
+public abstract class QueryBuilderDefault<
+                J extends QueryBuilderDefault<J, E, I>, E extends WarehouseBaseTable<E, J, I>, I extends java.util.UUID>
+        extends QueryBuilderSCDEntity<J, E, I> implements IQueryBuilderDefault<J, E, I> {
+    public QueryBuilderDefault() {
+        // setRunDetached(true);
         setReturnFirst(true);
-        //setUseDirectConnection(true);
+        // setUseDirectConnection(true);
         //	setDetach(true);
     }
 
     @Override
-    public boolean onCreate(E entity)
-    {
-        if (entity.getId() == null)
-        {
+    public boolean onCreate(E entity) {
+        if (entity.getId() == null) {
             //noinspection unchecked
             entity.setId((I) UUID.randomUUID());
         }
-        if (entity.getWarehouseFromDate() == null)
-        {
-            if (entity.getEffectiveFromDate() != null)
-            {
+        if (entity.getWarehouseFromDate() == null) {
+            if (entity.getEffectiveFromDate() != null) {
                 entity.setWarehouseFromDate(entity.getEffectiveFromDate().toLocalDate());
-            }
-            else
-            {
+            } else {
                 entity.setWarehouseFromDate(java.time.LocalDate.now());
             }
         }
         return super.onCreate(entity);
     }
 
-    public J inPartition(LocalDate partition)
-    {
+    public J inPartition(LocalDate partition) {
         where(getAttribute("warehouseFromDate"), Operand.Equals, partition);
-        return (J)this;
+        return (J) this;
     }
 
-
-    public J fromPartition(LocalDate partition)
-    {
+    public J fromPartition(LocalDate partition) {
         where(getAttribute("warehouseFromDate"), Operand.GreaterThanEqualTo, partition);
-        return (J)this;
+        return (J) this;
     }
 
-    public J tillPartition(LocalDate partition)
-    {
+    public J tillPartition(LocalDate partition) {
         where(getAttribute("warehouseFromDate"), Operand.LessThanEqualTo, partition);
-        return (J)this;
+        return (J) this;
     }
 
     @Override
-    public @NotNull Uni<E> persist(E entity)
-    {
+    public @NotNull Uni<E> persist(E entity) {
         return super.persist(entity);
     }
 
     @Override
-    public boolean isIdGenerated()
-    {
+    public boolean isIdGenerated() {
         return false;
     }
 }

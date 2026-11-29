@@ -27,60 +27,45 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClassificationSecurityToken
-		extends WarehouseSecurityTable<ClassificationSecurityToken, ClassificationsSecurityTokenQueryBuilder, UUID>
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ClassificationSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ClassificationID",
-	            referencedColumnName = "ClassificationID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Classification base;
+        extends WarehouseSecurityTable<ClassificationSecurityToken, ClassificationsSecurityTokenQueryBuilder, UUID> {
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "ClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "ClassificationSecurityTokenID")
+    private java.util.UUID id;
 
-	
-	public ClassificationSecurityToken setBase(Classification base)
-	{
-		this.base = base;
-		return this;
-	}
+    @JoinColumn(name = "ClassificationID", referencedColumnName = "ClassificationID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Classification base;
 
-	public Classification getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ClassificationSecurityToken that = (ClassificationSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    public String toString() {
+        return "ClassificationSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ClassificationSecurityToken setBase(Classification base) {
+        this.base = base;
+        return this;
+    }
+
+    public Classification getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ClassificationSecurityToken that = (ClassificationSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

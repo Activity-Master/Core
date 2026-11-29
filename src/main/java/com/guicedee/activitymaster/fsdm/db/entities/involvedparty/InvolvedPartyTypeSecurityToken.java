@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.involvedparty;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -13,7 +12,6 @@ import lombok.Setter;
 import java.io.Serial;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -22,80 +20,64 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyTypeSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyTypeSecurityToken
-		extends WarehouseSecurityTable<InvolvedPartyTypeSecurityToken, InvolvedPartyTypeSecurityTokenQueryBuilder, UUID>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "InvolvedPartyTypeSecurityTokenID")
+        extends WarehouseSecurityTable<
+                InvolvedPartyTypeSecurityToken, InvolvedPartyTypeSecurityTokenQueryBuilder, UUID> {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "InvolvedPartyTypeID",
-	            referencedColumnName = "InvolvedPartyTypeID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private InvolvedPartyType base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "InvolvedPartyTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "InvolvedPartyTypeSecurityTokenID")
+    private java.util.UUID id;
 
-	public InvolvedPartyType getBase()
-	{
-		return this.base;
-	}
-	
-	public InvolvedPartyTypeSecurityToken setBase(InvolvedPartyType base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof InvolvedPartyTypeSecurityToken))
-		{
-			return false;
-		}
-		final InvolvedPartyTypeSecurityToken other = (InvolvedPartyTypeSecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof InvolvedPartyTypeSecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @JoinColumn(name = "InvolvedPartyTypeID", referencedColumnName = "InvolvedPartyTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private InvolvedPartyType base;
+
+    public String toString() {
+        return "InvolvedPartyTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public InvolvedPartyType getBase() {
+        return this.base;
+    }
+
+    public InvolvedPartyTypeSecurityToken setBase(InvolvedPartyType base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof InvolvedPartyTypeSecurityToken)) {
+            return false;
+        }
+        final InvolvedPartyTypeSecurityToken other = (InvolvedPartyTypeSecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof InvolvedPartyTypeSecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

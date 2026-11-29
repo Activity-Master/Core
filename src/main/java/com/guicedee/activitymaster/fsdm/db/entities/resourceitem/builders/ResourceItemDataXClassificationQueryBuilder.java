@@ -9,19 +9,21 @@ import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.UUID;
 
 public class ResourceItemDataXClassificationQueryBuilder
-		extends QueryBuilderRelationshipClassification<ResourceItemData, Classification, ResourceItemDataXClassificationQueryBuilder,
-		ResourceItemDataXClassification, UUID,ResourceItemDataXClassificationSecurityTokenQueryBuilder>
-{
-	
-	@Override
-	public SingularAttribute<ResourceItemDataXClassification, ResourceItemData> getPrimaryAttribute()
-	{
-		return ResourceItemDataXClassification_.resourceItemDataID;
-	}
-	
-	@Override
-	public SingularAttribute<WarehouseClassificationRelationshipTable, Classification> getSecondaryAttribute()
-	{
-		return ResourceItemDataXClassification_.classificationID;
-	}
+        extends QueryBuilderRelationshipClassification<
+                ResourceItemData,
+                Classification,
+                ResourceItemDataXClassificationQueryBuilder,
+                ResourceItemDataXClassification,
+                UUID,
+                ResourceItemDataXClassificationSecurityTokenQueryBuilder> {
+
+    @Override
+    public SingularAttribute<ResourceItemDataXClassification, ResourceItemData> getPrimaryAttribute() {
+        return ResourceItemDataXClassification_.resourceItemDataID;
+    }
+
+    @Override
+    public SingularAttribute<WarehouseClassificationRelationshipTable, Classification> getSecondaryAttribute() {
+        return ResourceItemDataXClassification_.classificationID;
+    }
 }

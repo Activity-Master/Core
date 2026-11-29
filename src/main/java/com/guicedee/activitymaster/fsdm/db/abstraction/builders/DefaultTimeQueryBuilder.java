@@ -13,23 +13,17 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 public abstract class DefaultTimeQueryBuilder<
-		J extends DefaultTimeQueryBuilder<J, E, I>,
-		E extends BaseEntity<E, J, I>,
-		I extends Serializable>
-		extends QueryBuilder<J, E, I>
-{
-	public DefaultTimeQueryBuilder()
-	{
-	//	setRunDetached(true);
-		//setReturnFirst(true);
-	//	setUseDirectConnection(true);
-	//	setDetach(true);
-	}
-    
-	@Override
-	public boolean isIdGenerated()
-	{
-		return false;
-	}
-	
+                J extends DefaultTimeQueryBuilder<J, E, I>, E extends BaseEntity<E, J, I>, I extends Serializable>
+        extends QueryBuilder<J, E, I> {
+    public DefaultTimeQueryBuilder() {
+        //	setRunDetached(true);
+        // setReturnFirst(true);
+        //	setUseDirectConnection(true);
+        //	setDetach(true);
+    }
+
+    @Override
+    public boolean isIdGenerated() {
+        return false;
+    }
 }

@@ -30,106 +30,87 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
  */
 @SuppressWarnings("unused")
 @Entity
-@Table(schema = "Event",
-        name = "EventType")
+@Table(schema = "Event", name = "EventType")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class EventType
-        extends WarehouseSCDTable<EventType, EventTypeQueryBuilder, UUID, EventTypesSecurityToken>
+public class EventType extends WarehouseSCDTable<EventType, EventTypeQueryBuilder, UUID, EventTypesSecurityToken>
         implements IEventType<EventType, EventTypeQueryBuilder>,
-        IWarehouseNameAndDescriptionTable<EventType, EventTypeQueryBuilder, UUID>
-{
+                IWarehouseNameAndDescriptionTable<EventType, EventTypeQueryBuilder, UUID> {
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventTypeID")
+    @Column(nullable = false, name = "EventTypeID")
     @JsonValue
-
     private java.util.UUID id;
+
     @Basic(optional = false)
     @NotNull
-    @Size(min = 1,
-            max = 200)
-    @Column(nullable = false,
-            length = 200,
-            name = "EventTypeName")
+    @Size(min = 1, max = 200)
+    @Column(nullable = false, length = 200, name = "EventTypeName")
     private String name;
+
     @Basic(optional = false)
     @NotNull
-    @Size(min = 1,
-            max = 200)
-    @Column(nullable = false,
-            length = 200,
-            name = "EventTypeDesc")
+    @Size(min = 1, max = 200)
+    @Column(nullable = false, length = 200, name = "EventTypeDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "eventTypeID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
-
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXEventType> eventXEventTypeList;
+
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventTypesSecurityToken> securities;
 
-    public EventType(UUID eventTypeID, String eventTypName, String eventTypeDesc)
-    {
+    public EventType(UUID eventTypeID, String eventTypName, String eventTypeDesc) {
         this.id = eventTypeID;
         this.name = eventTypName;
         this.description = eventTypeDesc;
     }
 
     @Override
-    public void configureSecurityEntity(EventTypesSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(EventTypesSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<EventXEventType> getEventXEventTypeList()
-    {
+    public List<EventXEventType> getEventXEventTypeList() {
         return this.eventXEventTypeList;
     }
 
-    public EventType setEventXEventTypeList(List<EventXEventType> eventXEventTypeList)
-    {
+    public EventType setEventXEventTypeList(List<EventXEventType> eventXEventTypeList) {
         this.eventXEventTypeList = eventXEventTypeList;
         return this;
     }
 
-    public List<EventTypesSecurityToken> getSecurities()
-    {
+    public List<EventTypesSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public EventType setSecurities(List<EventTypesSecurityToken> securities)
-    {
+    public EventType setSecurities(List<EventTypesSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventType eventType = (EventType) o;
@@ -137,39 +118,29 @@ public class EventType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
-    public @NotNull @Size(min = 1,
-            max = 200) String getName()
-    {
+    public @NotNull @Size(min = 1, max = 200) String getName() {
         return this.name;
     }
 
-    public EventType setName(@NotNull @Size(min = 1,
-            max = 200) String name)
-    {
+    public EventType setName(@NotNull @Size(min = 1, max = 200) String name) {
         this.name = name;
         return this;
     }
 
-    public @NotNull @Size(min = 1,
-            max = 200) String getDescription()
-    {
+    public @NotNull @Size(min = 1, max = 200) String getDescription() {
         return this.description;
     }
 
-    public EventType setDescription(@NotNull @Size(min = 1,
-            max = 200) String description)
-    {
+    public EventType setDescription(@NotNull @Size(min = 1, max = 200) String description) {
         this.description = description;
         return this;
     }

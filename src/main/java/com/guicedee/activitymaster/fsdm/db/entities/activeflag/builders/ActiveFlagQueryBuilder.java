@@ -9,21 +9,15 @@ import com.guicedee.activitymaster.fsdm.db.entities.activeflag.ActiveFlag;
 
 import java.util.UUID;
 
-public class ActiveFlagQueryBuilder
-		extends QueryBuilderCore<ActiveFlagQueryBuilder, ActiveFlag, UUID>
-		implements IActiveFlagQueryBuilder<ActiveFlagQueryBuilder, ActiveFlag>,
-		           IQueryBuilderNamesAndDescriptions<ActiveFlagQueryBuilder,ActiveFlag,java.util.UUID>
-{
-	
-	
-	public ActiveFlagQueryBuilder inActiveRange(IEnterprise<?, ?> enterprise)
-	{
-		return this;
-	}
-	
-	
-	public ActiveFlagQueryBuilder inVisibleRange(IEnterprise<?, ?> enterprise)
-	{
-		return this;
-	}
+public class ActiveFlagQueryBuilder extends QueryBuilderCore<ActiveFlagQueryBuilder, ActiveFlag, UUID>
+        implements IActiveFlagQueryBuilder<ActiveFlagQueryBuilder, ActiveFlag>,
+                IQueryBuilderNamesAndDescriptions<ActiveFlagQueryBuilder, ActiveFlag, java.util.UUID> {
+
+    public ActiveFlagQueryBuilder inActiveRange(IEnterprise<?, ?> enterprise) {
+        return this;
+    }
+
+    public ActiveFlagQueryBuilder inVisibleRange(IEnterprise<?, ?> enterprise) {
+        return this;
+    }
 }

@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.arrangement;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -29,61 +28,47 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementSecurityToken
-		extends WarehouseSecurityTable<ArrangementSecurityToken, ArrangementSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ArrangementID",
-	            referencedColumnName = "ArrangementID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Arrangement base;
+        extends WarehouseSecurityTable<ArrangementSecurityToken, ArrangementSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	public String toString()
-	{
-		return "ArrangementSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public ArrangementSecurityToken setBase(Arrangement base)
-	{
-		this.base = base;
-		return this;
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementSecurityTokenID")
+    private java.util.UUID id;
 
-	public Arrangement getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementSecurityToken that = (ArrangementSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "ArrangementID", referencedColumnName = "ArrangementID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Arrangement base;
+
+    public String toString() {
+        return "ArrangementSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public ArrangementSecurityToken setBase(Arrangement base) {
+        this.base = base;
+        return this;
+    }
+
+    public Arrangement getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementSecurityToken that = (ArrangementSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

@@ -11,11 +11,13 @@ import org.hibernate.reactive.mutiny.Mutiny;
 /** Forward taxonomy update adding the catalogue age rating; existing plugins without a rating are "All". */
 @SortedUpdate(sortOrder = 1040, taskCount = 1)
 public final class PluginAgeRatingInstall implements ISystemUpdate {
-    @Override public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
+    @Override
+    public Uni<Boolean> update(Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise) {
         ISystemsService<?> systems = IGuiceContext.get(ISystemsService.class);
         return systems.getActivityMaster(session, enterprise)
                 .chain(core -> systems.getSecurityIdentityToken(session, core)
-                        .chain(token -> IGuiceContext.get(PluginService.class).installAgeRatingTaxonomy(session, core, token)))
+                        .chain(token ->
+                                IGuiceContext.get(PluginService.class).installAgeRatingTaxonomy(session, core, token)))
                 .replaceWith(true);
     }
 }

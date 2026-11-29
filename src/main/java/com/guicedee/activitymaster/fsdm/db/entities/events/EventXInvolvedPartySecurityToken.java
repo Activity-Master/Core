@@ -12,7 +12,6 @@ import lombok.Setter;
 import java.io.Serial;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -21,80 +20,64 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Event", name = "EventXInvolvedPartySecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXInvolvedPartySecurityToken
-		extends WarehouseSecurityTable<EventXInvolvedPartySecurityToken, EventXInvolvedPartySecurityTokenQueryBuilder, UUID>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "EventXInvolvedPartySecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "EventXInvolvedPartyID",
-	            referencedColumnName = "EventXInvolvedPartyID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private EventXInvolvedParty base;
+        extends WarehouseSecurityTable<
+                EventXInvolvedPartySecurityToken, EventXInvolvedPartySecurityTokenQueryBuilder, UUID> {
 
-	public String toString()
-	{
-		return "EventXInvolvedPartySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public EventXInvolvedParty getBase()
-	{
-		return this.base;
-	}
-	
-	public EventXInvolvedPartySecurityToken setBase(EventXInvolvedParty base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof EventXInvolvedPartySecurityToken))
-		{
-			return false;
-		}
-		final EventXInvolvedPartySecurityToken other = (EventXInvolvedPartySecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof EventXInvolvedPartySecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @Id
+    @Column(nullable = false, name = "EventXInvolvedPartySecurityTokenID")
+    private java.util.UUID id;
+
+    @JoinColumn(name = "EventXInvolvedPartyID", referencedColumnName = "EventXInvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private EventXInvolvedParty base;
+
+    public String toString() {
+        return "EventXInvolvedPartySecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public EventXInvolvedParty getBase() {
+        return this.base;
+    }
+
+    public EventXInvolvedPartySecurityToken setBase(EventXInvolvedParty base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof EventXInvolvedPartySecurityToken)) {
+            return false;
+        }
+        final EventXInvolvedPartySecurityToken other = (EventXInvolvedPartySecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof EventXInvolvedPartySecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

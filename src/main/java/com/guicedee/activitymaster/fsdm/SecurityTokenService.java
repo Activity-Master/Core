@@ -1,7 +1,7 @@
 package com.guicedee.activitymaster.fsdm;
 
 import com.google.inject.Inject;
-//import com.google.inject.persist.Transactional;
+// import com.google.inject.persist.Transactional;
 import com.google.inject.Singleton;
 import com.guicedee.activitymaster.fsdm.client.services.*;
 import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.classifications.IClassification;
@@ -26,7 +26,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.extern.log4j.Log4j2;
 import org.hibernate.reactive.mutiny.Mutiny;
 
-
 import java.util.*;
 
 import static com.guicedee.activitymaster.fsdm.client.services.classifications.SecurityTokenClassifications.*;
@@ -35,8 +34,7 @@ import static com.guicedee.activitymaster.fsdm.client.services.classifications.U
 @SuppressWarnings("Duplicates")
 @Log4j2
 @Singleton
-public class SecurityTokenService
-        implements ISecurityTokenService<SecurityTokenService> {
+public class SecurityTokenService implements ISecurityTokenService<SecurityTokenService> {
     /**
      * Cache of detached, immutable bootstrap folder/group tokens (Administrators, Everyone, Everywhere,
      * Guests, System, Plugins, Applications) resolved on a stateless session, keyed by systemId then
@@ -45,7 +43,8 @@ public class SecurityTokenService
      * lifetime. Generic, user-created tokens are NOT cached (they can be created/renamed/retired), so only
      * these stable folder/group tokens are cached.
      */
-    private static final Map<UUID, Map<String, ISecurityToken<?, ?>>> FOLDER_TOKEN_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Map<String, ISecurityToken<?, ?>>> FOLDER_TOKEN_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     @Inject
     private IClassificationService<?> classificationService;
@@ -59,9 +58,11 @@ public class SecurityTokenService
     }
 
     @Override
-    public Uni<Void> applyDefaultSecurityToRows(Mutiny.StatelessSession session,
-                                                java.util.Collection<? extends IWarehouseCoreTable<?, ?, ?, ?>> rows,
-                                                ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<Void> applyDefaultSecurityToRows(
+            Mutiny.StatelessSession session,
+            java.util.Collection<? extends IWarehouseCoreTable<?, ?, ?, ?>> rows,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         if (rows == null || rows.isEmpty()) {
             return Uni.createFrom().voidItem();
         }
@@ -69,23 +70,28 @@ public class SecurityTokenService
         IActiveFlagService<?> activeFlags = IGuiceContext.get(IActiveFlagService.class);
         List<IWarehouseCoreTable<?, ?, ?, ?>> pending = new ArrayList<>(rows);
         return resolveDefaultGroupFolderTokens(session, system, identityToken)
-                .chain(tokens -> activeFlags.getActiveFlag(session, enterprise, identityToken).chain(activeFlag -> {
-                    Uni<Long> chain = Uni.createFrom().item(0L);
-                    for (IWarehouseCoreTable<?, ?, ?, ?> item : pending) {
-                        chain = chain.chain(total -> item
-                                .createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken)
-                                .map(per -> total + per));
-                    }
-                    return chain;
-                }))
-                .onFailure().invoke(error -> log.error("❌ Error batch-securing rows (stateless): {}", error.getMessage(), error))
+                .chain(tokens -> activeFlags
+                        .getActiveFlag(session, enterprise, identityToken)
+                        .chain(activeFlag -> {
+                            Uni<Long> chain = Uni.createFrom().item(0L);
+                            for (IWarehouseCoreTable<?, ?, ?, ?> item : pending) {
+                                chain = chain.chain(total -> item.createDefaultSecurity(
+                                                session, system, enterprise, activeFlag, tokens, identityToken)
+                                        .map(per -> total + per));
+                            }
+                            return chain;
+                        }))
+                .onFailure()
+                .invoke(error -> log.error("❌ Error batch-securing rows (stateless): {}", error.getMessage(), error))
                 .replaceWithVoid();
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getSecurityTokenByName(Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getSecurityTokenByName(
+            Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return new SecurityToken().builder(session)
+        return new SecurityToken()
+                .builder(session)
                 .withName(name)
                 .withEnterprise(enterprise)
                 .inActiveRange()
@@ -97,7 +103,8 @@ public class SecurityTokenService
                 .get(Object[].class)
                 .map(row -> {
                     if (row == null) return null;
-                    SecurityToken prepped = new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
+                    SecurityToken prepped =
+                            new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
                     prepped.setEnterpriseID(enterprise);
                     prepped.setFake(false);
                     return prepped;
@@ -116,9 +123,11 @@ public class SecurityTokenService
      */
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<Void> applyScopeRestrictedSecurity(Mutiny.StatelessSession session,
-                                                  Map<? extends IWarehouseCoreTable<?, ?, ?, ?>, ? extends ISecurityToken<?, ?>> recordScopes,
-                                                  ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<Void> applyScopeRestrictedSecurity(
+            Mutiny.StatelessSession session,
+            Map<? extends IWarehouseCoreTable<?, ?, ?, ?>, ? extends ISecurityToken<?, ?>> recordScopes,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         if (recordScopes == null || recordScopes.isEmpty()) {
             return Uni.createFrom().voidItem();
         }
@@ -132,22 +141,27 @@ public class SecurityTokenService
                 new ArrayList<>(recordScopes.entrySet());
 
         return resolveDefaultGroupFolderTokens(session, system, identityToken)
-                .chain(tokens -> acService.getActiveFlag(session, enterprise, identityToken)
+                .chain(tokens -> acService
+                        .getActiveFlag(session, enterprise, identityToken)
                         .chain(activeFlag -> {
                             Uni<Long> chain = Uni.createFrom().item(0L);
-                            for (Map.Entry<? extends IWarehouseCoreTable<?, ?, ?, ?>, ? extends ISecurityToken<?, ?>> entry : entries) {
+                            for (Map.Entry<? extends IWarehouseCoreTable<?, ?, ?, ?>, ? extends ISecurityToken<?, ?>>
+                                    entry : entries) {
                                 IWarehouseCoreTable<?, ?, ?, ?> record = entry.getKey();
                                 ISecurityToken<?, ?> scope = entry.getValue();
-                                chain = chain.chain(runningTotal -> record
-                                        .createScopeRestrictedSecurity(session, system, enterprise, activeFlag, tokens, scope, identityToken)
+                                chain = chain.chain(runningTotal -> record.createScopeRestrictedSecurity(
+                                                session, system, enterprise, activeFlag, tokens, scope, identityToken)
                                         .map(perRecord -> runningTotal + perRecord));
                             }
                             return chain;
                         }))
-                .invoke(inserted -> log.debug("✅ Batched {} scope-restricted security rows across {} records (stateless)",
-                        inserted, entries.size()))
+                .invoke(inserted -> log.debug(
+                        "✅ Batched {} scope-restricted security rows across {} records (stateless)",
+                        inserted,
+                        entries.size()))
                 .onFailure()
-                .invoke(error -> log.error("❌ Error applying stateless scope-restricted security: {}", error.getMessage(), error))
+                .invoke(error -> log.error(
+                        "❌ Error applying stateless scope-restricted security: {}", error.getMessage(), error))
                 .replaceWithVoid();
     }
 
@@ -155,8 +169,11 @@ public class SecurityTokenService
      * Resolves the seven canonical group/folder tokens into {@code target}, keyed by the
      * {@code IWarehouseCoreTable.SECURITY_*} constants, in a single reactive chain.
      */
-    private Uni<Void> resolveGroupFolderTokens(Mutiny.StatelessSession session, ISystems<?, ?> system,
-                                               Map<String, ISecurityToken<?, ?>> target, UUID... identityToken) {
+    private Uni<Void> resolveGroupFolderTokens(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            Map<String, ISecurityToken<?, ?>> target,
+            UUID... identityToken) {
         return getAdministratorsFolder(session, system, identityToken)
                 .invoke(t -> target.put(IWarehouseCoreTable.SECURITY_ADMINISTRATORS, t))
                 .chain(() -> getEveryoneGroup(session, system, identityToken)
@@ -177,36 +194,48 @@ public class SecurityTokenService
     /**
      * Writes default security for every row in {@code pending} in ONE stateless transaction.
      */
-    private Uni<Void> batchInsertSecurity(List<IWarehouseCoreTable<?, ?, ?, ?>> pending, ISystems<?, ?> system,
-                                          IEnterprise<?, ?> enterprise, IActiveFlag<?, ?> activeFlag,
-                                          Map<String, ISecurityToken<?, ?>> tokens, String label, UUID... identityToken) {
+    private Uni<Void> batchInsertSecurity(
+            List<IWarehouseCoreTable<?, ?, ?, ?>> pending,
+            ISystems<?, ?> system,
+            IEnterprise<?, ?> enterprise,
+            IActiveFlag<?, ?> activeFlag,
+            Map<String, ISecurityToken<?, ?>> tokens,
+            String label,
+            UUID... identityToken) {
         if (pending.isEmpty()) {
             log.debug("✅ No pending rows to secure for {}", label);
             return Uni.createFrom().voidItem();
         }
-        return sessionFactory.withStatelessTransaction(statelessSession -> {
+        return sessionFactory
+                .withStatelessTransaction(statelessSession -> {
                     Uni<Long> chain = Uni.createFrom().item(0L);
                     for (IWarehouseCoreTable<?, ?, ?, ?> item : pending) {
-                        chain = chain.chain(runningTotal -> item
-                                .createDefaultSecurity(statelessSession, system, enterprise, activeFlag, tokens, identityToken)
+                        chain = chain.chain(runningTotal -> item.createDefaultSecurity(
+                                        statelessSession, system, enterprise, activeFlag, tokens, identityToken)
                                 .map(perRecord -> runningTotal + perRecord));
                     }
                     return chain;
                 })
-                .invoke(inserted -> log.debug("✅ Batched {} default-security rows across {} {} records",
-                        inserted, pending.size(), label))
+                .invoke(inserted -> log.debug(
+                        "✅ Batched {} default-security rows across {} {} records", inserted, pending.size(), label))
                 .onFailure()
                 .invoke(error -> log.error("❌ Error batch-securing {}: {}", label, error.getMessage(), error))
                 .replaceWithVoid();
     }
 
-    
-    
     @Override
-    public Uni<Void> grantAccessToToken(Mutiny.StatelessSession session, @NotNull ISecurityToken<?, ?> fromToken, @NotNull ISecurityToken<?, ?> toToken,
-                                        boolean create, boolean update, boolean delete, boolean read,
-                                        ISystems<?, ?> system, String originalId,
-                                        Date effectiveFromDate, Date effectiveToDate) {
+    public Uni<Void> grantAccessToToken(
+            Mutiny.StatelessSession session,
+            @NotNull ISecurityToken<?, ?> fromToken,
+            @NotNull ISecurityToken<?, ?> toToken,
+            boolean create,
+            boolean update,
+            boolean delete,
+            boolean read,
+            ISystems<?, ?> system,
+            String originalId,
+            Date effectiveFromDate,
+            Date effectiveToDate) {
         SecurityTokensSecurityToken sta = new SecurityTokensSecurityToken();
         var enterprise = system.getEnterprise();
         return sta.builder(session)
@@ -220,31 +249,25 @@ public class SecurityTokenService
                     sta.setSystemID(system);
                     sta.setOriginalSourceSystemID(system);
                     sta.setEnterpriseID(enterprise);
-                    sta.setOriginalSourceSystemUniqueID(java.util.UUID.fromString("00000000-0000-0000-0000-000000000000"));
+                    sta.setOriginalSourceSystemUniqueID(
+                            java.util.UUID.fromString("00000000-0000-0000-0000-000000000000"));
                     IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                    return acService.getActiveFlag(session, enterprise)
-                            .chain(activeFlag -> {
-                                sta.setActiveFlagID(activeFlag);
-                                sta.setSecurityTokenID(fromToken);
-                                sta.setBase((SecurityToken) toToken);
-                                sta.setCreateAllowed(create);
-                                sta.setUpdateAllowed(update);
-                                sta.setDeleteAllowed(delete);
-                                sta.setReadAllowed(read);
-                                return session.insert(sta)
-                                        .replaceWith(Uni.createFrom()
-                                                .item(sta));
-                            });
+                    return acService.getActiveFlag(session, enterprise).chain(activeFlag -> {
+                        sta.setActiveFlagID(activeFlag);
+                        sta.setSecurityTokenID(fromToken);
+                        sta.setBase((SecurityToken) toToken);
+                        sta.setCreateAllowed(create);
+                        sta.setUpdateAllowed(update);
+                        sta.setDeleteAllowed(delete);
+                        sta.setReadAllowed(read);
+                        return session.insert(sta).replaceWith(Uni.createFrom().item(sta));
+                    });
                 })
-                .chain(result -> Uni.createFrom()
-                        .voidItem());
+                .chain(result -> Uni.createFrom().voidItem());
     }
 
-    
-    
-    
     private void updateSecurityHierarchy(UUID securityTokenID) {
-        //TODO hierarchy updates? i wonder
+        // TODO hierarchy updates? i wonder
     }
 
     // ============================================================================================
@@ -253,8 +276,10 @@ public class SecurityTokenService
     // the @Cacheable entities off the stateless entity-load path.
     // ============================================================================================
 
-    private Uni<ISecurityToken<?, ?>> findTokenByNameStateless(Mutiny.StatelessSession session, String name, IEnterprise<?, ?> enterprise) {
-        return new SecurityToken().builder(session)
+    private Uni<ISecurityToken<?, ?>> findTokenByNameStateless(
+            Mutiny.StatelessSession session, String name, IEnterprise<?, ?> enterprise) {
+        return new SecurityToken()
+                .builder(session)
                 .withName(name)
                 .inActiveRange()
                 .inDateRange()
@@ -265,7 +290,8 @@ public class SecurityTokenService
                 .selectColumn(SecurityToken_.description)
                 .get(Object[].class)
                 .map(row -> {
-                    SecurityToken prepped = new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
+                    SecurityToken prepped =
+                            new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
                     prepped.setEnterpriseID(enterprise);
                     prepped.setSystemID(null);
                     prepped.setFake(false);
@@ -274,8 +300,15 @@ public class SecurityTokenService
     }
 
     @Override
-    public Uni<Void> grantAccessToToken(Mutiny.StatelessSession session, ISecurityToken<?, ?> fromToken, ISecurityToken<?, ?> toToken,
-                                        boolean create, boolean update, boolean delete, boolean read, ISystems<?, ?> system) {
+    public Uni<Void> grantAccessToToken(
+            Mutiny.StatelessSession session,
+            ISecurityToken<?, ?> fromToken,
+            ISecurityToken<?, ?> toToken,
+            boolean create,
+            boolean update,
+            boolean delete,
+            boolean read,
+            ISystems<?, ?> system) {
         SecurityTokensSecurityToken sta = new SecurityTokensSecurityToken();
         var enterprise = system.getEnterprise();
         return sta.builder(session)
@@ -291,24 +324,29 @@ public class SecurityTokenService
                     sta.setSystemID(system);
                     sta.setOriginalSourceSystemID(system);
                     sta.setEnterpriseID(enterprise);
-                    sta.setOriginalSourceSystemUniqueID(java.util.UUID.fromString("00000000-0000-0000-0000-000000000000"));
+                    sta.setOriginalSourceSystemUniqueID(
+                            java.util.UUID.fromString("00000000-0000-0000-0000-000000000000"));
                     IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                    return acService.getActiveFlag(session, enterprise)
-                            .chain(activeFlag -> {
-                                sta.setActiveFlagID(activeFlag);
-                                sta.setSecurityTokenID(fromToken);
-                                sta.setBase((SecurityToken) toToken);
-                                sta.setCreateAllowed(create);
-                                sta.setUpdateAllowed(update);
-                                sta.setDeleteAllowed(delete);
-                                sta.setReadAllowed(read);
-                                return session.insert(sta).replaceWithVoid();
-                            });
+                    return acService.getActiveFlag(session, enterprise).chain(activeFlag -> {
+                        sta.setActiveFlagID(activeFlag);
+                        sta.setSecurityTokenID(fromToken);
+                        sta.setBase((SecurityToken) toToken);
+                        sta.setCreateAllowed(create);
+                        sta.setUpdateAllowed(update);
+                        sta.setDeleteAllowed(delete);
+                        sta.setReadAllowed(read);
+                        return session.insert(sta).replaceWithVoid();
+                    });
                 });
     }
 
     @Override
-    public Uni<Void> link(Mutiny.StatelessSession session, ISecurityToken<?, ?> parent, ISecurityToken<?, ?> child, IClassification<?, ?> classification, String... identifyingToken) {
+    public Uni<Void> link(
+            Mutiny.StatelessSession session,
+            ISecurityToken<?, ?> parent,
+            ISecurityToken<?, ?> child,
+            IClassification<?, ?> classification,
+            String... identifyingToken) {
         SecurityTokenXSecurityToken root = new SecurityTokenXSecurityToken();
         var enterprise = child.getEnterprise();
         // The enterprise name is available synchronously on the prepped/created token (its enterprise is
@@ -317,8 +355,11 @@ public class SecurityTokenService
         try {
             enforceMembershipPolicy(enterpriseName, parent, child, classification);
         } catch (SecurityAccessException policyViolation) {
-            log.warn("⛔ (stateless) Rejected security-token link parent '{}' -> child '{}': {}",
-                    parent.getName(), child.getName(), policyViolation.getMessage());
+            log.warn(
+                    "⛔ (stateless) Rejected security-token link parent '{}' -> child '{}': {}",
+                    parent.getName(),
+                    child.getName(),
+                    policyViolation.getMessage());
             return Uni.createFrom().<Void>failure(policyViolation);
         }
         return root.builder(session)
@@ -346,23 +387,35 @@ public class SecurityTokenService
                     root.setValue(child.getSecurityToken());
                     root.setEnterpriseID(enterprise);
                     IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                    return acService.getActiveFlag(session, enterprise)
-                            .chain(activeFlag -> {
-                                root.setActiveFlagID(activeFlag);
-                                return session.insert(root).replaceWithVoid();
-                            });
+                    return acService.getActiveFlag(session, enterprise).chain(activeFlag -> {
+                        root.setActiveFlagID(activeFlag);
+                        return session.insert(root).replaceWithVoid();
+                    });
                 });
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> create(Mutiny.StatelessSession session, String classificationValue, String name, String description, ISystems<?, ?> system) {
+    public Uni<ISecurityToken<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String name,
+            String description,
+            ISystems<?, ?> system) {
         return create(session, classificationValue, name, description, system, null);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> create(Mutiny.StatelessSession session, String classificationValue, String name, String description, ISystems<?, ?> system, ISecurityToken<?, ?> parent, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String classificationValue,
+            String name,
+            String description,
+            ISystems<?, ?> system,
+            ISecurityToken<?, ?> parent,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, classificationValue, system, identityToken)
+        return classificationService
+                .find(session, classificationValue, system, identityToken)
                 .chain(classification -> findTokenByNameStateless(session, name, enterprise)
                         .onFailure()
                         .recoverWithUni(err -> {
@@ -378,75 +431,92 @@ public class SecurityTokenService
                             st.setOriginalSourceSystemID(system);
                             st.setSecurityTokenClassificationID((Classification) classification);
                             IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
-                            return acService.getActiveFlag(session, enterprise)
-                                    .chain(activeFlag -> {
-                                        st.setActiveFlagID(activeFlag);
-                                        return st.builder(session).persist(st)
-                                                .chain(persisted -> resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                        .chain(tokens -> st.createDefaultSecurity(session, system, enterprise, activeFlag, tokens))
-                                                        .onFailure().recoverWithItem(0L)
-                                                        .replaceWith((ISecurityToken<?, ?>) st));
-                                    });
+                            return acService.getActiveFlag(session, enterprise).chain(activeFlag -> {
+                                st.setActiveFlagID(activeFlag);
+                                return st.builder(session)
+                                        .persist(st)
+                                        .chain(persisted -> resolveDefaultGroupFolderTokens(
+                                                        session, system, identityToken)
+                                                .chain(tokens -> st.createDefaultSecurity(
+                                                        session, system, enterprise, activeFlag, tokens))
+                                                .onFailure()
+                                                .recoverWithItem(0L)
+                                                .replaceWith((ISecurityToken<?, ?>) st));
+                            });
                         })
                         .chain(securityToken -> {
                             if (parent == null) {
                                 return Uni.createFrom().item(securityToken);
                             }
-                            return link(session, parent, securityToken, classification).replaceWith(securityToken);
+                            return link(session, parent, securityToken, classification)
+                                    .replaceWith(securityToken);
                         }));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<Void> applyDefaultSecurityToTable(Mutiny.StatelessSession session, IWarehouseCoreTable<?, ?, ?, ?> table, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<Void> applyDefaultSecurityToTable(
+            Mutiny.StatelessSession session,
+            IWarehouseCoreTable<?, ?, ?, ?> table,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         IEnterprise<?, ?> enterprise = system.getEnterprise();
         IActiveFlagService<?> acService = IGuiceContext.get(IActiveFlagService.class);
         WarehouseCoreTable<?, ?, ?, ?> proto = (WarehouseCoreTable<?, ?, ?, ?>) table;
         return resolveDefaultGroupFolderTokens(session, system, identityToken)
-                .chain(tokens -> acService.getActiveFlag(session, enterprise, identityToken)
-                        .chain(activeFlag -> proto.allInDateRowIds(session)
-                                .chain(ids -> {
-                                    if (ids == null || ids.isEmpty()) {
-                                        return Uni.createFrom().voidItem();
-                                    }
-                                    Uni<Void> chain = Uni.createFrom().voidItem();
-                                    for (Object idObj : ids) {
-                                        final UUID rid = (UUID) idObj;
-                                        chain = chain.chain(() -> {
-                                            WarehouseCoreTable lean = newLeanEntity(table, rid);
-                                            return lean.countDefaultSecurity(session)
-                                                    .chain(cntObj -> {
-                                                        Long cnt = (Long) cntObj;
-                                                        return (cnt != null && cnt > 0L)
-                                                                ? Uni.createFrom().voidItem()
-                                                                : ((IWarehouseCoreTable) lean)
-                                                                .createDefaultSecurity(session, system, enterprise, activeFlag, tokens)
-                                                                .replaceWithVoid();
-                                                    });
-                                        });
-                                    }
-                                    return chain;
-                                })));
+                .chain(tokens -> acService
+                        .getActiveFlag(session, enterprise, identityToken)
+                        .chain(activeFlag -> proto.allInDateRowIds(session).chain(ids -> {
+                            if (ids == null || ids.isEmpty()) {
+                                return Uni.createFrom().voidItem();
+                            }
+                            Uni<Void> chain = Uni.createFrom().voidItem();
+                            for (Object idObj : ids) {
+                                final UUID rid = (UUID) idObj;
+                                chain = chain.chain(() -> {
+                                    WarehouseCoreTable lean = newLeanEntity(table, rid);
+                                    return lean.countDefaultSecurity(session).chain(cntObj -> {
+                                        Long cnt = (Long) cntObj;
+                                        return (cnt != null && cnt > 0L)
+                                                ? Uni.createFrom().voidItem()
+                                                : ((IWarehouseCoreTable) lean)
+                                                        .createDefaultSecurity(
+                                                                session, system, enterprise, activeFlag, tokens)
+                                                        .replaceWithVoid();
+                                    });
+                                });
+                            }
+                            return chain;
+                        })));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static WarehouseCoreTable newLeanEntity(IWarehouseCoreTable<?, ?, ?, ?> proto, UUID id) {
         try {
-            WarehouseCoreTable lean = (WarehouseCoreTable) proto.getClass().getDeclaredConstructor().newInstance();
+            WarehouseCoreTable lean = (WarehouseCoreTable)
+                    proto.getClass().getDeclaredConstructor().newInstance();
             ((WarehouseBaseTable) lean).setId(id);
             return lean;
         } catch (ReflectiveOperationException ex) {
-            throw new RuntimeException("Cannot instantiate lean entity for " + proto.getClass().getSimpleName(), ex);
+            throw new RuntimeException(
+                    "Cannot instantiate lean entity for " + proto.getClass().getSimpleName(), ex);
         }
     }
 
-    
     @Override
-    public Uni<Void> moveToken(Mutiny.StatelessSession session, ISecurityToken<?, ?> oldParent, ISecurityToken<?, ?> newParent,
-                               ISecurityToken<?, ?> child, IClassification<?, ?> classification, String... identifyingToken) {
+    public Uni<Void> moveToken(
+            Mutiny.StatelessSession session,
+            ISecurityToken<?, ?> oldParent,
+            ISecurityToken<?, ?> newParent,
+            ISecurityToken<?, ?> child,
+            IClassification<?, ?> classification,
+            String... identifyingToken) {
         var enterprise = child.getEnterprise();
-        log.debug(" (stateless) Moving security token '{}' from '{}' to '{}'", child.getName(),
-                oldParent != null ? oldParent.getName() : "<all parents>", newParent.getName());
+        log.debug(
+                " (stateless) Moving security token '{}' from '{}' to '{}'",
+                child.getName(),
+                oldParent != null ? oldParent.getName() : "<all parents>",
+                newParent.getName());
 
         // Prepped/created tokens carry their enterprise, so the membership-policy name is available
         // synchronously (mirrors the stateless link()) — no managed lazy resolution needed. Enforce the
@@ -455,8 +525,11 @@ public class SecurityTokenService
         try {
             enforceMembershipPolicy(enterpriseName, newParent, child, classification);
         } catch (SecurityAccessException policyViolation) {
-            log.warn("⛔ (stateless) Rejected security-token move of '{}' to '{}': {}",
-                    child.getName(), newParent.getName(), policyViolation.getMessage());
+            log.warn(
+                    "⛔ (stateless) Rejected security-token move of '{}' to '{}': {}",
+                    child.getName(),
+                    newParent.getName(),
+                    policyViolation.getMessage());
             return Uni.createFrom().<Void>failure(policyViolation);
         }
 
@@ -469,14 +542,16 @@ public class SecurityTokenService
                 .inDateRange()
                 .getAll()
                 .chain(edges -> {
-                    java.time.OffsetDateTime now = com.guicedee.activitymaster.fsdm.db.abstraction.builders.QueryBuilderSCD
-                            .convertToUTCDateTime(com.entityassist.RootEntity.getNow());
+                    java.time.OffsetDateTime now =
+                            com.guicedee.activitymaster.fsdm.db.abstraction.builders.QueryBuilderSCD
+                                    .convertToUTCDateTime(com.entityassist.RootEntity.getNow());
                     Uni<Void> close = Uni.createFrom().voidItem();
                     for (Object next : edges) {
                         SecurityTokenXSecurityToken existing = (SecurityTokenXSecurityToken) next;
                         SecurityToken existingParent = existing.getParentSecurityTokenID();
                         // Skip any edge that already points at the new parent — an idempotent move/no-op.
-                        if (existingParent != null && newParent.getId() != null
+                        if (existingParent != null
+                                && newParent.getId() != null
                                 && newParent.getId().equals(existingParent.getId())) {
                             continue;
                         }
@@ -514,8 +589,11 @@ public class SecurityTokenService
      *
      * @throws SecurityAccessException when the link would violate the policy.
      */
-    private void enforceMembershipPolicy(String enterpriseName, ISecurityToken<?, ?> parent,
-                                         ISecurityToken<?, ?> child, IClassification<?, ?> classification) {
+    private void enforceMembershipPolicy(
+            String enterpriseName,
+            ISecurityToken<?, ?> parent,
+            ISecurityToken<?, ?> child,
+            IClassification<?, ?> classification) {
         if (parent == null || classification == null) {
             return;
         }
@@ -526,24 +604,30 @@ public class SecurityTokenService
         String parentName = parent.getName();
 
         boolean parentIsRoot = enterpriseName != null && enterpriseName.equals(parentName);
-        boolean parentIsSystemsFolder = UserGroupSecurityTokenClassifications.System.toString().equals(parentName);
-        boolean parentIsApplicationsFolder = UserGroupSecurityTokenClassifications.Applications.toString().equals(parentName);
-        boolean parentIsPluginsFolder = UserGroupSecurityTokenClassifications.Plugins.toString().equals(parentName);
+        boolean parentIsSystemsFolder =
+                UserGroupSecurityTokenClassifications.System.toString().equals(parentName);
+        boolean parentIsApplicationsFolder =
+                UserGroupSecurityTokenClassifications.Applications.toString().equals(parentName);
+        boolean parentIsPluginsFolder =
+                UserGroupSecurityTokenClassifications.Plugins.toString().equals(parentName);
 
         if (UserGroupSecurityTokenClassifications.System.toString().equals(childType)) {
             if (!parentIsSystemsFolder && !parentIsRoot) {
                 throw new SecurityAccessException(
-                        "System-typed security tokens may only be added under the Systems folder (parent was '" + parentName + "')");
+                        "System-typed security tokens may only be added under the Systems folder (parent was '"
+                                + parentName + "')");
             }
         } else if (Application.toString().equals(childType)) {
             if (!parentIsApplicationsFolder && !parentIsRoot) {
                 throw new SecurityAccessException(
-                        "Application-typed security tokens may only be added under the Applications folder (parent was '" + parentName + "')");
+                        "Application-typed security tokens may only be added under the Applications folder (parent was '"
+                                + parentName + "')");
             }
         } else if (Plugin.toString().equals(childType)) {
             if (!parentIsPluginsFolder && !parentIsRoot) {
                 throw new SecurityAccessException(
-                        "Plugin-typed security tokens may only be added under the Plugins folder (parent was '" + parentName + "')");
+                        "Plugin-typed security tokens may only be added under the Plugins folder (parent was '"
+                                + parentName + "')");
             }
         } else {
             // Membership types (UserGroup, User, Guests, Visitors, Registered, Identity): groups/folders
@@ -553,12 +637,10 @@ public class SecurityTokenService
                         "The Systems folder only accepts System-typed tokens; groups/users cannot be added to it");
             }
             if (parentIsApplicationsFolder) {
-                throw new SecurityAccessException(
-                        "The Applications folder only accepts Application-typed tokens");
+                throw new SecurityAccessException("The Applications folder only accepts Application-typed tokens");
             }
             if (parentIsPluginsFolder) {
-                throw new SecurityAccessException(
-                        "The Plugins folder only accepts Plugin-typed tokens");
+                throw new SecurityAccessException("The Plugins folder only accepts Plugin-typed tokens");
             }
         }
     }
@@ -596,17 +678,23 @@ public class SecurityTokenService
     // security insert API, so the canonical grant matrix can be resolved + written on one stateless unit.
     // =============================================================================================
 
-    private Uni<ISecurityToken<?, ?>> findFolderTokenStateless(Mutiny.StatelessSession session, String folderType,
-                                                               String name, ISystems<?, ?> system, UUID... identityToken) {
+    private Uni<ISecurityToken<?, ?>> findFolderTokenStateless(
+            Mutiny.StatelessSession session,
+            String folderType,
+            String name,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         var enterprise = system.getEnterprise();
         UUID systemId = system.getId();
         String cacheKey = folderType + "|" + name;
-        Map<String, ISecurityToken<?, ?>> byKey = FOLDER_TOKEN_CACHE.computeIfAbsent(systemId, k -> new java.util.concurrent.ConcurrentHashMap<>());
+        Map<String, ISecurityToken<?, ?>> byKey =
+                FOLDER_TOKEN_CACHE.computeIfAbsent(systemId, k -> new java.util.concurrent.ConcurrentHashMap<>());
         ISecurityToken<?, ?> cached = byKey.get(cacheKey);
         if (cached != null) {
             return Uni.createFrom().item((ISecurityToken<?, ?>) cached);
         }
-        Uni<ISecurityToken<?, ?>> resolved = new SecurityToken().builder(session)
+        Uni<ISecurityToken<?, ?>> resolved = new SecurityToken()
+                .builder(session)
                 .findFolder(folderType, system, identityToken)
                 .withName(name)
                 .inActiveRange()
@@ -618,12 +706,8 @@ public class SecurityTokenService
                 .selectColumn(SecurityToken_.description)
                 .get(Object[].class)
                 .map(row -> {
-                    SecurityToken prepped = new SecurityToken(
-                            (UUID) row[0],
-                            (String) row[1],
-                            (String) row[2],
-                            (String) row[3],
-                            null);
+                    SecurityToken prepped =
+                            new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
                     prepped.setEnterpriseID(enterprise);
                     prepped.setFake(false);
                     return (ISecurityToken<?, ?>) prepped;
@@ -636,56 +720,74 @@ public class SecurityTokenService
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getEveryoneGroup(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getEveryoneGroup(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         return findFolderTokenStateless(session, UserGroup.toString(), Everyone.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getEverywhereGroup(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getEverywhereGroup(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         return findFolderTokenStateless(session, UserGroup.toString(), Everywhere.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getGuestsFolder(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getGuestsFolder(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         return findFolderTokenStateless(session, UserGroup.toString(), Guests.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getRegisteredGuestsFolder(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getRegisteredGuestsFolder(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         return findFolderTokenStateless(session, UserGroup.toString(), Registered.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getVisitorsGuestsFolder(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getVisitorsGuestsFolder(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         return findFolderTokenStateless(session, UserGroup.toString(), Visitors.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getAdministratorsFolder(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
-        return findFolderTokenStateless(session, UserGroup.toString(), Administrators.toString(), system, identityToken);
+    public Uni<ISecurityToken<?, ?>> getAdministratorsFolder(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return findFolderTokenStateless(
+                session, UserGroup.toString(), Administrators.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getSystemsFolder(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
-        return findFolderTokenStateless(session, UserGroupSecurityTokenClassifications.System.toString(), System.toString(), system, identityToken);
+    public Uni<ISecurityToken<?, ?>> getSystemsFolder(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return findFolderTokenStateless(
+                session,
+                UserGroupSecurityTokenClassifications.System.toString(),
+                System.toString(),
+                system,
+                identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getPluginsFolder(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getPluginsFolder(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
         return findFolderTokenStateless(session, Plugin.toString(), Plugins.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getApplicationsFolder(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
-        return findFolderTokenStateless(session, Application.toString(), Applications.toString(), system, identityToken);
+    public Uni<ISecurityToken<?, ?>> getApplicationsFolder(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return findFolderTokenStateless(
+                session, Application.toString(), Applications.toString(), system, identityToken);
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getSecurityToken(Mutiny.StatelessSession session, UUID identifyingToken, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getSecurityToken(
+            Mutiny.StatelessSession session, UUID identifyingToken, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
         // Prepped stateless read (scalar projection into a lean detached SecurityToken) — mirrors the
         // stateless getSecurityTokenByName, keyed on the SecurityToken varchar identity.
-        return new SecurityToken().builder(session)
+        return new SecurityToken()
+                .builder(session)
                 .findBySecurityToken(identifyingToken.toString())
                 .withEnterprise(enterprise)
                 .inActiveRange()
@@ -697,7 +799,8 @@ public class SecurityTokenService
                 .get(Object[].class)
                 .map(row -> {
                     if (row == null) return null;
-                    SecurityToken prepped = new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
+                    SecurityToken prepped =
+                            new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
                     prepped.setEnterpriseID(enterprise);
                     prepped.setFake(false);
                     return prepped;
@@ -705,7 +808,12 @@ public class SecurityTokenService
     }
 
     @Override
-    public Uni<ISecurityToken<?, ?>> getSecurityToken(Mutiny.StatelessSession session, UUID identifyingToken, boolean overrideActiveFlag, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<ISecurityToken<?, ?>> getSecurityToken(
+            Mutiny.StatelessSession session,
+            UUID identifyingToken,
+            boolean overrideActiveFlag,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         SecurityTokenQueryBuilder builder = new SecurityToken().builder(session);
         var enterprise = system.getEnterprise();
         builder = builder.findBySecurityToken(identifyingToken.toString())
@@ -715,13 +823,10 @@ public class SecurityTokenService
             builder.inActiveRange();
         }
 
-        return builder
-                .get()
+        return builder.get()
                 .onFailure(NoResultException.class)
                 .recoverWithNull()
                 .onItem()
                 .transform(token -> (ISecurityToken<?, ?>) token);
     }
-
 }
-

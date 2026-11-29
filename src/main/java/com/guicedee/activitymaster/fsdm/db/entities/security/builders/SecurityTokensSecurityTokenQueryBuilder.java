@@ -11,20 +11,18 @@ import java.util.UUID;
 import static com.entityassist.enumerations.Operand.*;
 
 public class SecurityTokensSecurityTokenQueryBuilder
-		extends QueryBuilderSecurities<SecurityTokensSecurityTokenQueryBuilder, SecurityTokensSecurityToken, UUID>
-		implements IQueryBuilderEnterprise<SecurityTokensSecurityTokenQueryBuilder, SecurityTokensSecurityToken, UUID>,
-						   IQueryBuilderSCD<SecurityTokensSecurityTokenQueryBuilder,SecurityTokensSecurityToken, UUID>
-{
-	public SecurityTokensSecurityTokenQueryBuilder findBySecurityToken(SecurityToken fromToken, SecurityToken forToken)
-	{
-		where(SecurityTokensSecurityToken_.securityTokenID, Equals, fromToken);
-		where(SecurityTokensSecurityToken_.base, Equals, forToken);
-		return this;
-	}
-	
-	@Override
-	protected Attribute getMyAttribute()
-	{
-		return SecurityTokensSecurityToken_.base;
-	}
+        extends QueryBuilderSecurities<SecurityTokensSecurityTokenQueryBuilder, SecurityTokensSecurityToken, UUID>
+        implements IQueryBuilderEnterprise<SecurityTokensSecurityTokenQueryBuilder, SecurityTokensSecurityToken, UUID>,
+                IQueryBuilderSCD<SecurityTokensSecurityTokenQueryBuilder, SecurityTokensSecurityToken, UUID> {
+    public SecurityTokensSecurityTokenQueryBuilder findBySecurityToken(
+            SecurityToken fromToken, SecurityToken forToken) {
+        where(SecurityTokensSecurityToken_.securityTokenID, Equals, fromToken);
+        where(SecurityTokensSecurityToken_.base, Equals, forToken);
+        return this;
+    }
+
+    @Override
+    protected Attribute getMyAttribute() {
+        return SecurityTokensSecurityToken_.base;
+    }
 }

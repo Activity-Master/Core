@@ -55,95 +55,98 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@link WarehouseQuerySpec} / {@link WarehouseQueryFilter} model behaves as expected.</p>
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class FsdmGraphQLSchemaTest
-{
+public class FsdmGraphQLSchemaTest {
     private static final Set<String> EXPECTED_QUERIES = Set.of(
-            "involvedParties", "arrangements", "events", "products",
-            "resourceItems", "classifications", "rules");
+            "involvedParties", "arrangements", "events", "products", "resourceItems", "classifications", "rules");
 
-    private GraphQLSchema buildSchema()
-    {
+    private GraphQLSchema buildSchema() {
         FsdmGraphQLSchemaProvider provider = new FsdmGraphQLSchemaProvider();
         TypeDefinitionRegistry registry = provider.getTypeDefinitions();
-        RuntimeWiring wiring = provider.configureWiring(RuntimeWiring.newRuntimeWiring()).build();
+        RuntimeWiring wiring =
+                provider.configureWiring(RuntimeWiring.newRuntimeWiring()).build();
         return new SchemaGenerator().makeExecutableSchema(registry, wiring);
     }
 
     @Test
-    public void providerRegisteredViaServiceLoader()
-    {
-        boolean found = ServiceLoader.load(IGraphQLSchemaProvider.class)
-                .stream()
+    public void providerRegisteredViaServiceLoader() {
+        boolean found = ServiceLoader.load(IGraphQLSchemaProvider.class).stream()
                 .anyMatch(p -> p.type().equals(FsdmGraphQLSchemaProvider.class));
         assertTrue(found, "FsdmGraphQLSchemaProvider should be registered as an IGraphQLSchemaProvider service");
     }
 
     @Test
-    public void schemaAssemblesWithAllSevenDomains()
-    {
+    public void schemaAssemblesWithAllSevenDomains() {
         GraphQLSchema schema = buildSchema();
         GraphQLObjectType query = schema.getQueryType();
         assertNotNull(query, "Query type should be present");
 
-        Set<String> fields = query.getFieldDefinitions()
-                .stream()
+        Set<String> fields = query.getFieldDefinitions().stream()
                 .map(GraphQLFieldDefinition::getName)
                 .collect(Collectors.toSet());
         assertEquals(EXPECTED_QUERIES, fields, "All seven FSDM domains should be exposed as queries");
 
-        for (String name : EXPECTED_QUERIES)
-        {
+        for (String name : EXPECTED_QUERIES) {
             GraphQLFieldDefinition field = query.getFieldDefinition(name);
             assertNotNull(field, "Query field should exist: " + name);
-            assertEquals("[JSON!]!", GraphQLTypeUtil.simplePrint(field.getType()),
+            assertEquals(
+                    "[JSON!]!",
+                    GraphQLTypeUtil.simplePrint(field.getType()),
                     "Domain query '" + name + "' should return a non-null list of non-null JSON rows");
             assertNotNull(field.getArgument("query"), "Domain query '" + name + "' should accept a 'query' argument");
         }
     }
 
     @Test
-    public void filterOperandEnumMatchesEntityAssist()
-    {
+    public void filterOperandEnumMatchesEntityAssist() {
         GraphQLSchema schema = buildSchema();
         GraphQLEnumType operand = (GraphQLEnumType) schema.getType("FilterOperand");
         assertNotNull(operand, "FilterOperand enum should be present");
 
-        Set<String> sdlValues = operand.getValues()
-                .stream()
+        Set<String> sdlValues = operand.getValues().stream()
                 .map(GraphQLEnumValueDefinition::getName)
                 .collect(Collectors.toSet());
-        Set<String> entityAssistValues = java.util.Arrays.stream(Operand.values())
-                .map(Enum::name)
-                .collect(Collectors.toSet());
-        assertEquals(entityAssistValues, sdlValues,
+        Set<String> entityAssistValues =
+                java.util.Arrays.stream(Operand.values()).map(Enum::name).collect(Collectors.toSet());
+        assertEquals(
+                entityAssistValues,
+                sdlValues,
                 "GraphQL FilterOperand should mirror the EntityAssist Operand enum exactly");
     }
 
     @Test
-    public void queryInputExposesExpectedFields()
-    {
+    public void queryInputExposesExpectedFields() {
         GraphQLSchema schema = buildSchema();
         GraphQLInputObjectType input = (GraphQLInputObjectType) schema.getType("QueryInput");
         assertNotNull(input, "QueryInput type should be present");
 
-        Set<String> fields = input.getFieldDefinitions()
-                .stream()
+        Set<String> fields = input.getFieldDefinitions().stream()
                 .map(GraphQLInputObjectField::getName)
                 .collect(Collectors.toSet());
-        assertTrue(fields.containsAll(Set.of(
-                        "enterprise", "system", "filters", "orderBy", "descending",
-                        "first", "max", "activeOnly", "inDateRange")),
+        assertTrue(
+                fields.containsAll(Set.of(
+                        "enterprise",
+                        "system",
+                        "filters",
+                        "orderBy",
+                        "descending",
+                        "first",
+                        "max",
+                        "activeOnly",
+                        "inDateRange")),
                 "QueryInput should expose the full dynamic query surface, but was: " + fields);
-        assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getField("enterprise").getType()),
+        assertEquals(
+                "String!",
+                GraphQLTypeUtil.simplePrint(input.getField("enterprise").getType()),
                 "enterprise is a required security scope");
-        assertEquals("String!", GraphQLTypeUtil.simplePrint(input.getField("system").getType()),
+        assertEquals(
+                "String!",
+                GraphQLTypeUtil.simplePrint(input.getField("system").getType()),
                 "system is a required security scope");
     }
 
     @Test
     @SuppressWarnings({"rawtypes", "deprecation"})
-    public void jsonScalarCoercesLiteralsAndPassesThroughResults()
-    {
+    public void jsonScalarCoercesLiteralsAndPassesThroughResults() {
         Coercing coercing = WarehouseJsonScalar.create().getCoercing();
 
         // serialize() is a pass-through of the already-shaped data fetcher result
@@ -162,14 +165,16 @@ public class FsdmGraphQLSchemaTest
         assertEquals(List.of("a", "b"), coercing.parseLiteral(array));
 
         ObjectValue object = ObjectValue.newObjectValue()
-                .objectField(ObjectField.newObjectField().name("k").value(new StringValue("v")).build())
+                .objectField(ObjectField.newObjectField()
+                        .name("k")
+                        .value(new StringValue("v"))
+                        .build())
                 .build();
         assertEquals(Map.of("k", "v"), coercing.parseLiteral(object));
     }
 
     @Test
-    public void entitySerializerFlattensOnlyScalarColumns()
-    {
+    public void entitySerializerFlattensOnlyScalarColumns() {
         UUID ref = UUID.fromString("00000000-0000-0000-0000-0000000000aa");
         OffsetDateTime when = OffsetDateTime.of(2026, 1, 2, 3, 4, 5, 0, ZoneOffset.UTC);
 
@@ -204,8 +209,7 @@ public class FsdmGraphQLSchemaTest
     }
 
     @Test
-    public void querySpecAndFilterDefaultsAndChaining()
-    {
+    public void querySpecAndFilterDefaultsAndChaining() {
         WarehouseQuerySpec spec = new WarehouseQuerySpec();
         // sensible secure defaults
         assertTrue(spec.isActiveOnly(), "activeOnly should default to true");
@@ -237,14 +241,12 @@ public class FsdmGraphQLSchemaTest
     }
 
     /** Base type to exercise the serializer's superclass walk. */
-    public static class SampleBase
-    {
+    public static class SampleBase {
         public String code;
     }
 
     /** A stand-in entity carrying a mix of scalar and non-scalar columns. */
-    public static class SampleEntity extends SampleBase
-    {
+    public static class SampleEntity extends SampleBase {
         public String name;
         public int order;
         public Boolean active;
@@ -255,4 +257,3 @@ public class FsdmGraphQLSchemaTest
         public String empty;
     }
 }
-

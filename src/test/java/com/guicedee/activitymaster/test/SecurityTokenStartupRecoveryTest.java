@@ -38,22 +38,29 @@ class SecurityTokenStartupRecoveryTest {
         context = mockStatic(IGuiceContext.class);
         context.when(() -> IGuiceContext.get(CallScoper.class)).thenReturn(mock(CallScoper.class));
         Guice.createInjector(new AbstractModule() {
-            @Override protected void configure() {
-                bind(new TypeLiteral<ISystemsService<?>>() {}).toInstance(systems);
-                bind(new TypeLiteral<IEnterpriseService<?>>() {}).toInstance(mock(IEnterpriseService.class));
-                bind(new TypeLiteral<IClassificationService<?>>() {}).toInstance(mock(IClassificationService.class));
-                bind(new TypeLiteral<ISecurityTokenService<?>>() {}).toInstance(mock(ISecurityTokenService.class));
-                bind(Mutiny.SessionFactory.class).toInstance(mock(Mutiny.SessionFactory.class));
-            }
-        }).injectMembers(startup);
+                    @Override
+                    protected void configure() {
+                        bind(new TypeLiteral<ISystemsService<?>>() {}).toInstance(systems);
+                        bind(new TypeLiteral<IEnterpriseService<?>>() {}).toInstance(mock(IEnterpriseService.class));
+                        bind(new TypeLiteral<IClassificationService<?>>() {})
+                                .toInstance(mock(IClassificationService.class));
+                        bind(new TypeLiteral<ISecurityTokenService<?>>() {})
+                                .toInstance(mock(ISecurityTokenService.class));
+                        bind(Mutiny.SessionFactory.class).toInstance(mock(Mutiny.SessionFactory.class));
+                    }
+                })
+                .injectMembers(startup);
         when(enterprise.getName()).thenReturn("StartupRecoveryFixture");
         when(system.getName()).thenReturn(ISecurityTokenService.SecurityTokenSystemName);
-        doReturn(Uni.createFrom().item(system)).when(systems).findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
+        doReturn(Uni.createFrom().item(system))
+                .when(systems)
+                .findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
         doReturn(Uni.createFrom().item(UUID.randomUUID())).when(systems).getSecurityIdentityToken(session, system);
         doReturn(Uni.createFrom().item(system)).when(startup).registerSystem(session, enterprise);
     }
 
-    @AfterEach void closeContext() {
+    @AfterEach
+    void closeContext() {
         context.close();
     }
 
@@ -61,73 +68,96 @@ class SecurityTokenStartupRecoveryTest {
         startup.postStartup(session, enterprise).await().atMost(Duration.ofSeconds(2));
     }
 
-    @Test void healthyStartupDoesNotRepair() {
+    @Test
+    void healthyStartupDoesNotRepair() {
         start();
         verify(startup, never()).registerSystem(any(), any());
         verify(systems).getSecurityIdentityToken(session, system);
     }
 
-    @Test void missingSystemIsRegisteredAndIdentityVerified() {
+    @Test
+    void missingSystemIsRegisteredAndIdentityVerified() {
         doReturn(Uni.createFrom().failure(new NoResultException("missing system")))
-                .when(systems).findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
+                .when(systems)
+                .findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
         start();
         var order = inOrder(startup, systems);
         order.verify(startup).registerSystem(session, enterprise);
         order.verify(systems).getSecurityIdentityToken(session, system);
     }
 
-    @Test void missingIdentityIsRepairedAndReadBack() {
-        doReturn(Uni.createFrom().failure(new NoResultException("missing identity")), Uni.createFrom().item(UUID.randomUUID()))
-                .when(systems).getSecurityIdentityToken(session, system);
+    @Test
+    void missingIdentityIsRepairedAndReadBack() {
+        doReturn(
+                        Uni.createFrom().failure(new NoResultException("missing identity")),
+                        Uni.createFrom().item(UUID.randomUUID()))
+                .when(systems)
+                .getSecurityIdentityToken(session, system);
         start();
         verify(startup).registerSystem(session, enterprise);
         verify(systems, times(2)).getSecurityIdentityToken(session, system);
     }
 
-    @Test void nullSystemIsRecovered() {
-        doReturn(Uni.createFrom().nullItem()).when(systems).findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
+    @Test
+    void nullSystemIsRecovered() {
+        doReturn(Uni.createFrom().nullItem())
+                .when(systems)
+                .findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
         start();
         verify(startup).registerSystem(session, enterprise);
     }
 
-    @Test void nullIdentityIsRecovered() {
+    @Test
+    void nullIdentityIsRecovered() {
         doReturn(Uni.createFrom().nullItem(), Uni.createFrom().item(UUID.randomUUID()))
-                .when(systems).getSecurityIdentityToken(session, system);
+                .when(systems)
+                .getSecurityIdentityToken(session, system);
         start();
         verify(startup).registerSystem(session, enterprise);
     }
 
-    @Test void databaseFailureDoesNotTriggerRegistration() {
+    @Test
+    void databaseFailureDoesNotTriggerRegistration() {
         var failure = new IllegalStateException("database unavailable");
-        doReturn(Uni.createFrom().failure(failure)).when(systems).findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
+        doReturn(Uni.createFrom().failure(failure))
+                .when(systems)
+                .findSystem(session, enterprise, ISecurityTokenService.SecurityTokenSystemName);
         assertSame(failure, assertThrows(IllegalStateException.class, this::start));
         verify(startup, never()).registerSystem(any(), any());
     }
 
-    @Test void ambiguousIdentityDoesNotTriggerRegistration() {
+    @Test
+    void ambiguousIdentityDoesNotTriggerRegistration() {
         var failure = new NonUniqueResultException("duplicate identity");
         doReturn(Uni.createFrom().failure(failure)).when(systems).getSecurityIdentityToken(session, system);
         assertSame(failure, assertThrows(NonUniqueResultException.class, this::start));
         verify(startup, never()).registerSystem(any(), any());
     }
 
-    @Test void repairFailurePropagates() {
+    @Test
+    void repairFailurePropagates() {
         var failure = new IllegalStateException("registration failed");
-        doReturn(Uni.createFrom().failure(new NoResultException())).when(systems).getSecurityIdentityToken(session, system);
+        doReturn(Uni.createFrom().failure(new NoResultException()))
+                .when(systems)
+                .getSecurityIdentityToken(session, system);
         doReturn(Uni.createFrom().failure(failure)).when(startup).registerSystem(session, enterprise);
         assertSame(failure, assertThrows(IllegalStateException.class, this::start));
         verify(startup).registerSystem(session, enterprise);
         verify(systems).getSecurityIdentityToken(session, system);
     }
 
-    @Test void stillMissingIdentityFailsAfterOneRepair() {
-        doReturn(Uni.createFrom().failure(new NoResultException())).when(systems).getSecurityIdentityToken(session, system);
+    @Test
+    void stillMissingIdentityFailsAfterOneRepair() {
+        doReturn(Uni.createFrom().failure(new NoResultException()))
+                .when(systems)
+                .getSecurityIdentityToken(session, system);
         assertThrows(NoResultException.class, this::start);
         verify(startup).registerSystem(session, enterprise);
         verify(systems, times(2)).getSecurityIdentityToken(session, system);
     }
 
-    @Test void stillNullIdentityFailsAfterOneRepair() {
+    @Test
+    void stillNullIdentityFailsAfterOneRepair() {
         doReturn(Uni.createFrom().nullItem()).when(systems).getSecurityIdentityToken(session, system);
         assertThrows(NoResultException.class, this::start);
         verify(startup).registerSystem(session, enterprise);

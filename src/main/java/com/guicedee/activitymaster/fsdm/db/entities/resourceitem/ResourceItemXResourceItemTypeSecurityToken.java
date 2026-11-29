@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.resourceitem;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -22,62 +21,54 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Resource", name = "ResourceItemXResourceItemTypeSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResourceItemXResourceItemTypeSecurityToken
-        extends WarehouseSecurityTable<ResourceItemXResourceItemTypeSecurityToken, ResourceItemXResourceItemTypeSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                ResourceItemXResourceItemTypeSecurityToken,
+                ResourceItemXResourceItemTypeSecurityTokenQueryBuilder,
+                UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ResourceItemXResourceItemTypeSecurityTokenID")
-
+    @Column(nullable = false, name = "ResourceItemXResourceItemTypeSecurityTokenID")
     private java.util.UUID id;
-    @JoinColumn(name = "ResourceItemXResourceItemTypeID",
+
+    @JoinColumn(
+            name = "ResourceItemXResourceItemTypeID",
             referencedColumnName = "ResourceItemXResourceItemTypeID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ResourceItemXResourceItemType base;
 
-    public String toString()
-    {
+    public String toString() {
         return "ResourceItemXResourceItemTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public ResourceItemXResourceItemType getBase()
-    {
+    public ResourceItemXResourceItemType getBase() {
         return this.base;
     }
 
-    public ResourceItemXResourceItemTypeSecurityToken setBase(ResourceItemXResourceItemType base)
-    {
+    public ResourceItemXResourceItemTypeSecurityToken setBase(ResourceItemXResourceItemType base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof ResourceItemXResourceItemTypeSecurityToken))
-        {
+        if (!(o instanceof ResourceItemXResourceItemTypeSecurityToken)) {
             return false;
         }
         final ResourceItemXResourceItemTypeSecurityToken other = (ResourceItemXResourceItemTypeSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -85,13 +76,11 @@ public class ResourceItemXResourceItemTypeSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof ResourceItemXResourceItemTypeSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

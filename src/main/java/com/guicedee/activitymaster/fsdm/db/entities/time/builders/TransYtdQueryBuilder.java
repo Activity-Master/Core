@@ -4,8 +4,4 @@ import com.guicedee.activitymaster.fsdm.db.abstraction.builders.DefaultTimeQuery
 import com.guicedee.activitymaster.fsdm.db.entities.time.TransYtd;
 import com.guicedee.activitymaster.fsdm.db.entities.time.TransYtdPK;
 
-public class TransYtdQueryBuilder
-		extends DefaultTimeQueryBuilder<TransYtdQueryBuilder, TransYtd, TransYtdPK>
-{
-
-}
+public class TransYtdQueryBuilder extends DefaultTimeQueryBuilder<TransYtdQueryBuilder, TransYtd, TransYtdPK> {}

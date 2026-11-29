@@ -10,12 +10,11 @@ import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemDat
 import java.util.UUID;
 
 public class ResourceItemDataQueryBuilder
-		extends QueryBuilderSCD<ResourceItemDataQueryBuilder, ResourceItemData, UUID,ResourceItemDataSecurityTokenQueryBuilder>
-		implements IResourceDataQueryBuilder<ResourceItemDataQueryBuilder, ResourceItemData>
-{
-	public ResourceItemDataQueryBuilder withResource(ResourceItem resourceItem)
-	{
-		where(ResourceItemData_.resource, Operand.Equals, resourceItem);
-		return this;
-	}
+        extends QueryBuilderSCD<
+                ResourceItemDataQueryBuilder, ResourceItemData, UUID, ResourceItemDataSecurityTokenQueryBuilder>
+        implements IResourceDataQueryBuilder<ResourceItemDataQueryBuilder, ResourceItemData> {
+    public ResourceItemDataQueryBuilder withResource(ResourceItem resourceItem) {
+        where(ResourceItemData_.resource, Operand.Equals, resourceItem);
+        return this;
+    }
 }

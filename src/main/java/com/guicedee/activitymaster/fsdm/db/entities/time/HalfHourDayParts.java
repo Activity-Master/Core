@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.time;
 
 import com.entityassist.BaseEntity;
@@ -13,77 +12,68 @@ import java.io.Serializable;
  * @author GedMarc
  */
 @Entity
-@Table(name = "HalfHourDayParts",
-       schema = "Time",
-       uniqueConstraints = {
-		       @UniqueConstraint(columnNames = {"HourID", "MinuteID"})})
+@Table(
+        name = "HalfHourDayParts",
+        schema = "Time",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"HourID", "MinuteID"})})
 @XmlRootElement
-public class HalfHourDayParts
-		extends BaseEntity<HalfHourDayParts, HalfHourDayPartsQueryBuilder, Integer> implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	@Basic(optional = false)
-	@Column(nullable = false,
-	        name = "halfHourDayPartID")
-	private Integer id;
-	@JoinColumn(name = "DayPartID",
-	            referencedColumnName = "DayPartID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	private DayParts dayPartID;
-	@Basic(optional = false)
-	@Column(nullable = false)
-	private Integer hourID;
-	@Basic(optional = false)
-	@Column(nullable = false)
-	private Integer minuteID;
-	
-	@Override
-	public Integer getId()
-	{
-		return id;
-	}
-	
-	@Override
-	public HalfHourDayParts setId(Integer id)
-	{
-		this.id = id;
-		return this;
-	}
-	
-	public DayParts getDayPartID()
-	{
-		return dayPartID;
-	}
-	
-	public HalfHourDayParts setDayPartID(DayParts dayPartID)
-	{
-		this.dayPartID = dayPartID;
-		return this;
-	}
-	
-	public Integer getHourID()
-	{
-		return hourID;
-	}
-	
-	public HalfHourDayParts setHourID(Integer hourID)
-	{
-		this.hourID = hourID;
-		return this;
-	}
-	
-	public Integer getMinuteID()
-	{
-		return minuteID;
-	}
-	
-	public HalfHourDayParts setMinuteID(Integer minuteID)
-	{
-		this.minuteID = minuteID;
-		return this;
-	}
+public class HalfHourDayParts extends BaseEntity<HalfHourDayParts, HalfHourDayPartsQueryBuilder, Integer>
+        implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @Basic(optional = false)
+    @Column(nullable = false, name = "halfHourDayPartID")
+    private Integer id;
+
+    @JoinColumn(name = "DayPartID", referencedColumnName = "DayPartID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private DayParts dayPartID;
+
+    @Basic(optional = false)
+    @Column(nullable = false)
+    private Integer hourID;
+
+    @Basic(optional = false)
+    @Column(nullable = false)
+    private Integer minuteID;
+
+    @Override
+    public Integer getId() {
+        return id;
+    }
+
+    @Override
+    public HalfHourDayParts setId(Integer id) {
+        this.id = id;
+        return this;
+    }
+
+    public DayParts getDayPartID() {
+        return dayPartID;
+    }
+
+    public HalfHourDayParts setDayPartID(DayParts dayPartID) {
+        this.dayPartID = dayPartID;
+        return this;
+    }
+
+    public Integer getHourID() {
+        return hourID;
+    }
+
+    public HalfHourDayParts setHourID(Integer hourID) {
+        this.hourID = hourID;
+        return this;
+    }
+
+    public Integer getMinuteID() {
+        return minuteID;
+    }
+
+    public HalfHourDayParts setMinuteID(Integer minuteID) {
+        this.minuteID = minuteID;
+        return this;
+    }
 }

@@ -66,18 +66,24 @@ public class TestActivityMasterSecurityMembershipPolicy {
         // Provision the enterprise on the stateless pipeline (no bridge). createNewEnterprise creates the
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the canonical security groups/folders + admin. Idempotent: create only when absent.
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for Membership Policy Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     /** Resolved context for a single link attempt. */
@@ -88,8 +94,8 @@ public class TestActivityMasterSecurityMembershipPolicy {
         ISecurityToken<?, ?> everyone;
         IClassification<?, ?> userGroupClass;
         IClassification<?, ?> systemClass;
-        ISecurityToken<?, ?> childGroup;   // a fresh UserGroup-typed token
-        ISecurityToken<?, ?> childSystem;  // a fresh System-typed token
+        ISecurityToken<?, ?> childGroup; // a fresh UserGroup-typed token
+        ISecurityToken<?, ?> childSystem; // a fresh System-typed token
     }
 
     private Uni<Ctx> resolveCtx(Mutiny.StatelessSession session, String runId) {
@@ -111,35 +117,49 @@ public class TestActivityMasterSecurityMembershipPolicy {
                         .invoke(c -> ctx.userGroupClass = (IClassification<?, ?>) c))
                 .chain(() -> cs.find(session, UserGroupSecurityTokenClassifications.System, ctx.system)
                         .invoke(c -> ctx.systemClass = (IClassification<?, ?>) c))
-                .chain(() -> sec.create(session, SecurityTokenClassifications.UserGroup.toString(),
-                                "PolicyGroup_" + runId, "test membership group", ctx.system)
+                .chain(() -> sec.create(
+                                session,
+                                SecurityTokenClassifications.UserGroup.toString(),
+                                "PolicyGroup_" + runId,
+                                "test membership group",
+                                ctx.system)
                         .invoke(t -> ctx.childGroup = t))
-                .chain(() -> sec.create(session, UserGroupSecurityTokenClassifications.System.toString(),
-                                "PolicySystem_" + runId, "test system token", ctx.system)
+                .chain(() -> sec.create(
+                                session,
+                                UserGroupSecurityTokenClassifications.System.toString(),
+                                "PolicySystem_" + runId,
+                                "test system token",
+                                ctx.system)
                         .invoke(t -> ctx.childSystem = t))
                 .replaceWith(ctx);
     }
 
     /** Reactively runs the given link and emits {@code true} when the membership policy rejects it. */
-    private Uni<Boolean> linkRejected(Mutiny.StatelessSession session, ISecurityTokenService<?> sec,
-                                      ISecurityToken<?, ?> parent, ISecurityToken<?, ?> child, IClassification<?, ?> cls) {
+    private Uni<Boolean> linkRejected(
+            Mutiny.StatelessSession session,
+            ISecurityTokenService<?> sec,
+            ISecurityToken<?, ?> parent,
+            ISecurityToken<?, ?> child,
+            IClassification<?, ?> cls) {
         return sec.link(session, parent, child, cls)
                 .replaceWith(Boolean.FALSE)
-                .onFailure(SecurityAccessException.class).recoverWithItem(Boolean.TRUE);
+                .onFailure(SecurityAccessException.class)
+                .recoverWithItem(Boolean.TRUE);
     }
 
     @Test
     @Order(1)
     public void testGroupCanAddGroupsAndUsers() {
         final String runId = Long.toHexString(System.nanoTime());
-        Boolean ok = sessionFactory.withStatelessTransaction(session ->
-                resolveCtx(session, runId).chain(ctx -> {
+        Boolean ok = sessionFactory
+                .withStatelessTransaction(session -> resolveCtx(session, runId).chain(ctx -> {
                     ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
                     // group -> group with the UserGroup type is permitted
                     return sec.link(session, ctx.everyone, ctx.childGroup, ctx.userGroupClass)
                             .replaceWith(Boolean.TRUE);
-                })
-        ).await().atMost(Duration.ofMinutes(2));
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertTrue(ok, "A generic group must accept further group/user members");
     }
 
@@ -147,25 +167,28 @@ public class TestActivityMasterSecurityMembershipPolicy {
     @Order(2)
     public void testSystemsFolderRejectsNonSystemTokens() {
         final String runId = Long.toHexString(System.nanoTime());
-        Boolean rejected = sessionFactory.withStatelessTransaction(session ->
-                resolveCtx(session, runId).chain(ctx -> {
+        Boolean rejected = sessionFactory
+                .withStatelessTransaction(session -> resolveCtx(session, runId).chain(ctx -> {
                     ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
                     return linkRejected(session, sec, ctx.systemsFolder, ctx.childGroup, ctx.userGroupClass);
-                })
-        ).await().atMost(Duration.ofMinutes(2));
-        assertTrue(rejected, "The Systems folder must reject a group/user token (groups add everywhere except systems)");
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
+        assertTrue(
+                rejected, "The Systems folder must reject a group/user token (groups add everywhere except systems)");
     }
 
     @Test
     @Order(3)
     public void testApplicationsFolderRejectsNonApplicationTokens() {
         final String runId = Long.toHexString(System.nanoTime());
-        Boolean rejected = sessionFactory.withStatelessTransaction(session ->
-                resolveCtx(session, runId).chain(ctx -> {
+        Boolean rejected = sessionFactory
+                .withStatelessTransaction(session -> resolveCtx(session, runId).chain(ctx -> {
                     ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
                     return linkRejected(session, sec, ctx.applicationsFolder, ctx.childGroup, ctx.userGroupClass);
-                })
-        ).await().atMost(Duration.ofMinutes(2));
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertTrue(rejected, "The Applications folder must reject non-Application (group/user) tokens");
     }
 
@@ -173,13 +196,14 @@ public class TestActivityMasterSecurityMembershipPolicy {
     @Order(4)
     public void testSystemsFolderAcceptsSystemTokens() {
         final String runId = Long.toHexString(System.nanoTime());
-        Boolean ok = sessionFactory.withStatelessTransaction(session ->
-                resolveCtx(session, runId).chain(ctx -> {
+        Boolean ok = sessionFactory
+                .withStatelessTransaction(session -> resolveCtx(session, runId).chain(ctx -> {
                     ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
                     return sec.link(session, ctx.systemsFolder, ctx.childSystem, ctx.systemClass)
                             .replaceWith(Boolean.TRUE);
-                })
-        ).await().atMost(Duration.ofMinutes(2));
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
         assertTrue(ok, "The Systems folder must accept a System-typed token");
     }
 
@@ -187,14 +211,15 @@ public class TestActivityMasterSecurityMembershipPolicy {
     @Order(5)
     public void testSystemTokenRejectedUnderGenericGroup() {
         final String runId = Long.toHexString(System.nanoTime());
-        Boolean rejected = sessionFactory.withStatelessTransaction(session ->
-                resolveCtx(session, runId).chain(ctx -> {
+        Boolean rejected = sessionFactory
+                .withStatelessTransaction(session -> resolveCtx(session, runId).chain(ctx -> {
                     ISecurityTokenService<?> sec = IGuiceContext.get(ISecurityTokenService.class);
                     return linkRejected(session, sec, ctx.everyone, ctx.childSystem, ctx.systemClass);
-                })
-        ).await().atMost(Duration.ofMinutes(2));
-        assertTrue(rejected, "A System-typed token may only be parented under the Systems folder (or root), not a generic group");
+                }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
+        assertTrue(
+                rejected,
+                "A System-typed token may only be parented under the Systems folder (or root), not a generic group");
     }
 }
-
-

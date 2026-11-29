@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.security.builders;
 
 import com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise;
@@ -21,20 +20,17 @@ import static com.entityassist.enumerations.Operand.*;
  */
 public class SecurityTokenQueryBuilder
         extends QueryBuilderSCD<SecurityTokenQueryBuilder, SecurityToken, UUID, SecurityTokensSecurityTokenQueryBuilder>
-        implements ISecurityTokenQueryBuilder<SecurityTokenQueryBuilder, SecurityToken>
-{
-    public SecurityTokenQueryBuilder findFolder(String securityTokenClassification, ISystems<?, ?> system, java.util.UUID... identityToken)
-    {
+        implements ISecurityTokenQueryBuilder<SecurityTokenQueryBuilder, SecurityToken> {
+    public SecurityTokenQueryBuilder findFolder(
+            String securityTokenClassification, ISystems<?, ?> system, java.util.UUID... identityToken) {
         SecurityTokenXSecurityToken hierarchySystem = new SecurityTokenXSecurityToken();
-        SecurityTokenXSecurityTokenQueryBuilder hierarchyBuilder = 
-                isStateless() ?
-                hierarchySystem.builder(getEntityManagerStateless()) :
-                hierarchySystem.builder(getEntityManager());
+        SecurityTokenXSecurityTokenQueryBuilder hierarchyBuilder = isStateless()
+                ? hierarchySystem.builder(getEntityManagerStateless())
+                : hierarchySystem.builder(getEntityManager());
         hierarchyBuilder.withClassification(securityTokenClassification, system);
         inActiveRange();
         hierarchyBuilder.inDateRange();
-        if (getEntity().getSecurityToken() != null)
-        {
+        if (getEntity().getSecurityToken() != null) {
             hierarchyBuilder.withValue(getEntity().getSecurityToken());
         }
 
@@ -42,9 +38,8 @@ public class SecurityTokenQueryBuilder
         return this;
     }
 
-    //@Override
-    public Attribute findSecuritiesAttribute()
-    {
+    // @Override
+    public Attribute findSecuritiesAttribute() {
         return getAttribute("securityTokenAccessList");
     }
 
@@ -55,42 +50,34 @@ public class SecurityTokenQueryBuilder
      * @param name
      * @return
      */
-    public Uni<SecurityToken> getIdentity(Systems system, UUID name)
-    {
-        return withName(name.toString()).inActiveRange()
-                .inDateRange()
-                .get();
+    public Uni<SecurityToken> getIdentity(Systems system, UUID name) {
+        return withName(name.toString()).inActiveRange().inDateRange().get();
     }
 
-    public SecurityTokenQueryBuilder findBySecurityToken(String identityToken, IEnterprise<?, ?> enterprise)
-    {
+    public SecurityTokenQueryBuilder findBySecurityToken(String identityToken, IEnterprise<?, ?> enterprise) {
         where(getAttribute("securityToken"), Equals, identityToken);
         return this;
     }
 
-    public SecurityTokenQueryBuilder findBySecurityTokenActive(String identityToken, IEnterprise<?, ?> enterprise)
-    {
+    public SecurityTokenQueryBuilder findBySecurityTokenActive(String identityToken, IEnterprise<?, ?> enterprise) {
         where(getAttribute("securityToken"), Equals, identityToken);
         inActiveRange();
         inDateRange();
         return this;
     }
 
-    public SecurityTokenQueryBuilder findBySecurityToken(String identityToken)
-    {
+    public SecurityTokenQueryBuilder findBySecurityToken(String identityToken) {
         where(getAttribute("securityToken"), InList, identityToken);
         return this;
     }
 
-    public SecurityTokenQueryBuilder findBySecurityTokenActive(String identityToken)
-    {
+    public SecurityTokenQueryBuilder findBySecurityTokenActive(String identityToken) {
         where(getAttribute("securityToken"), InList, identityToken);
         inDateRange();
         return this;
     }
 
-    public SecurityTokenQueryBuilder findBySecurityTokenVisibleRange(String identityToken)
-    {
+    public SecurityTokenQueryBuilder findBySecurityTokenVisibleRange(String identityToken) {
         where(getAttribute("securityToken"), InList, identityToken);
         inDateRange();
         return this;

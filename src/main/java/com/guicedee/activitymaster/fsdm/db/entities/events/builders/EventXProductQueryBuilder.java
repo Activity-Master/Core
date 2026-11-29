@@ -8,18 +8,20 @@ import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.UUID;
 
 public class EventXProductQueryBuilder
-		extends QueryBuilderRelationshipClassification<Event, Product, EventXProductQueryBuilder,
-		EventXProduct, UUID,EventXProductSecurityTokenQueryBuilder>
-{
-	@Override
-	public SingularAttribute<EventXProduct, Event> getPrimaryAttribute()
-	{
-		return EventXProduct_.eventID;
-	}
-	
-	@Override
-	public SingularAttribute<EventXProduct, Product> getSecondaryAttribute()
-	{
-		return EventXProduct_.productID;
-	}
+        extends QueryBuilderRelationshipClassification<
+                Event,
+                Product,
+                EventXProductQueryBuilder,
+                EventXProduct,
+                UUID,
+                EventXProductSecurityTokenQueryBuilder> {
+    @Override
+    public SingularAttribute<EventXProduct, Event> getPrimaryAttribute() {
+        return EventXProduct_.eventID;
+    }
+
+    @Override
+    public SingularAttribute<EventXProduct, Product> getSecondaryAttribute() {
+        return EventXProduct_.productID;
+    }
 }

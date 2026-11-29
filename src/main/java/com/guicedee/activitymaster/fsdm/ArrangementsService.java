@@ -29,7 +29,6 @@ package com.guicedee.activitymaster.fsdm;
  * <p>
  * See ReactivityMigrationGuide.md for more details on these rules.
  */
-
 import com.entityassist.enumerations.OrderByType;
 import com.entityassist.querybuilder.builders.JoinExpression;
 import com.google.common.base.Strings;
@@ -61,7 +60,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.extern.log4j.Log4j2;
 import org.hibernate.reactive.mutiny.Mutiny;
 
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -81,18 +79,23 @@ import static com.guicedee.activitymaster.fsdm.client.services.classifications.D
 @SuppressWarnings({"rawtypes", "unchecked"})
 @Log4j2
 @Singleton
-public class ArrangementsService
-        implements IArrangementsService<ArrangementsService> {
+public class ArrangementsService implements IArrangementsService<ArrangementsService> {
     // Local cache: key = enterpriseId + '|' + systemId + '|' + arrangementTypeName → ArrangementType UUID
-    private final java.util.Map<String, java.util.UUID> arrangementTypeKeyToId = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, java.util.UUID> arrangementTypeKeyToId =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     // Stateless detached-prepped reference-type cache (arrangement type), keyed by enterpriseId → name.
     // Safe: detached scalar projection, stable install-time reference types; only cached on a real hit.
-    private static final java.util.Map<UUID, java.util.Map<String, IArrangementType<?, ?>>> STATELESS_ARRANGEMENT_TYPE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, java.util.Map<String, IArrangementType<?, ?>>>
+            STATELESS_ARRANGEMENT_TYPE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     // UUID-based lookup to leverage Hibernate 2nd-level cache
-    public io.smallrye.mutiny.Uni<com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.arrangements.IArrangementType<?, ?>> getArrangementTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
-        return (io.smallrye.mutiny.Uni) session.get(com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType.class, id);
+    public io.smallrye.mutiny.Uni<
+                    com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.arrangements.IArrangementType<
+                            ?, ?>>
+            getArrangementTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
+        return (io.smallrye.mutiny.Uni)
+                session.get(com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType.class, id);
     }
 
     @Inject
@@ -110,9 +113,9 @@ public class ArrangementsService
         return new Arrangement();
     }
 
-
     private Uni<IArrangement<?, ?>> createWithSecurity(
-            Mutiny.StatelessSession session, String type,
+            Mutiny.StatelessSession session,
+            String type,
             UUID key,
             String arrangementTypeClassification,
             String arrangementTypeValue,
@@ -122,36 +125,44 @@ public class ArrangementsService
         var finalKey = key != null ? key : UUID.randomUUID();
         var enterprise = system.getEnterprise();
 
-        log.debug("Creating arrangement - type: {}, key: {}, classification: {}, value: {}",
-                type, key, arrangementTypeClassification, arrangementTypeValue);
+        log.debug(
+                "Creating arrangement - type: {}, key: {}, classification: {}, value: {}",
+                type,
+                key,
+                arrangementTypeClassification,
+                arrangementTypeValue);
         // Step 1: Create the arrangement
         Arrangement arrangement = new Arrangement();
         arrangement.setId(finalKey);
         arrangement.setSystemID(system);
         arrangement.setOriginalSourceSystemID(system.getId());
         arrangement.setEnterpriseID(enterprise);
-        return (Uni) activeFlagService.getActiveFlag(session, enterprise)
+        return (Uni) activeFlagService
+                .getActiveFlag(session, enterprise)
                 .chain(activeFlag -> {
                     arrangement.setActiveFlagID(activeFlag);
-                    return session.insert(arrangement).replaceWith(Uni.createFrom().item(arrangement));
+                    return session.insert(arrangement)
+                            .replaceWith(Uni.createFrom().item(arrangement));
                 })
                 .call(persisted ->
-                        // Step 2: Create security (strategy supplied by the caller; subscribed via call so it actually runs)
+                        // Step 2: Create security (strategy supplied by the caller; subscribed via call so it actually
+                        // runs)
                         securityFn.apply(persisted))
-                .chain(arrangementPass->{
-                    return find(session, type, system)
-                            .chain(arrangementType ->
-                                    {
-                                        return arrangementPass.addArrangementType(
-                                                session, arrangementType, arrangementTypeClassification,
-                                                arrangementTypeValue,
-                                                system,
-                                                identityToken
-                                        ).replaceWith(Uni.createFrom().item(arrangementPass));
-                                    }
-                            );
+                .chain(arrangementPass -> {
+                    return find(session, type, system).chain(arrangementType -> {
+                        return arrangementPass
+                                .addArrangementType(
+                                        session,
+                                        arrangementType,
+                                        arrangementTypeClassification,
+                                        arrangementTypeValue,
+                                        system,
+                                        identityToken)
+                                .replaceWith(Uni.createFrom().item(arrangementPass));
+                    });
                 })
-                .onItem().invoke(() -> log.debug("Arrangement created successfully - proceeding to add arrangement type"));
+                .onItem()
+                .invoke(() -> log.debug("Arrangement created successfully - proceeding to add arrangement type"));
     }
 
     // ============================================================================================
@@ -162,22 +173,37 @@ public class ArrangementsService
     // ============================================================================================
 
     @Override
-    public Uni<IArrangement<?, ?>> create(Mutiny.StatelessSession session, UUID key, String type,
-                                          String arrangementTypeClassification,
-                                          String arrangementTypeValue,
-                                          ISystems<?, ?> system,
-                                          UUID... identityToken) {
+    public Uni<IArrangement<?, ?>> create(
+            Mutiny.StatelessSession session,
+            UUID key,
+            String type,
+            String arrangementTypeClassification,
+            String arrangementTypeValue,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         return create(session, type, key, arrangementTypeClassification, arrangementTypeValue, system, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IArrangement<?, ?>> create(Mutiny.StatelessSession session, String type, UUID key,
-                                          String arrangementTypeClassification,
-                                          String arrangementTypeValue,
-                                          ISystems<?, ?> system,
-                                          UUID... identityToken) {
-        return createStateless(session, type, key, arrangementTypeClassification, arrangementTypeValue, system, null, false, identityToken);
+    public Uni<IArrangement<?, ?>> create(
+            Mutiny.StatelessSession session,
+            String type,
+            UUID key,
+            String arrangementTypeClassification,
+            String arrangementTypeValue,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        return createStateless(
+                session,
+                type,
+                key,
+                arrangementTypeClassification,
+                arrangementTypeValue,
+                system,
+                null,
+                false,
+                identityToken);
     }
 
     /**
@@ -187,25 +213,47 @@ public class ArrangementsService
      * Each create runs on its own stateless unit, so independent stateless sessions can provision arrangements in parallel.
      */
     @Override
-    public Uni<IArrangement<?, ?>> createScopeRestricted(Mutiny.StatelessSession session, String type, UUID key,
-                                          String arrangementTypeClassification,
-                                          String arrangementTypeValue,
-                                          ISystems<?, ?> system,
-                                          com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                          UUID... identityToken) {
-        return createStateless(session, type, key, arrangementTypeClassification, arrangementTypeValue, system, scopeToken, true, identityToken);
+    public Uni<IArrangement<?, ?>> createScopeRestricted(
+            Mutiny.StatelessSession session,
+            String type,
+            UUID key,
+            String arrangementTypeClassification,
+            String arrangementTypeValue,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identityToken) {
+        return createStateless(
+                session,
+                type,
+                key,
+                arrangementTypeClassification,
+                arrangementTypeValue,
+                system,
+                scopeToken,
+                true,
+                identityToken);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<IArrangement<?, ?>> createStateless(Mutiny.StatelessSession session, String type, UUID key,
-                                          String arrangementTypeClassification,
-                                          String arrangementTypeValue,
-                                          ISystems<?, ?> system,
-                                          com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                          boolean restricted,
-                                          UUID... identityToken) {
-        log.debug("Creating arrangement (stateless{}) - type: {}, key: {}, classification: {}, value: {}",
-                restricted ? ", scope-restricted" : "", type, key, arrangementTypeClassification, arrangementTypeValue);
+    private Uni<IArrangement<?, ?>> createStateless(
+            Mutiny.StatelessSession session,
+            String type,
+            UUID key,
+            String arrangementTypeClassification,
+            String arrangementTypeValue,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            boolean restricted,
+            UUID... identityToken) {
+        log.debug(
+                "Creating arrangement (stateless{}) - type: {}, key: {}, classification: {}, value: {}",
+                restricted ? ", scope-restricted" : "",
+                type,
+                key,
+                arrangementTypeClassification,
+                arrangementTypeValue);
         var enterprise = system.getEnterprise();
         var finalKey = key != null ? key : UUID.randomUUID();
 
@@ -216,29 +264,46 @@ public class ArrangementsService
         arrangement.setEnterpriseID(enterprise);
 
         com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
-                com.guicedee.client.IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
+                com.guicedee.client.IGuiceContext.get(
+                        com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
 
-        return activeFlagService.getActiveFlag(session, enterprise, identityToken)
+        return activeFlagService
+                .getActiveFlag(session, enterprise, identityToken)
                 .chain(activeFlag -> {
                     arrangement.setActiveFlagID(activeFlag);
                     return session.insert(arrangement)
                             .chain(() -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
                                     .chain(tokens -> restricted
-                                            ? arrangement.createScopeRestrictedSecurity(session, system, enterprise, activeFlag, tokens, scopeToken, identityToken)
-                                            : arrangement.createDefaultSecurity(session, system, enterprise, activeFlag, tokens, identityToken))
-                                    .onFailure().recoverWithItem(0L)
+                                            ? arrangement.createScopeRestrictedSecurity(
+                                                    session,
+                                                    system,
+                                                    enterprise,
+                                                    activeFlag,
+                                                    tokens,
+                                                    scopeToken,
+                                                    identityToken)
+                                            : arrangement.createDefaultSecurity(
+                                                    session, system, enterprise, activeFlag, tokens, identityToken))
+                                    .onFailure()
+                                    .recoverWithItem(0L)
                                     .replaceWithVoid())
                             .chain(() -> findArrangementType(session, type, system, identityToken)
-                                    .chain(arrangementType -> arrangement.addArrangementType(session, arrangementType,
-                                            arrangementTypeClassification, arrangementTypeValue, system, identityToken)))
+                                    .chain(arrangementType -> arrangement.addArrangementType(
+                                            session,
+                                            arrangementType,
+                                            arrangementTypeClassification,
+                                            arrangementTypeValue,
+                                            system,
+                                            identityToken)))
                             .replaceWith((IArrangement<?, ?>) arrangement);
                 });
     }
 
     @Override
-    ////@CacheResult(cacheName = "ArrangementTypes")
+    //// @CacheResult(cacheName = "ArrangementTypes")
     //
-    public Uni<IArrangementType<?, ?>> createArrangementType(Mutiny.StatelessSession session, String type, UUID key, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IArrangementType<?, ?>> createArrangementType(
+            Mutiny.StatelessSession session, String type, UUID key, ISystems<?, ?> system, UUID... identityToken) {
         log.trace("Creating arrangement type: {}, key: {}", type, key);
         var enterprise = system.getEnterprise();
 
@@ -250,31 +315,35 @@ public class ArrangementsService
         xr.setOriginalSourceSystemID(system.getId());
         xr.setEnterpriseID(enterprise);
 
-        return (Uni) activeFlagService.getActiveFlag(session, enterprise, identityToken)
+        return (Uni) activeFlagService
+                .getActiveFlag(session, enterprise, identityToken)
                 .chain(activeFlag -> {
                     xr.setActiveFlagID(activeFlag);
                     return session.insert(xr).replaceWith(Uni.createFrom().item(xr));
                 })
                 .chain(persisted -> {
                     // Create default security with proper chaining
-                    return persisted.createDefaultSecurity(session, system, identityToken)
-                            .onItem().invoke(() -> log.trace("Security setup completed successfully for arrangement type"))
-                            .onFailure().invoke(error -> log.warn("Error in createDefaultSecurity for arrangement type", error))
-                            .onFailure().recoverWithItem(() -> null) // Continue even if security setup fails
+                    return persisted
+                            .createDefaultSecurity(session, system, identityToken)
+                            .onItem()
+                            .invoke(() -> log.trace("Security setup completed successfully for arrangement type"))
+                            .onFailure()
+                            .invoke(error -> log.warn("Error in createDefaultSecurity for arrangement type", error))
+                            .onFailure()
+                            .recoverWithItem(() -> null) // Continue even if security setup fails
                             .map(result -> (IArrangementType<?, ?>) persisted);
                 })
                 .onFailure()
-                .invoke(error ->
-                        log.error("Failed to create arrangement type: {}", type, error)
-                );
+                .invoke(error -> log.error("Failed to create arrangement type: {}", type, error));
     }
-
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IArrangementType<?, ?>> createArrangementType(Mutiny.StatelessSession session, String type, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IArrangementType<?, ?>> createArrangementType(
+            Mutiny.StatelessSession session, String type, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return new ArrangementType().builder(session)
+        return new ArrangementType()
+                .builder(session)
                 .withName(type)
                 .inActiveRange()
                 .inDateRange()
@@ -292,23 +361,32 @@ public class ArrangementsService
                     xr.setOriginalSourceSystemID(system.getId());
                     xr.setEnterpriseID(enterprise);
                     com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService<?> sts =
-                            com.guicedee.client.IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
-                    return activeFlagService.getActiveFlag(session, enterprise, identityToken)
+                            com.guicedee.client.IGuiceContext.get(
+                                    com.guicedee.activitymaster.fsdm.client.services.ISecurityTokenService.class);
+                    return activeFlagService
+                            .getActiveFlag(session, enterprise, identityToken)
                             .chain(activeFlag -> {
                                 xr.setActiveFlagID(activeFlag);
-                                return xr.builder(session).persist(xr)
+                                return xr.builder(session)
+                                        .persist(xr)
                                         .chain(p -> sts.resolveDefaultGroupFolderTokens(session, system, identityToken)
-                                                .chain(tokens -> xr.createDefaultSecurity(session, system, enterprise, activeFlag, tokens))
-                                                .onFailure().recoverWithItem(0L)
+                                                .chain(tokens -> xr.createDefaultSecurity(
+                                                        session, system, enterprise, activeFlag, tokens))
+                                                .onFailure()
+                                                .recoverWithItem(0L)
                                                 .replaceWith((IArrangementType<?, ?>) xr));
                             });
                 });
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<IArrangementType<?, ?>> createArrangementTypeStatelessLookup(Mutiny.StatelessSession session, String type,
-                                                                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise) {
-        return new ArrangementType().builder(session)
+    private Uni<IArrangementType<?, ?>> createArrangementTypeStatelessLookup(
+            Mutiny.StatelessSession session,
+            String type,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?>
+                    enterprise) {
+        return new ArrangementType()
+                .builder(session)
                 .withName(type)
                 .inActiveRange()
                 .inDateRange()
@@ -327,15 +405,18 @@ public class ArrangementsService
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IArrangementType<?, ?>> findArrangementType(Mutiny.StatelessSession session, String type, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IArrangementType<?, ?>> findArrangementType(
+            Mutiny.StatelessSession session, String type, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
         UUID enterpriseId = enterprise.getId();
-        Map<String, IArrangementType<?, ?>> byName = STATELESS_ARRANGEMENT_TYPE_CACHE.computeIfAbsent(enterpriseId, k -> new ConcurrentHashMap<>());
+        Map<String, IArrangementType<?, ?>> byName =
+                STATELESS_ARRANGEMENT_TYPE_CACHE.computeIfAbsent(enterpriseId, k -> new ConcurrentHashMap<>());
         IArrangementType<?, ?> hit = byName.get(type);
         if (hit != null) {
             return Uni.createFrom().item((IArrangementType<?, ?>) hit);
         }
-        Uni<IArrangementType<?, ?>> resolved = new ArrangementType().builder(session)
+        Uni<IArrangementType<?, ?>> resolved = new ArrangementType()
+                .builder(session)
                 .withName(type)
                 .inActiveRange()
                 .inDateRange()
@@ -344,18 +425,27 @@ public class ArrangementsService
                 .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType_.name)
                 .selectColumn(com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType_.description)
                 .get(Object[].class)
-                .onItem().ifNull().failWith(() -> new ArrangementException("Unable to find arrangement type - " + type))
+                .onItem()
+                .ifNull()
+                .failWith(() -> new ArrangementException("Unable to find arrangement type - " + type))
                 .map(row -> {
                     ArrangementType prepped = new ArrangementType((UUID) row[0], (String) row[1], (String) row[2]);
                     prepped.setEnterpriseID(enterprise);
                     prepped.setFake(false);
                     return (IArrangementType<?, ?>) prepped;
                 });
-        return resolved.onItem().invoke(t -> { if (t != null && t.getId() != null) byName.put(type, t); });
+        return resolved.onItem().invoke(t -> {
+            if (t != null && t.getId() != null) byName.put(type, t);
+        });
     }
 
     @Override
-    public Uni<List<IArrangement<?, ?>>> findInvolvedPartyArrangements(Mutiny.StatelessSession session, IInvolvedParty<?, ?> ip, String arrType, ISystems<?, ?> systems, UUID... identityToken) {
+    public Uni<List<IArrangement<?, ?>>> findInvolvedPartyArrangements(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> ip,
+            String arrType,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
         log.trace("Finding involved party arrangements for IP: {}, type: {}", ip.getId(), arrType);
         var enterprise = systems.getEnterprise();
         return new ArrangementXInvolvedParty()
@@ -376,25 +466,28 @@ public class ArrangementsService
                     return result;
                 })
                 .onFailure()
-                .invoke(error ->
-                        log.error("Error finding involved party arrangements: {}", error.getMessage(), error));
+                .invoke(error -> log.error("Error finding involved party arrangements: {}", error.getMessage(), error));
     }
-
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassification(Mutiny.StatelessSession session, String classificationName, String value, ISystems<?, ?> systems, UUID... identityToken) {
-        log.trace("Finding arrangements by classification (stateless) - name: {}, value: {}", classificationName, value);
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassification(
+            Mutiny.StatelessSession session,
+            String classificationName,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        log.trace(
+                "Finding arrangements by classification (stateless) - name: {}, value: {}", classificationName, value);
         var enterprise = systems.getEnterprise();
-        return classificationService.find(session, classificationName, systems, identityToken)
+        return classificationService
+                .find(session, classificationName, systems, identityToken)
                 .chain(classification -> {
                     if (classification == null) {
                         return Uni.createFrom().item(Collections.<IArrangement<?, ?>>emptyList());
                     }
                     ArrangementQueryBuilder aqb = new Arrangement().builder(session);
-                    aqb.withEnterprise(enterprise)
-                            .inActiveRange()
-                            .inDateRange();
+                    aqb.withEnterprise(enterprise).inActiveRange().inDateRange();
                     JoinExpression<Arrangement, Classification, ?> aje = new JoinExpression<>();
 
                     ArrangementXClassificationQueryBuilder qb = new ArrangementXClassification().builder(session);
@@ -407,46 +500,51 @@ public class ArrangementsService
                     aqb.join(Arrangement_.classifications, qb, JoinType.INNER, aje);
                     aqb.orderBy(Arrangement_.effectiveFromDate, OrderByType.DESC);
 
-                    return aqb.getAll()
-                            .map(arrangementList -> {
-                                List<IArrangement<?, ?>> result = new ArrayList<>(arrangementList);
-                                log.trace("Found {} arrangements for classification {} (stateless)", result.size(), classificationName);
-                                return result;
-                            });
+                    return aqb.getAll().map(arrangementList -> {
+                        List<IArrangement<?, ?>> result = new ArrayList<>(arrangementList);
+                        log.trace(
+                                "Found {} arrangements for classification {} (stateless)",
+                                result.size(),
+                                classificationName);
+                        return result;
+                    });
                 })
                 .onFailure()
-                .invoke(error ->
-                        log.error("Error finding arrangements by classification (stateless): {}", error.getMessage(), error));
+                .invoke(error -> log.error(
+                        "Error finding arrangements by classification (stateless): {}", error.getMessage(), error));
     }
 
-
     @Override
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationGTEWithIP(Mutiny.StatelessSession session, String arrangementType, String classificationName,
-                                                                                   IInvolvedParty<?, ?> withInvolvedParty,
-                                                                                   String ipClassification,
-                                                                                   IArrangement<?, ?> withParent,
-                                                                                   IResourceItem<?, ?> resourceItem,
-                                                                                   String resourceItemClassification,
-                                                                                   String value, ISystems<?, ?> system,
-                                                                                   UUID... identityToken) {
-        log.trace("Finding arrangements by classification GTE with IP - type: {}, classification: {}, value: {}",
-                arrangementType, classificationName, value);
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationGTEWithIP(
+            Mutiny.StatelessSession session,
+            String arrangementType,
+            String classificationName,
+            IInvolvedParty<?, ?> withInvolvedParty,
+            String ipClassification,
+            IArrangement<?, ?> withParent,
+            IResourceItem<?, ?> resourceItem,
+            String resourceItemClassification,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
+        log.trace(
+                "Finding arrangements by classification GTE with IP - type: {}, classification: {}, value: {}",
+                arrangementType,
+                classificationName,
+                value);
 
         // First get the classification using reactive pattern if classificationName is provided
         Uni<IClassification<?, ?>> classificationUni;
         if (classificationName != null) {
             classificationUni = classificationService.find(session, classificationName, system, identityToken);
         } else {
-            classificationUni = Uni.createFrom()
-                    .failure(new ArrangementException("Classification name not provided"));
+            classificationUni = Uni.createFrom().failure(new ArrangementException("Classification name not provided"));
         }
         var enterprise = system.getEnterprise();
-        return (Uni) classificationUni.chain(classification -> {
+        return (Uni) classificationUni
+                .chain(classification -> {
                     ArrangementQueryBuilder aqb = new Arrangement().builder(session);
-                    aqb.withEnterprise(enterprise)
-                            .inActiveRange()
-                            .inDateRange()
-                    ;
+                    aqb.withEnterprise(enterprise).inActiveRange().inDateRange();
 
                     if (classificationName != null && classification != null) {
                         JoinExpression<Arrangement, Classification, ?> aje = new JoinExpression<>();
@@ -456,8 +554,7 @@ public class ArrangementsService
                                 .withClassification((Classification) classification)
                                 .withValue(GreaterThanEqualTo, value)
                                 .inActiveRange()
-                                .inDateRange()
-                        ;
+                                .inDateRange();
                         aqb.join(Arrangement_.classifications, qb, JoinType.INNER, aje);
                     }
 
@@ -467,16 +564,14 @@ public class ArrangementsService
                         if (Strings.isNullOrEmpty(ipClass)) {
                             ipClass = NoClassification.toString();
                         }
-                        ArrangementXInvolvedPartyQueryBuilder builder =
-                                new ArrangementXInvolvedParty()
-                                        .builder(session)
-                                        .inActiveRange()
-                                        .withClassification(ipClass, system)
-                                        .inDateRange()
-                                        .where(ArrangementXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) withInvolvedParty);
-                        aqb.join(Arrangement_.parties,
-                                builder,
-                                JoinType.INNER, joinExpression);
+                        ArrangementXInvolvedPartyQueryBuilder builder = new ArrangementXInvolvedParty()
+                                .builder(session)
+                                .inActiveRange()
+                                .withClassification(ipClass, system)
+                                .inDateRange()
+                                .where(ArrangementXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty)
+                                        withInvolvedParty);
+                        aqb.join(Arrangement_.parties, builder, JoinType.INNER, joinExpression);
                     }
 
                     if (resourceItem != null) {
@@ -485,186 +580,275 @@ public class ArrangementsService
                         if (Strings.isNullOrEmpty(resourceClass)) {
                             resourceClass = NoClassification.toString();
                         }
-                        ArrangementXResourceItemQueryBuilder builder =
-                                new ArrangementXResourceItem()
-                                        .builder(session)
-                                        .inActiveRange()
-                                        .withClassification(resourceClass, system)
-                                        .inDateRange()
-                                        .where(ArrangementXResourceItem_.resourceItemID, Equals, (ResourceItem) resourceItem);
-                        aqb.join(Arrangement_.resources,
-                                builder,
-                                JoinType.INNER, joinExpression);
+                        ArrangementXResourceItemQueryBuilder builder = new ArrangementXResourceItem()
+                                .builder(session)
+                                .inActiveRange()
+                                .withClassification(resourceClass, system)
+                                .inDateRange()
+                                .where(ArrangementXResourceItem_.resourceItemID, Equals, (ResourceItem) resourceItem);
+                        aqb.join(Arrangement_.resources, builder, JoinType.INNER, joinExpression);
                     }
 
                     if (!Strings.isNullOrEmpty(arrangementType)) {
                         JoinExpression<Arrangement, ArrangementType, ?> joinExpressionAt = new JoinExpression<>();
-                        ArrangementXArrangementTypeQueryBuilder builderAT =
-                                new ArrangementXArrangementType()
-                                        .builder(session)
-                                        .inActiveRange()
-                                        .withType(arrangementType, system, identityToken)
-                                        .inDateRange();
-                        aqb.join(Arrangement_.types,
-                                builderAT,
-                                JoinType.INNER, joinExpressionAt);
+                        ArrangementXArrangementTypeQueryBuilder builderAT = new ArrangementXArrangementType()
+                                .builder(session)
+                                .inActiveRange()
+                                .withType(arrangementType, system, identityToken)
+                                .inDateRange();
+                        aqb.join(Arrangement_.types, builderAT, JoinType.INNER, joinExpressionAt);
                     }
 
                     if (withParent != null) {
                         JoinExpression<Arrangement, Arrangement, ?> joinExpressionParentJoin = new JoinExpression<>();
-                        ArrangementXArrangementQueryBuilder builderParent =
-                                new ArrangementXArrangement()
-                                        .builder(session)
-                                        .inActiveRange()
-                                        .inDateRange()
-                                        .where(ArrangementXArrangement_.parentArrangementID, Equals, (Arrangement) withParent);
-                        aqb.join(Arrangement_.arrangementXArrangementList,
+                        ArrangementXArrangementQueryBuilder builderParent = new ArrangementXArrangement()
+                                .builder(session)
+                                .inActiveRange()
+                                .inDateRange()
+                                .where(ArrangementXArrangement_.parentArrangementID, Equals, (Arrangement) withParent);
+                        aqb.join(
+                                Arrangement_.arrangementXArrangementList,
                                 builderParent,
-                                JoinType.INNER, joinExpressionParentJoin);
+                                JoinType.INNER,
+                                joinExpressionParentJoin);
                     }
 
                     aqb.orderBy(Arrangement_.effectiveFromDate, OrderByType.DESC);
 
                     // Get the result from the builder using reactive pattern
-                    return aqb.getAll()
-                            .map(result -> result);
+                    return aqb.getAll().map(result -> result);
                 })
                 .onFailure()
-                .invoke(error ->
-                        log.error("Error finding arrangements by classification GTE with IP: {}", error.getMessage(), error));
-
-
+                .invoke(error -> log.error(
+                        "Error finding arrangements by classification GTE with IP: {}", error.getMessage(), error));
     }
-
 
     /// /@CacheResult(cacheName = "ArrangementArrangementTypeString")
     // ============================================================================================
     // Stateless finder twins (builder reads; associations resolved via session.fetch).
     // ============================================================================================
 
-    private <L, R> Uni<List<R>> fetchAllStateless(Mutiny.StatelessSession session, List<L> links, java.util.function.Function<L, R> getter) {
+    private <L, R> Uni<List<R>> fetchAllStateless(
+            Mutiny.StatelessSession session, List<L> links, java.util.function.Function<L, R> getter) {
         Uni<List<R>> acc = Uni.createFrom().item(new ArrayList<>());
         for (L l : links) {
-            acc = acc.chain(out -> session.fetch(getter.apply(l)).map(r -> { out.add(r); return out; }));
+            acc = acc.chain(out -> session.fetch(getter.apply(l)).map(r -> {
+                out.add(r);
+                return out;
+            }));
         }
         return acc;
     }
 
     @Override
-    public Uni<IArrangementType<?, ?>> find(Mutiny.StatelessSession session, String arrangementType, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IArrangementType<?, ?>> find(
+            Mutiny.StatelessSession session, String arrangementType, ISystems<?, ?> system, UUID... identityToken) {
         return findArrangementType(session, arrangementType, system, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IArrangement<?, ?>> find(Mutiny.StatelessSession session, UUID id, ISystems<?, ?> system, UUID... identityToken) {
-        return (Uni) new Arrangement().builder(session).where(Arrangement_.id, Equals, id).get();
+    public Uni<IArrangement<?, ?>> find(
+            Mutiny.StatelessSession session, UUID id, ISystems<?, ?> system, UUID... identityToken) {
+        return (Uni) new Arrangement()
+                .builder(session)
+                .where(Arrangement_.id, Equals, id)
+                .get();
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Uni<IArrangement<?, ?>> find(Mutiny.StatelessSession session, UUID id) {
-        return (Uni) new Arrangement().builder(session).where(Arrangement_.id, Equals, id).get();
+        return (Uni) new Arrangement()
+                .builder(session)
+                .where(Arrangement_.id, Equals, id)
+                .get();
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IArrangement<?, ?>>> findAll(Mutiny.StatelessSession session, String arrangementType, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IArrangement<?, ?>>> findAll(
+            Mutiny.StatelessSession session, String arrangementType, ISystems<?, ?> system, UUID... identityToken) {
         return findArrangementType(session, arrangementType, system, identityToken)
-                .chain(type -> new ArrangementXArrangementType().builder(session)
+                .chain(type -> new ArrangementXArrangementType()
+                        .builder(session)
                         .inActiveRange()
                         .inDateRange()
                         .findLink(null, (ArrangementType) type, null)
                         .getAll()
-                        .chain(links -> (Uni) fetchAllStateless(session, links, ArrangementXArrangementType::getArrangement)));
+                        .chain(links ->
+                                (Uni) fetchAllStateless(session, links, ArrangementXArrangementType::getArrangement)));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IArrangement<?, ?>> findArrangementByResourceItem(Mutiny.StatelessSession session, IResourceItem<?, ?> resourceItem, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IArrangement<?, ?>> findArrangementByResourceItem(
+            Mutiny.StatelessSession session,
+            IResourceItem<?, ?> resourceItem,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return (Uni) classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ArrangementXResourceItem().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return (Uni) classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ArrangementXResourceItem()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ArrangementXResourceItem_.resourceItemID, Equals, (ResourceItem) resourceItem)
                         .orderBy(ArrangementXResourceItem_.effectiveFromDate, DESC)
                         .get()
-                        .chain(result -> result == null ? Uni.createFrom().nullItem() : session.fetch(result.getArrangementID())));
+                        .chain(result -> result == null
+                                ? Uni.createFrom().nullItem()
+                                : session.fetch(result.getArrangementID())));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IArrangement<?, ?>> findArrangementByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IArrangement<?, ?>> findArrangementByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return (Uni) classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ArrangementXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return (Uni) classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ArrangementXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ArrangementXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(ArrangementXInvolvedParty_.effectiveFromDate, DESC)
                         .get()
-                        .chain(result -> result == null ? Uni.createFrom().nullItem() : session.fetch(result.getArrangementID())));
+                        .chain(result -> result == null
+                                ? Uni.createFrom().nullItem()
+                                : session.fetch(result.getArrangementID())));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IInvolvedParty<?, ?>>> findArrangementInvolvedParties(Mutiny.StatelessSession session, IArrangement<?, ?> arrangement, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IInvolvedParty<?, ?>>> findArrangementInvolvedParties(
+            Mutiny.StatelessSession session,
+            IArrangement<?, ?> arrangement,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ArrangementXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ArrangementXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ArrangementXInvolvedParty_.arrangementID, Equals, (Arrangement) arrangement)
                         .orderBy(ArrangementXInvolvedParty_.effectiveFromDate, DESC)
                         .getAll()
-                        .chain(links -> (Uni) fetchAllStateless(session, links, ArrangementXInvolvedParty::getInvolvedPartyID)));
+                        .chain(links -> (Uni)
+                                fetchAllStateless(session, links, ArrangementXInvolvedParty::getInvolvedPartyID)));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ArrangementXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ArrangementXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ArrangementXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(ArrangementXInvolvedParty_.effectiveFromDate, DESC)
                         .getAll()
-                        .chain(links -> (Uni) fetchAllStateless(session, links, ArrangementXInvolvedParty::getArrangementID)));
+                        .chain(links ->
+                                (Uni) fetchAllStateless(session, links, ArrangementXInvolvedParty::getArrangementID)));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByRulesType(Mutiny.StatelessSession session, IRulesType<?, ?> ruleType, String classificationName, String value, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByRulesType(
+            Mutiny.StatelessSession session,
+            IRulesType<?, ?> ruleType,
+            String classificationName,
+            String value,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ArrangementXRulesType().builder(session)
-                        .inActiveRange().inDateRange().withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ArrangementXRulesType()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange()
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ArrangementXRulesType_.rulesTypeID, Equals, (RulesType) ruleType)
                         .orderBy(ArrangementXInvolvedParty_.effectiveFromDate, DESC)
                         .getAll()
-                        .chain(links -> (Uni) fetchAllStateless(session, links, ArrangementXRulesType::getArrangement)));
+                        .chain(links ->
+                                (Uni) fetchAllStateless(session, links, ArrangementXRulesType::getArrangement)));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationOpStateless(Mutiny.StatelessSession session, String arrType, IArrangement<?, ?> withParent, String value, ISystems<?, ?> systems, com.entityassist.enumerations.Operand op, UUID... identityToken) {
+    private Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationOpStateless(
+            Mutiny.StatelessSession session,
+            String arrType,
+            IArrangement<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            com.entityassist.enumerations.Operand op,
+            UUID... identityToken) {
         var enterprise = systems.getEnterprise();
-        return classificationService.find(session, arrType, systems, identityToken)
+        return classificationService
+                .find(session, arrType, systems, identityToken)
                 .chain(classification -> {
-                    if (classification == null) { return Uni.createFrom().item(Collections.<IArrangement<?, ?>>emptyList()); }
+                    if (classification == null) {
+                        return Uni.createFrom().item(Collections.<IArrangement<?, ?>>emptyList());
+                    }
                     ArrangementQueryBuilder aqb = new Arrangement().builder(session);
                     aqb.withEnterprise(enterprise).inActiveRange().inDateRange();
                     JoinExpression<Arrangement, Classification, ?> aje = new JoinExpression<>();
                     ArrangementXClassificationQueryBuilder qb = new ArrangementXClassification().builder(session);
-                    qb.withEnterprise(enterprise).withClassification((Classification) classification).withValue(op, value).inActiveRange().inDateRange();
+                    qb.withEnterprise(enterprise)
+                            .withClassification((Classification) classification)
+                            .withValue(op, value)
+                            .inActiveRange()
+                            .inDateRange();
                     aqb.join(Arrangement_.classifications, qb, JoinType.INNER, aje);
                     if (withParent != null) {
                         JoinExpression<Arrangement, Arrangement, ?> joinExpression = new JoinExpression<>();
-                        ArrangementXArrangementQueryBuilder builder = new ArrangementXArrangement().builder(session)
-                                .inActiveRange().inDateRange()
+                        ArrangementXArrangementQueryBuilder builder = new ArrangementXArrangement()
+                                .builder(session)
+                                .inActiveRange()
+                                .inDateRange()
                                 .where(ArrangementXArrangement_.parentArrangementID, Equals, (Arrangement) withParent);
                         aqb.join(Arrangement_.arrangementXArrangementList, builder, JoinType.INNER, joinExpression);
                     }
@@ -674,63 +858,130 @@ public class ArrangementsService
     }
 
     @Override
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassification(Mutiny.StatelessSession session, String arrType, IArrangement<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken) {
-        return findArrangementsByClassificationOpStateless(session, arrType, withParent, value, systems, Equals, identityToken);
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassification(
+            Mutiny.StatelessSession session,
+            String arrType,
+            IArrangement<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findArrangementsByClassificationOpStateless(
+                session, arrType, withParent, value, systems, Equals, identityToken);
     }
 
     @Override
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationGT(Mutiny.StatelessSession session, String arrType, IArrangement<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken) {
-        return findArrangementsByClassificationOpStateless(session, arrType, withParent, value, systems, GreaterThan, identityToken);
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationGT(
+            Mutiny.StatelessSession session,
+            String arrType,
+            IArrangement<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findArrangementsByClassificationOpStateless(
+                session, arrType, withParent, value, systems, GreaterThan, identityToken);
     }
 
     @Override
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationGTE(Mutiny.StatelessSession session, String arrType, IArrangement<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken) {
-        return findArrangementsByClassificationOpStateless(session, arrType, withParent, value, systems, GreaterThanEqualTo, identityToken);
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationGTE(
+            Mutiny.StatelessSession session,
+            String arrType,
+            IArrangement<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findArrangementsByClassificationOpStateless(
+                session, arrType, withParent, value, systems, GreaterThanEqualTo, identityToken);
     }
 
     @Override
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationLT(Mutiny.StatelessSession session, String arrType, IArrangement<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken) {
-        return findArrangementsByClassificationOpStateless(session, arrType, withParent, value, systems, LessThan, identityToken);
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationLT(
+            Mutiny.StatelessSession session,
+            String arrType,
+            IArrangement<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findArrangementsByClassificationOpStateless(
+                session, arrType, withParent, value, systems, LessThan, identityToken);
     }
 
     @Override
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationLTE(Mutiny.StatelessSession session, String arrType, IArrangement<?, ?> withParent, String value, ISystems<?, ?> systems, UUID... identityToken) {
-        return findArrangementsByClassificationOpStateless(session, arrType, withParent, value, systems, LessThanEqualTo, identityToken);
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByClassificationLTE(
+            Mutiny.StatelessSession session,
+            String arrType,
+            IArrangement<?, ?> withParent,
+            String value,
+            ISystems<?, ?> systems,
+            UUID... identityToken) {
+        return findArrangementsByClassificationOpStateless(
+                session, arrType, withParent, value, systems, LessThanEqualTo, identityToken);
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, LocalDateTime startDate, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            LocalDateTime startDate,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ArrangementXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange(startDate, EndOfTime).withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ArrangementXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange(startDate, EndOfTime)
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ArrangementXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(ArrangementXInvolvedParty_.effectiveFromDate, DESC)
                         .getAll()
-                        .chain(links -> (Uni) fetchAllStateless(session, links, ArrangementXInvolvedParty::getArrangementID)));
+                        .chain(links ->
+                                (Uni) fetchAllStateless(session, links, ArrangementXInvolvedParty::getArrangementID)));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<List<IArrangement<?, ?>>> findArrangementsByInvolvedParty(Mutiny.StatelessSession session, IInvolvedParty<?, ?> involvedParty, String classificationName, String value, LocalDateTime startDate, LocalDateTime endDate, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<List<IArrangement<?, ?>>> findArrangementsByInvolvedParty(
+            Mutiny.StatelessSession session,
+            IInvolvedParty<?, ?> involvedParty,
+            String classificationName,
+            String value,
+            LocalDateTime startDate,
+            LocalDateTime endDate,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         final String cn = Strings.isNullOrEmpty(classificationName) ? NoClassification.toString() : classificationName;
         var enterprise = system.getEnterprise();
-        return classificationService.find(session, cn, system, identityToken)
-                .chain(classification -> new ArrangementXInvolvedParty().builder(session)
-                        .inActiveRange().inDateRange(startDate, endDate).withEnterprise(enterprise).withClassification(classification).withValue(value)
+        return classificationService
+                .find(session, cn, system, identityToken)
+                .chain(classification -> new ArrangementXInvolvedParty()
+                        .builder(session)
+                        .inActiveRange()
+                        .inDateRange(startDate, endDate)
+                        .withEnterprise(enterprise)
+                        .withClassification(classification)
+                        .withValue(value)
                         .where(ArrangementXInvolvedParty_.involvedPartyID, Equals, (InvolvedParty) involvedParty)
                         .orderBy(ArrangementXInvolvedParty_.effectiveFromDate, DESC)
                         .getAll()
-                        .chain(links -> (Uni) fetchAllStateless(session, links, ArrangementXInvolvedParty::getArrangementID)));
+                        .chain(links ->
+                                (Uni) fetchAllStateless(session, links, ArrangementXInvolvedParty::getArrangementID)));
     }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public Uni<IArrangement<?, ?>> completeArrangement(Mutiny.StatelessSession session, IArrangement<?, ?> arrangement, ISystems<?, ?> system, UUID... identityToken) {
+    public Uni<IArrangement<?, ?>> completeArrangement(
+            Mutiny.StatelessSession session,
+            IArrangement<?, ?> arrangement,
+            ISystems<?, ?> system,
+            UUID... identityToken) {
         Arrangement arr = (Arrangement) arrangement;
         return (Uni) arr.expire(session, Duration.ZERO);
     }
 }
-

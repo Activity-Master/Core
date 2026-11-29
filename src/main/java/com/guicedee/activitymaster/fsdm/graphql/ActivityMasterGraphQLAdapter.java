@@ -24,7 +24,8 @@ import java.util.logging.Logger;
 /** Bridges typed domain APIs into GraphQL while capturing the verified HTTP call scope. */
 public final class ActivityMasterGraphQLAdapter {
     private static final Logger LOG = Logger.getLogger(ActivityMasterGraphQLAdapter.class.getName());
-    private ActivityMasterGraphQLAdapter() { }
+
+    private ActivityMasterGraphQLAdapter() {}
 
     public static UUID id(DataFetchingEnvironment environment, String argument) {
         String value = environment.getArgument(argument);
@@ -32,7 +33,9 @@ public final class ActivityMasterGraphQLAdapter {
     }
 
     public static List<UUID> ids(List<String> values) {
-        return values == null ? List.of() : values.stream().map(UUID::fromString).toList();
+        return values == null
+                ? List.of()
+                : values.stream().map(UUID::fromString).toList();
     }
 
     public static <T> DataFetcher<Object> fetch(String domain, Function<DataFetchingEnvironment, Uni<T>> operation) {
@@ -53,8 +56,12 @@ public final class ActivityMasterGraphQLAdapter {
                     properties.getProperties().put("HttpServerResponse", context.response());
                 }
                 // Subscribe within the scope: APIs capture host identity before opening a transaction.
-                return operation.apply(environment).subscribeAsCompletionStage().handle((result, failure) -> failure == null
-                        ? DataFetcherResult.<T>newResult().data(result).build() : error(environment, domain, failure));
+                return operation
+                        .apply(environment)
+                        .subscribeAsCompletionStage()
+                        .handle((result, failure) -> failure == null
+                                ? DataFetcherResult.<T>newResult().data(result).build()
+                                : error(environment, domain, failure));
             } catch (Exception failure) {
                 return error(environment, domain, failure);
             } finally {
@@ -63,20 +70,29 @@ public final class ActivityMasterGraphQLAdapter {
         };
     }
 
-    private static DataFetcherResult<Object> error(DataFetchingEnvironment environment, String domain, Throwable failure) {
+    private static DataFetcherResult<Object> error(
+            DataFetchingEnvironment environment, String domain, Throwable failure) {
         while (failure instanceof CompletionException && failure.getCause() != null) failure = failure.getCause();
         String code, message;
         if (failure instanceof SecurityException) {
-            code = "FORBIDDEN"; message = domain + " access denied";
+            code = "FORBIDDEN";
+            message = domain + " access denied";
         } else if (failure instanceof NotFoundException) {
-            code = "NOT_FOUND"; message = domain + " target unavailable";
+            code = "NOT_FOUND";
+            message = domain + " target unavailable";
         } else if (failure instanceof IllegalArgumentException || failure instanceof BadRequestException) {
-            code = "BAD_USER_INPUT"; message = "Invalid " + domain.toLowerCase(java.util.Locale.ROOT) + " input";
+            code = "BAD_USER_INPUT";
+            message = "Invalid " + domain.toLowerCase(java.util.Locale.ROOT) + " input";
         } else {
             LOG.log(Level.SEVERE, domain + " GraphQL operation failed", failure);
-            code = "INTERNAL_SERVER_ERROR"; message = domain + " operation failed";
+            code = "INTERNAL_SERVER_ERROR";
+            message = domain + " operation failed";
         }
-        return DataFetcherResult.newResult().error(GraphqlErrorBuilder.newError(environment).message(message)
-                .extensions(Map.of("code", code)).build()).build();
+        return DataFetcherResult.newResult()
+                .error(GraphqlErrorBuilder.newError(environment)
+                        .message(message)
+                        .extensions(Map.of("code", code))
+                        .build())
+                .build();
     }
 }

@@ -29,8 +29,7 @@ import static jakarta.persistence.FetchType.*;
  */
 @SuppressWarnings("unused")
 @Entity
-@Table(schema = "Party",
-        name = "InvolvedPartyOrganicType")
+@Table(schema = "Party", name = "InvolvedPartyOrganicType")
 @XmlRootElement
 @Cacheable
 @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
@@ -38,83 +37,71 @@ import static jakarta.persistence.FetchType.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyOrganicType
-        extends WarehouseSCDTable<InvolvedPartyOrganicType, InvolvedPartyOrganicTypeQueryBuilder, UUID, InvolvedPartyOrganicTypeSecurityToken>
-        implements IWarehouseNameAndDescriptionTable<InvolvedPartyOrganicType, InvolvedPartyOrganicTypeQueryBuilder, UUID>
-{
+        extends WarehouseSCDTable<
+                InvolvedPartyOrganicType,
+                InvolvedPartyOrganicTypeQueryBuilder,
+                UUID,
+                InvolvedPartyOrganicTypeSecurityToken>
+        implements IWarehouseNameAndDescriptionTable<
+                InvolvedPartyOrganicType, InvolvedPartyOrganicTypeQueryBuilder, UUID> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyOrganicTypeID")
+    @Column(nullable = false, name = "InvolvedPartyOrganicTypeID")
     @JsonValue
-
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 200)
-    @Column(nullable = false,
-            length = 200,
-            name = "InvolvedPartyTypeName")
+    @Size(min = 1, max = 200)
+    @Column(nullable = false, length = 200, name = "InvolvedPartyTypeName")
     private String name;
-    @Basic(optional = false,
-            fetch = EAGER)
+
+    @Basic(optional = false, fetch = EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 500)
-    @Column(nullable = false,
-            length = 500,
-            name = "InvolvedPartyTypeDesc")
+    @Size(min = 1, max = 500)
+    @Column(nullable = false, length = 500, name = "InvolvedPartyTypeDesc")
     private String description;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<InvolvedPartyOrganicTypeSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(InvolvedPartyOrganicTypeSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(InvolvedPartyOrganicTypeSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "OrganicPartyType - " + getName();
     }
 
-    public List<InvolvedPartyOrganicTypeSecurityToken> getSecurities()
-    {
+    public List<InvolvedPartyOrganicTypeSecurityToken> getSecurities() {
         return securities;
     }
 
-    public InvolvedPartyOrganicType setSecurities(List<InvolvedPartyOrganicTypeSecurityToken> securities)
-    {
+    public InvolvedPartyOrganicType setSecurities(List<InvolvedPartyOrganicTypeSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         InvolvedPartyOrganicType that = (InvolvedPartyOrganicType) o;
@@ -122,36 +109,28 @@ public class InvolvedPartyOrganicType
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public @NotNull @Size(min = 1,
-            max = 200) String getName()
-    {
+    public @NotNull @Size(min = 1, max = 200) String getName() {
         return name;
     }
 
     @Override
-    public InvolvedPartyOrganicType setName(@NotNull @Size(min = 1,
-            max = 200) String name)
-    {
+    public InvolvedPartyOrganicType setName(@NotNull @Size(min = 1, max = 200) String name) {
         this.name = name;
         return this;
     }
 
     @Override
-    public String getDescription()
-    {
+    public String getDescription() {
         return description;
     }
 
     @Override
-    public InvolvedPartyOrganicType setDescription(@NotNull @Size(min = 1,
-            max = 500) String description)
-    {
+    public InvolvedPartyOrganicType setDescription(@NotNull @Size(min = 1, max = 500) String description) {
         this.description = description;
         return this;
     }

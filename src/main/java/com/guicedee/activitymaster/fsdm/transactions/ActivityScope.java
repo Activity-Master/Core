@@ -4,9 +4,13 @@ import java.util.UUID;
 
 /** Verified actor and owner context used when authorizing FSDM movements. */
 public final class ActivityScope {
-    private ActivityScope() { }
+    private ActivityScope() {}
 
-    public enum Realm { PERSONAL, SOCIAL, WORK }
+    public enum Realm {
+        PERSONAL,
+        SOCIAL,
+        WORK
+    }
 
     public record Actor(UUID partyId, boolean registered) {
         public Actor {

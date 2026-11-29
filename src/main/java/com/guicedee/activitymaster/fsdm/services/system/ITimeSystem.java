@@ -6,18 +6,17 @@ import org.hibernate.reactive.mutiny.Mutiny;
 
 import java.util.Date;
 
-public interface ITimeSystem
-{
-	Uni<Void> loadTimeRange(int startYear, int endYear);
+public interface ITimeSystem {
+    Uni<Void> loadTimeRange(int startYear, int endYear);
 
-	/**
-	 * Gets or creates a day for the given date
-	 *
-	 * @param session
-	 * @param date    The date to get or create a day for
-	 * @return The day entity
-	 */
-	Uni<Days> getDay(Mutiny.StatelessSession session, Date date);
+    /**
+     * Gets or creates a day for the given date
+     *
+     * @param session
+     * @param date    The date to get or create a day for
+     * @return The day entity
+     */
+    Uni<Days> getDay(Mutiny.StatelessSession session, Date date);
 
-	Uni<Void> createTime();
+    Uni<Void> createTime();
 }

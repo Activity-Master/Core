@@ -21,68 +21,52 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Event", name = "EventSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventSecurityToken
-		extends WarehouseSecurityTable<EventSecurityToken, EventSecurityTokenQueryBuilder, UUID>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "EventsSecurityTokenID")
+        extends WarehouseSecurityTable<EventSecurityToken, EventSecurityTokenQueryBuilder, UUID> {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "EventsID",
-	            referencedColumnName = "EventID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Event base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "EventSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "EventsSecurityTokenID")
+    private java.util.UUID id;
 
-	
-	public EventSecurityToken setBase(Event base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public Event getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		EventSecurityToken that = (EventSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "EventsID", referencedColumnName = "EventID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Event base;
+
+    public String toString() {
+        return "EventSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public EventSecurityToken setBase(Event base) {
+        this.base = base;
+        return this;
+    }
+
+    public Event getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        EventSecurityToken that = (EventSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

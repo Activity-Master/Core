@@ -26,8 +26,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
  * @since 07 Dec 2016
  */
 @Entity
-@Table(name = "SystemXClassification",
-        schema = "dbo")
+@Table(name = "SystemXClassification", schema = "dbo")
 @XmlRootElement
 @Cacheable
 @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
@@ -35,63 +34,54 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SystemsXClassification
-        extends WarehouseClassificationRelationshipTable<Systems,
-                                Classification,
-                                SystemsXClassification,
-                                SystemsXClassificationQueryBuilder,
-                                UUID,
-                                SystemsXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                Systems,
+                Classification,
+                SystemsXClassification,
+                SystemsXClassificationQueryBuilder,
+                UUID,
+                SystemsXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "SystemXClassificationID")
-
+    @Column(nullable = false, name = "SystemXClassificationID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<SystemsXClassificationSecurityToken> securities;
 
     @Override
-    public void configureSecurityEntity(SystemsXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(SystemsXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<SystemsXClassificationSecurityToken> getSecurities()
-    {
+    public List<SystemsXClassificationSecurityToken> getSecurities() {
         return securities;
     }
 
-    public SystemsXClassification setSecurities(List<SystemsXClassificationSecurityToken> securities)
-    {
+    public SystemsXClassification setSecurities(List<SystemsXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         SystemsXClassification that = (SystemsXClassification) o;
@@ -99,20 +89,17 @@ public class SystemsXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Systems getPrimary()
-    {
+    public Systems getPrimary() {
         return getSystemID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getClassificationID();
     }
 }

@@ -8,11 +8,9 @@ import jakarta.persistence.metamodel.Attribute;
 import java.util.UUID;
 
 public class ProductSecurityTokenQueryBuilder
-		extends QueryBuilderSecurities<ProductSecurityTokenQueryBuilder, ProductSecurityToken, UUID>
-{
-	@Override
-	protected Attribute getMyAttribute()
-	{
-		return ProductSecurityToken_.base;
-	}
+        extends QueryBuilderSecurities<ProductSecurityTokenQueryBuilder, ProductSecurityToken, UUID> {
+    @Override
+    protected Attribute getMyAttribute() {
+        return ProductSecurityToken_.base;
+    }
 }

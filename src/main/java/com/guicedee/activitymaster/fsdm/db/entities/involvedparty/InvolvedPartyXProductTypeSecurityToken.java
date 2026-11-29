@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.involvedparty;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -14,7 +13,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -23,62 +21,52 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyXProductTypeSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyXProductTypeSecurityToken
-        extends WarehouseSecurityTable<InvolvedPartyXProductTypeSecurityToken, InvolvedPartyXProductTypeSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                InvolvedPartyXProductTypeSecurityToken, InvolvedPartyXProductTypeSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyXProductTypeSecurityTokenID")
-
+    @Column(nullable = false, name = "InvolvedPartyXProductTypeSecurityTokenID")
     private java.util.UUID id;
-    @JoinColumn(name = "InvolvedPartyXProductTypeID",
+
+    @JoinColumn(
+            name = "InvolvedPartyXProductTypeID",
             referencedColumnName = "InvolvedPartyXProductTypeID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedPartyXProductType base;
 
-    public String toString()
-    {
+    public String toString() {
         return "InvolvedPartyXProductTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
     }
 
-    public InvolvedPartyXProductType getBase()
-    {
+    public InvolvedPartyXProductType getBase() {
         return this.base;
     }
 
-    public InvolvedPartyXProductTypeSecurityToken setBase(InvolvedPartyXProductType base)
-    {
+    public InvolvedPartyXProductTypeSecurityToken setBase(InvolvedPartyXProductType base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof InvolvedPartyXProductTypeSecurityToken))
-        {
+        if (!(o instanceof InvolvedPartyXProductTypeSecurityToken)) {
             return false;
         }
         final InvolvedPartyXProductTypeSecurityToken other = (InvolvedPartyXProductTypeSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -86,13 +74,11 @@ public class InvolvedPartyXProductTypeSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof InvolvedPartyXProductTypeSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

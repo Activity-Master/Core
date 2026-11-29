@@ -26,104 +26,78 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Event", name = "EventXGeography")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventXGeography
-        extends WarehouseClassificationRelationshipTable<Event,
-                                Geography,
-                                EventXGeography,
-                                EventXGeographyQueryBuilder,
-                                UUID,
-                                EventXGeographySecurityToken
-                                >
-{
+        extends WarehouseClassificationRelationshipTable<
+                Event, Geography, EventXGeography, EventXGeographyQueryBuilder, UUID, EventXGeographySecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "EventXGeographyID")
-
+    @Column(nullable = false, name = "EventXGeographyID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<EventXGeographySecurityToken> securities;
 
-    @JoinColumn(name = "EventID",
-            referencedColumnName = "EventID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "EventID", referencedColumnName = "EventID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Event eventID;
-    @JoinColumn(name = "GeographyID",
-            referencedColumnName = "GeographyID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "GeographyID", referencedColumnName = "GeographyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Geography geographyID;
 
     @Override
-    public void configureSecurityEntity(EventXGeographySecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(EventXGeographySecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<EventXGeographySecurityToken> getSecurities()
-    {
+    public List<EventXGeographySecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public EventXGeography setSecurities(List<EventXGeographySecurityToken> securities)
-    {
+    public EventXGeography setSecurities(List<EventXGeographySecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Event getEventID()
-    {
+    public Event getEventID() {
         return this.eventID;
     }
 
-    public EventXGeography setEventID(Event eventID)
-    {
+    public EventXGeography setEventID(Event eventID) {
         this.eventID = eventID;
         return this;
     }
 
-    public Geography getGeographyID()
-    {
+    public Geography getGeographyID() {
         return this.geographyID;
     }
 
-    public EventXGeography setGeographyID(Geography geographyID)
-    {
+    public EventXGeography setGeographyID(Geography geographyID) {
         this.geographyID = geographyID;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         EventXGeography that = (EventXGeography) o;
@@ -131,20 +105,17 @@ public class EventXGeography
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getId());
     }
 
     @Override
-    public Event getPrimary()
-    {
+    public Event getPrimary() {
         return getEventID();
     }
 
     @Override
-    public Geography getSecondary()
-    {
+    public Geography getSecondary() {
         return getGeographyID();
     }
 }

@@ -22,55 +22,41 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Security", name = "SecurityTokensSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SecurityTokensSecurityToken
-        extends WarehouseSecurityTable<SecurityTokensSecurityToken,
-                                SecurityTokensSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<SecurityTokensSecurityToken, SecurityTokensSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     @Id
-
-    @Column(nullable = false,
-            name = "SecurityTokenAccessID")
-
+    @Column(nullable = false, name = "SecurityTokenAccessID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "SecurityTokenToID",
-            referencedColumnName = "SecurityTokenID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "SecurityTokenToID", referencedColumnName = "SecurityTokenID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private SecurityToken base;
 
-    public SecurityToken getBase()
-    {
+    public SecurityToken getBase() {
         return base;
     }
 
-    public SecurityTokensSecurityToken setBase(SecurityToken base)
-    {
+    public SecurityTokensSecurityToken setBase(SecurityToken base) {
         this.base = base;
         return this;
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         SecurityTokensSecurityToken that = (SecurityTokensSecurityToken) o;
@@ -78,8 +64,7 @@ public class SecurityTokensSecurityToken
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hashCode(getId());
     }
 }

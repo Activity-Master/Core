@@ -39,25 +39,33 @@ public class TestInvolvedPartyService {
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin + post-startups. Idempotent: create only when absent, always start.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise Entity for InvolvedPartyService Testing");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "adminadmin!@"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.of(2, ChronoUnit.MINUTES));
+                .await()
+                .atMost(Duration.of(2, ChronoUnit.MINUTES));
     }
 
     private Uni<ISystems<?, ?>> getActivityMasterSystem(Mutiny.StatelessSession session) {
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
         ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);
-        return enterpriseService.getEnterprise(session, TestEnterprise.name())
-                .chain(ent -> systemsService.getActivityMaster(session, (IEnterprise<?, ?>) ent)
+        return enterpriseService
+                .getEnterprise(session, TestEnterprise.name())
+                .chain(ent -> systemsService
+                        .getActivityMaster(session, (IEnterprise<?, ?>) ent)
                         .map(sys -> (ISystems<?, ?>) sys));
     }
 
@@ -66,24 +74,31 @@ public class TestInvolvedPartyService {
     public void testCreateNameType_Idempotent_and_FindThrowsBeforeCreate() {
         // First: attempt to find before creation and expect NoResultException
         try {
-            sessionFactory.withStatelessTransaction(session -> {
-                IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
-                return getActivityMasterSystem(session)
-                        .chain(sys -> partyService.findInvolvedPartyNameType(session, "QA_DisplayName", (ISystems<?, ?>) sys));
-            }).await().atMost(Duration.ofMinutes(2));
+            sessionFactory
+                    .withStatelessTransaction(session -> {
+                        IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
+                        return getActivityMasterSystem(session)
+                                .chain(sys -> partyService.findInvolvedPartyNameType(
+                                        session, "QA_DisplayName", (ISystems<?, ?>) sys));
+                    })
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
             fail("Expected NoResultException before creating name type");
         } catch (Exception e) {
             // Depending on the layer, NoResultException may be wrapped; accept either direct or cause
             Throwable cause = e.getCause() != null ? e.getCause() : e;
-            Assertions.assertTrue(cause instanceof NoResultException, "Expected NoResultException before creating name type");
+            Assertions.assertTrue(
+                    cause instanceof NoResultException, "Expected NoResultException before creating name type");
         }
 
         // Second: create twice (idempotent)
         var uni = sessionFactory.withStatelessTransaction(session -> {
             IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
             return getActivityMasterSystem(session)
-                    .chain(sys -> partyService.createNameType(session, "QA_DisplayName", "Display Name Type", (ISystems<?, ?>) sys)
-                            .chain(created -> partyService.createNameType(session, "QA_DisplayName", "Display Name Type", (ISystems<?, ?>) sys))
+                    .chain(sys -> partyService
+                            .createNameType(session, "QA_DisplayName", "Display Name Type", (ISystems<?, ?>) sys)
+                            .chain(created -> partyService.createNameType(
+                                    session, "QA_DisplayName", "Display Name Type", (ISystems<?, ?>) sys))
                             .replaceWith(Uni.createFrom().voidItem()));
         });
         uni.await().atMost(Duration.ofMinutes(2));
@@ -95,10 +110,14 @@ public class TestInvolvedPartyService {
         var uni = sessionFactory.withStatelessTransaction(session -> {
             IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
             return getActivityMasterSystem(session)
-                    .chain(sys -> partyService.createIdentificationType(session, (ISystems<?, ?>) sys,
-                                    "QA_NationalID", "National Identification")
-                            .chain(created -> partyService.createIdentificationType(session, (ISystems<?, ?>) sys,
-                                    "QA_NationalID", "National Identification")) // idempotent
+                    .chain(sys -> partyService
+                            .createIdentificationType(
+                                    session, (ISystems<?, ?>) sys, "QA_NationalID", "National Identification")
+                            .chain(created -> partyService.createIdentificationType(
+                                    session,
+                                    (ISystems<?, ?>) sys,
+                                    "QA_NationalID",
+                                    "National Identification")) // idempotent
                             .replaceWith(Uni.createFrom().voidItem()));
         });
         uni.await().atMost(Duration.ofMinutes(2));
@@ -110,10 +129,10 @@ public class TestInvolvedPartyService {
         var uni = sessionFactory.withStatelessTransaction(session -> {
             IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
             return getActivityMasterSystem(session)
-                    .chain(sys -> partyService.createType(session, (ISystems<?, ?>) sys,
-                                    "QA_Person", "Person Type")
-                            .chain(created -> partyService.createType(session, (ISystems<?, ?>) sys,
-                                    "QA_Person", "Person Type")) // idempotent
+                    .chain(sys -> partyService
+                            .createType(session, (ISystems<?, ?>) sys, "QA_Person", "Person Type")
+                            .chain(created -> partyService.createType(
+                                    session, (ISystems<?, ?>) sys, "QA_Person", "Person Type")) // idempotent
                             .replaceWith(Uni.createFrom().voidItem()));
         });
         uni.await().atMost(Duration.ofMinutes(2));
@@ -124,22 +143,27 @@ public class TestInvolvedPartyService {
     public void testCreateInvolvedParty_OrganicTrue_and_FindAllByIdentificationType() {
         var uni = sessionFactory.withStatelessTransaction(session -> {
             IInvolvedPartyService<?> partyService = IGuiceContext.get(IInvolvedPartyService.class);
-            return getActivityMasterSystem(session)
-                    .chain(sys -> {
-                        String idType = "QA_NationalID2";
-                        String idValue = "QA-NAT-123456";
-                        return partyService.createIdentificationType(session, (ISystems<?, ?>) sys, idType, "National Identification")
-                                .chain(() -> partyService.createType(session, (ISystems<?, ?>) sys, "QA_Person2", "Person Type"))
-                                .chain(() -> partyService.createNameType(session, "QA_DisplayName2", "Display Name Type", (ISystems<?, ?>) sys))
-                                .chain(() -> partyService.create(session, (ISystems<?, ?>) sys, new Pair<>(idType, idValue), true))
-                                .chain(created -> partyService.findAllByIdentificationType(session, idType, idValue)
-                                        .invoke(list -> {
-                                            assertNotNull(list, "findAllByIdentificationType should not return null");
-                                            Assertions.assertFalse(((java.util.List<?>) list).isEmpty(), "findAllByIdentificationType should return at least one party");
-                                        })
-                                        .replaceWith(Uni.createFrom().voidItem())
-                                );
-                    });
+            return getActivityMasterSystem(session).chain(sys -> {
+                String idType = "QA_NationalID2";
+                String idValue = "QA-NAT-123456";
+                return partyService
+                        .createIdentificationType(session, (ISystems<?, ?>) sys, idType, "National Identification")
+                        .chain(() ->
+                                partyService.createType(session, (ISystems<?, ?>) sys, "QA_Person2", "Person Type"))
+                        .chain(() -> partyService.createNameType(
+                                session, "QA_DisplayName2", "Display Name Type", (ISystems<?, ?>) sys))
+                        .chain(() ->
+                                partyService.create(session, (ISystems<?, ?>) sys, new Pair<>(idType, idValue), true))
+                        .chain(created -> partyService
+                                .findAllByIdentificationType(session, idType, idValue)
+                                .invoke(list -> {
+                                    assertNotNull(list, "findAllByIdentificationType should not return null");
+                                    Assertions.assertFalse(
+                                            ((java.util.List<?>) list).isEmpty(),
+                                            "findAllByIdentificationType should return at least one party");
+                                })
+                                .replaceWith(Uni.createFrom().voidItem()));
+            });
         });
         uni.await().atMost(Duration.ofMinutes(2));
     }

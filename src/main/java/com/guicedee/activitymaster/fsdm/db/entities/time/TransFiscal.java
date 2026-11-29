@@ -12,65 +12,51 @@ import java.io.Serializable;
  * @author MMagon
  * @since
  */
-
 @Entity
-@Table(name = "Trans_Fiscal",
-       schema = "Time")
+@Table(name = "Trans_Fiscal", schema = "Time")
 @XmlRootElement
-public class TransFiscal
-		extends BaseEntity<TransFiscal, TransFiscalQueryBuilder, Integer>
-		implements Serializable
-{
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	@Basic(optional = false)
-	@Column(name = "DayID",
-	        nullable = false)
-	private Integer id;
-	@Basic(optional = false)
-	@Column(name = "FiscalDayID",
-	        nullable = false)
-	private int fiscalDayID;
-	
-	public TransFiscal()
-	{
-	}
-	
-	public TransFiscal(Integer id, int fiscalDayID)
-	{
-		this.id = id;
-		this.fiscalDayID = fiscalDayID;
-	}
-	
-	@Override
-	public Integer getId()
-	{
-		return id;
-	}
-	
-	@Override
-	public TransFiscal setId(Integer id)
-	{
-		this.id = id;
-		return this;
-	}
-	
-	public int getFiscalDayID()
-	{
-		return fiscalDayID;
-	}
-	
-	public TransFiscal setFiscalDayID(int fiscalDayID)
-	{
-		this.fiscalDayID = fiscalDayID;
-		return this;
-	}
-	
-	@Override
-	public String toString()
-	{
-		return id + " - " + fiscalDayID;
-	}
-	
+public class TransFiscal extends BaseEntity<TransFiscal, TransFiscalQueryBuilder, Integer> implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @Basic(optional = false)
+    @Column(name = "DayID", nullable = false)
+    private Integer id;
+
+    @Basic(optional = false)
+    @Column(name = "FiscalDayID", nullable = false)
+    private int fiscalDayID;
+
+    public TransFiscal() {}
+
+    public TransFiscal(Integer id, int fiscalDayID) {
+        this.id = id;
+        this.fiscalDayID = fiscalDayID;
+    }
+
+    @Override
+    public Integer getId() {
+        return id;
+    }
+
+    @Override
+    public TransFiscal setId(Integer id) {
+        this.id = id;
+        return this;
+    }
+
+    public int getFiscalDayID() {
+        return fiscalDayID;
+    }
+
+    public TransFiscal setFiscalDayID(int fiscalDayID) {
+        this.fiscalDayID = fiscalDayID;
+        return this;
+    }
+
+    @Override
+    public String toString() {
+        return id + " - " + fiscalDayID;
+    }
 }

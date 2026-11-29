@@ -37,8 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Log4j2
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-public class TestActivityMasterStatelessSystemRegistration
-{
+public class TestActivityMasterStatelessSystemRegistration {
     /** A fresh enterprise never touched by the stateful path — forces the real stateless registration. */
     private static final String ENTERPRISE = "SlSysRegCo";
 
@@ -46,8 +45,7 @@ public class TestActivityMasterStatelessSystemRegistration
     private UUID enterpriseId;
 
     @BeforeAll
-    public void setup()
-    {
+    public void setup() {
         com.guicedee.client.utils.LogUtils.addConsoleLogger(org.apache.logging.log4j.Level.INFO);
         ActivityMasterConfiguration.get().setApplicationEnterpriseName(ENTERPRISE);
         IGuiceContext.instance();
@@ -63,11 +61,13 @@ public class TestActivityMasterStatelessSystemRegistration
         ent.setName(ENTERPRISE);
         ent.setDescription("Stateless system-registration test enterprise");
 
-        IEnterprise<?, ?> created = sessionFactory.openStatelessSession()
+        IEnterprise<?, ?> created = sessionFactory
+                .openStatelessSession()
                 .chain(ss -> es.createNewEnterprise(ss, ent)
                         .chain(e -> es.startNewEnterprise(ss, ENTERPRISE, "admin", "!@adminadmin"))
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(5));
+                .await()
+                .atMost(Duration.ofMinutes(5));
 
         assertNotNull(created, "Purely-stateless create+start enterprise must complete and return the enterprise");
         enterpriseId = created.getId();
@@ -77,21 +77,20 @@ public class TestActivityMasterStatelessSystemRegistration
     @Test
     @Order(1)
     @DisplayName("Every master system registers a Systems row after a purely-stateless enterprise start")
-    public void allSystems_registerStatelessly()
-    {
+    public void allSystems_registerStatelessly() {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
 
-        List<IMasterSystem<?>> systems = new ArrayList<>(ActivityMasterConfiguration.get().getAllSystems());
+        List<IMasterSystem<?>> systems =
+                new ArrayList<>(ActivityMasterConfiguration.get().getAllSystems());
         assertFalse(systems.isEmpty(), "There must be master systems to install");
 
         // Key by CLASS name (not system name) so a missing/duplicate system name can never hide a gap.
-        Map<String, Boolean> registration = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, ENTERPRISE)
+        Map<String, Boolean> registration = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, ENTERPRISE)
                         .chain(ent -> {
                             Uni<Map<String, Boolean>> chain = Uni.createFrom().item(new LinkedHashMap<>());
-                            for (IMasterSystem<?> system : systems)
-                            {
+                            for (IMasterSystem<?> system : systems) {
                                 final String className = system.getClass().getSimpleName();
                                 final String name = system.getSystemName();
                                 chain = chain.chain(acc -> ss.doesSystemExist(session, (IEnterprise<?, ?>) ent, name)
@@ -101,8 +100,9 @@ public class TestActivityMasterStatelessSystemRegistration
                                         }));
                             }
                             return chain;
-                        })
-        ).await().atMost(Duration.ofMinutes(2));
+                        }))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         List<String> missing = registration.entrySet().stream()
                 .filter(e -> !Boolean.TRUE.equals(e.getValue()))
@@ -110,13 +110,13 @@ public class TestActivityMasterStatelessSystemRegistration
                 .toList();
 
         log.info("Stateless system registration result: {}", registration);
-        assertEquals(systems.size(), registration.size(),
+        assertEquals(
+                systems.size(),
+                registration.size(),
                 "Every discovered system must have a distinct registration entry (no system hidden by a shared name)");
-        assertTrue(missing.isEmpty(),
+        assertTrue(
+                missing.isEmpty(),
                 "All master systems must be registered after a purely-stateless enterprise start, but these were missing: "
                         + missing);
     }
 }
-
-
-

@@ -7,10 +7,10 @@ import com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyO
 import java.util.UUID;
 
 public class InvolvedPartyOrganicTypeQueryBuilder
-		extends QueryBuilderSCD<InvolvedPartyOrganicTypeQueryBuilder, InvolvedPartyOrganicType, UUID,
-		InvolvedPartyOrganicTypeSecurityTokenQueryBuilder>
-		implements IQueryBuilderNamesAndDescriptions<InvolvedPartyOrganicTypeQueryBuilder, InvolvedPartyOrganicType, UUID>
-
-{
-
-}
+        extends QueryBuilderSCD<
+                InvolvedPartyOrganicTypeQueryBuilder,
+                InvolvedPartyOrganicType,
+                UUID,
+                InvolvedPartyOrganicTypeSecurityTokenQueryBuilder>
+        implements IQueryBuilderNamesAndDescriptions<
+                InvolvedPartyOrganicTypeQueryBuilder, InvolvedPartyOrganicType, UUID> {}

@@ -30,95 +30,82 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClassificationDataConceptXClassification
-        extends WarehouseClassificationRelationshipTable<ClassificationDataConcept,
-                                Classification,
-                                ClassificationDataConceptXClassification,
-                                ClassificationDataConceptXClassificationQueryBuilder,
-                                UUID,
-                                ClassificationDataConceptXClassificationSecurityToken>
-        implements Serializable
-{
+        extends WarehouseClassificationRelationshipTable<
+                ClassificationDataConcept,
+                Classification,
+                ClassificationDataConceptXClassification,
+                ClassificationDataConceptXClassificationQueryBuilder,
+                UUID,
+                ClassificationDataConceptXClassificationSecurityToken>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "ClassificationDataConceptXClassificationID")
-
+    @Column(nullable = false, name = "ClassificationDataConceptXClassificationID")
     private java.util.UUID id;
+
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<ClassificationDataConceptXClassificationSecurityToken> securities;
 
-    @JoinColumn(name = "ClassificationDataConceptID",
+    @JoinColumn(
+            name = "ClassificationDataConceptID",
             referencedColumnName = "ClassificationDataConceptID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ClassificationDataConcept classificationDataConceptID;
 
     @Override
-    public void configureSecurityEntity(ClassificationDataConceptXClassificationSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(ClassificationDataConceptXClassificationSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-
-    public List<ClassificationDataConceptXClassificationSecurityToken> getSecurities()
-    {
+    public List<ClassificationDataConceptXClassificationSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public ClassificationDataConceptXClassification setSecurities(List<ClassificationDataConceptXClassificationSecurityToken> securities)
-    {
+    public ClassificationDataConceptXClassification setSecurities(
+            List<ClassificationDataConceptXClassificationSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public ClassificationDataConcept getClassificationDataConceptID()
-    {
+    public ClassificationDataConcept getClassificationDataConceptID() {
         return this.classificationDataConceptID;
     }
 
-    public ClassificationDataConceptXClassification setClassificationDataConceptID(ClassificationDataConcept classificationDataConceptID)
-    {
+    public ClassificationDataConceptXClassification setClassificationDataConceptID(
+            ClassificationDataConcept classificationDataConceptID) {
         this.classificationDataConceptID = classificationDataConceptID;
         return this;
     }
 
     @Override
-    public ClassificationDataConcept getPrimary()
-    {
+    public ClassificationDataConcept getPrimary() {
         return getClassificationDataConceptID();
     }
 
     @Override
-    public Classification getSecondary()
-    {
+    public Classification getSecondary() {
         return getClassificationID();
     }
 
-
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         ClassificationDataConceptXClassification that = (ClassificationDataConceptXClassification) o;
@@ -126,8 +113,7 @@ public class ClassificationDataConceptXClassification
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hashCode(getId());
     }
 }

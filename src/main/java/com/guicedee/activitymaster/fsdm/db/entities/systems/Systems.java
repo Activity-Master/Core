@@ -42,8 +42,7 @@ import static com.guicedee.client.IGuiceContext.*;
  */
 @SuppressWarnings("unused")
 @Entity
-@Table(name = "Systems",
-        schema = "dbo")
+@Table(name = "Systems", schema = "dbo")
 @XmlRootElement
 @Cacheable
 @org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
@@ -51,74 +50,55 @@ import static com.guicedee.client.IGuiceContext.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Log4j2
-public class Systems
-        extends WarehouseCoreTable<Systems, SystemsQueryBuilder, UUID, SystemsSecurityToken>
-        implements ISystems<Systems, SystemsQueryBuilder>,
-                           IContainsNameAndDescription<Systems>
-{
+public class Systems extends WarehouseCoreTable<Systems, SystemsQueryBuilder, UUID, SystemsSecurityToken>
+        implements ISystems<Systems, SystemsQueryBuilder>, IContainsNameAndDescription<Systems> {
     @Serial
     private static final long serialVersionUID = 1L;
-    @Id
-    @Column(nullable = false,
-            name = "SystemID")
-    @JsonValue
 
+    @Id
+    @Column(nullable = false, name = "SystemID")
+    @JsonValue
     private java.util.UUID id;
-    @Basic(optional = false,
-            fetch = FetchType.EAGER)
+
+    @Basic(optional = false, fetch = FetchType.EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 150)
-    @Column(nullable = false,
-            length = 150,
-            name = "SystemName")
+    @Size(min = 1, max = 150)
+    @Column(nullable = false, length = 150, name = "SystemName")
     private String name;
-    @Basic(optional = false,
-            fetch = FetchType.EAGER)
+
+    @Basic(optional = false, fetch = FetchType.EAGER)
     @NotNull
     @Size()
-    @Column(nullable = false,
-            length = 250,
-            name = "SystemDesc")
+    @Column(nullable = false, length = 250, name = "SystemDesc")
     private String description;
-    @Basic(optional = false,
-            fetch = FetchType.EAGER)
+
+    @Basic(optional = false, fetch = FetchType.EAGER)
     @NotNull
-    @Size(min = 1,
-            max = 250)
-    @Column(nullable = false,
-            length = 250,
-            name = "SystemHistoryName")
+    @Size(min = 1, max = 250)
+    @Column(nullable = false, length = 250, name = "SystemHistoryName")
     private String systemHistoryName;
 
-    @JoinColumn(name = "EnterpriseID",
-            referencedColumnName = "EnterpriseID",
-            nullable = false)
+    @JoinColumn(name = "EnterpriseID", referencedColumnName = "EnterpriseID", nullable = false)
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
     private Enterprise enterpriseID;
 
-    @JoinColumn(name = "ActiveFlagID",
-            referencedColumnName = "ActiveFlagID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.EAGER)
+    @JoinColumn(name = "ActiveFlagID", referencedColumnName = "ActiveFlagID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     private ActiveFlag activeFlagID;
 
     @OneToMany(
             mappedBy = "systemID",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<SystemsSecurityToken> securities;
 
-    public Systems(UUID systemID, String systemName, String systemDesc, String systemHistoryName)
-    {
+    public Systems(UUID systemID, String systemName, String systemDesc, String systemHistoryName) {
         id = systemID;
         name = systemName;
         description = systemDesc;
@@ -126,8 +106,7 @@ public class Systems
     }
 
     @Override
-    public void configureSecurityEntity(SystemsSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(SystemsSecurityToken securityEntity) {
         securityEntity.setBase(this);
         // Base is a read-only alias of SystemID. Persist the target system through
         // the writable association, replacing the provisioning caller's context.
@@ -135,14 +114,11 @@ public class Systems
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return getName();
     }
 
-
-    public void configureForClassification(SystemsXClassification classificationLink, ISystems<?, ?> system)
-    {
+    public void configureForClassification(SystemsXClassification classificationLink, ISystems<?, ?> system) {
         classificationLink.setSystemID(this);
     }
 
@@ -153,52 +129,58 @@ public class Systems
      *
      * @return A Uni that completes when the removal is done
      */
-    public Uni<Systems> remove(Mutiny.StatelessSession  session)
-    {
+    public Uni<Systems> remove(Mutiny.StatelessSession session) {
         IActiveFlagService<?> service = IGuiceContext.get(IActiveFlagService.class);
-        return service.getDeletedFlag(session, getEnterpriseID(), get(ActiveFlagSystem.class).getSystemToken(session, getEnterpriseID()).await().atMost(java.time.Duration.ofSeconds(50)))
-                       .chain(deletedFlag -> {
-                           setActiveFlagID((ActiveFlag) deletedFlag);
-                           return session.update(this).replaceWith(Uni.createFrom().item(this));
-                       })
-                       .onItem()
-                       .invoke(result -> {
-                           System.out.println("✅ System " + getName() + " successfully marked as removed");
-                       })
-                       .onFailure()
-                       .invoke(error -> {
-                           System.err.println("❌ Failed to remove system " + getName() + ": " + error.getMessage());
-                       });
+        return service.getDeletedFlag(
+                        session,
+                        getEnterpriseID(),
+                        get(ActiveFlagSystem.class)
+                                .getSystemToken(session, getEnterpriseID())
+                                .await()
+                                .atMost(java.time.Duration.ofSeconds(50)))
+                .chain(deletedFlag -> {
+                    setActiveFlagID((ActiveFlag) deletedFlag);
+                    return session.update(this).replaceWith(Uni.createFrom().item(this));
+                })
+                .onItem()
+                .invoke(result -> {
+                    System.out.println("✅ System " + getName() + " successfully marked as removed");
+                })
+                .onFailure()
+                .invoke(error -> {
+                    System.err.println("❌ Failed to remove system " + getName() + ": " + error.getMessage());
+                });
     }
 
-
-    public Uni<Systems> archive(Mutiny.StatelessSession session)
-    {
+    public Uni<Systems> archive(Mutiny.StatelessSession session) {
         IActiveFlagService<?> service = IGuiceContext.get(IActiveFlagService.class);
-        return service.getArchivedFlag(session, getEnterpriseID(), get(ActiveFlagSystem.class).getSystemToken(session, getEnterpriseID()).await().atMost(java.time.Duration.ofSeconds(50)))
-                       .chain(archivedFlag -> {
-                           setActiveFlagID((ActiveFlag) archivedFlag);
-                           return session.update(this).replaceWith(this);
-                       })
-                       .onItem()
-                       .invoke(result -> {
-                           log.debug("✅ System {} successfully archived", getName());
-                       })
-                       .onFailure()
-                       .invoke(error -> {
-                           log.error("❌ Failed to archive system {}: {}", getName(), error.getMessage(), error);
-                       });
+        return service.getArchivedFlag(
+                        session,
+                        getEnterpriseID(),
+                        get(ActiveFlagSystem.class)
+                                .getSystemToken(session, getEnterpriseID())
+                                .await()
+                                .atMost(java.time.Duration.ofSeconds(50)))
+                .chain(archivedFlag -> {
+                    setActiveFlagID((ActiveFlag) archivedFlag);
+                    return session.update(this).replaceWith(this);
+                })
+                .onItem()
+                .invoke(result -> {
+                    log.debug("✅ System {} successfully archived", getName());
+                })
+                .onFailure()
+                .invoke(error -> {
+                    log.error("❌ Failed to archive system {}: {}", getName(), error.getMessage(), error);
+                });
     }
 
     @Override
-    public boolean equals(Object o)
-    {
-        if (this == o)
-        {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
-        {
+        if (o == null || getClass() != o.getClass()) {
             return false;
         }
         Systems systems = (Systems) o;
@@ -206,83 +188,72 @@ public class Systems
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(getName());
     }
 
-
     @Override
-    public String getName()
-    {
+    public String getName() {
         return name;
     }
 
     @Override
-    public Systems setName(String name)
-    {
+    public Systems setName(String name) {
         this.name = name;
         return this;
     }
 
     @Override
-    public @NotNull @Size() String getDescription()
-    {
+    public @NotNull @Size() String getDescription() {
         return description;
     }
 
     @Override
-    public Systems setDescription(@NotNull @Size() String description)
-    {
+    public Systems setDescription(@NotNull @Size() String description) {
         this.description = description;
         return this;
     }
 
-    public String getSystemHistoryName()
-    {
+    public String getSystemHistoryName() {
         return systemHistoryName;
     }
 
-    public Systems setSystemHistoryName(@NotNull String systemHistoryName)
-    {
+    public Systems setSystemHistoryName(@NotNull String systemHistoryName) {
         this.systemHistoryName = systemHistoryName;
         return this;
     }
 
     @Override
-    public Enterprise getEnterpriseID()
-    {
+    public Enterprise getEnterpriseID() {
         return enterpriseID;
     }
 
-    public Systems setEnterpriseID(IEnterprise<?, ?> enterpriseID)
-    {
+    public Systems setEnterpriseID(IEnterprise<?, ?> enterpriseID) {
         this.enterpriseID = (Enterprise) enterpriseID;
         return this;
     }
 
-    public ActiveFlag getActiveFlagID()
-    {
+    public ActiveFlag getActiveFlagID() {
         return activeFlagID;
     }
 
     @Override
-    public Systems setActiveFlagID(IActiveFlag<?, ?> activeFlagID)
-    {
+    public Systems setActiveFlagID(IActiveFlag<?, ?> activeFlagID) {
         return setActiveFlagID((ActiveFlag) activeFlagID);
     }
 
-    public Systems setActiveFlagID(ActiveFlag activeFlagID)
-    {
+    public Systems setActiveFlagID(ActiveFlag activeFlagID) {
         this.activeFlagID = activeFlagID;
         return this;
     }
 
     @Override
-    public io.smallrye.mutiny.Uni<Void> configureForClassification(Mutiny.StatelessSession session, IWarehouseRelationshipClassificationTable linkTable, IClassification<?, ?> classificationValue, ISystems<?, ?> system)
-    {
-        ((SystemsXClassification) linkTable)
-                .setSystemID(this);
+    public io.smallrye.mutiny.Uni<Void> configureForClassification(
+            Mutiny.StatelessSession session,
+            IWarehouseRelationshipClassificationTable linkTable,
+            IClassification<?, ?> classificationValue,
+            ISystems<?, ?> system) {
+        ((SystemsXClassification) linkTable).setSystemID(this);
         return io.smallrye.mutiny.Uni.createFrom().voidItem();
     }
 }

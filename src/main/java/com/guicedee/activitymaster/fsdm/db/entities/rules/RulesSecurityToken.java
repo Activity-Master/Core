@@ -21,81 +21,63 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Rules", name = "RulesSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class RulesSecurityToken
-		extends WarehouseSecurityTable<RulesSecurityToken, RulesSecurityTokenQueryBuilder, UUID>
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "RulesSecurityTokenID")
+public class RulesSecurityToken extends WarehouseSecurityTable<RulesSecurityToken, RulesSecurityTokenQueryBuilder, UUID>
+        implements Serializable {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "RulesID",
-	            referencedColumnName = "RulesID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Rules base;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public String toString()
-	{
-		return "RulesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Id
+    @Column(nullable = false, name = "RulesSecurityTokenID")
+    private java.util.UUID id;
 
-	public Rules getBase()
-	{
-		return this.base;
-	}
-	
-	public RulesSecurityToken setBase(Rules base)
-	{
-		this.base = base;
-		return this;
-	}
-	
-	public boolean equals(final Object o)
-	{
-		if (o == this)
-		{
-			return true;
-		}
-		if (!(o instanceof RulesSecurityToken))
-		{
-			return false;
-		}
-		final RulesSecurityToken other = (RulesSecurityToken) o;
-		if (!other.canEqual(this))
-		{
-			return false;
-		}
-		final Object this$id = this.getId();
-		final Object other$id = other.getId();
-		return this$id == null ? other$id == null : this$id.equals(other$id);
-	}
-	
-	protected boolean canEqual(final Object other)
-	{
-		return other instanceof RulesSecurityToken;
-	}
-	
-	public int hashCode()
-	{
-		final int PRIME = 59;
-		int result = 1;
-		final Object $id = this.getId();
-		result = result * PRIME + ($id == null ? 43 : $id.hashCode());
-		return result;
-	}
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Rules base;
+
+    public String toString() {
+        return "RulesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public Rules getBase() {
+        return this.base;
+    }
+
+    public RulesSecurityToken setBase(Rules base) {
+        this.base = base;
+        return this;
+    }
+
+    public boolean equals(final Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof RulesSecurityToken)) {
+            return false;
+        }
+        final RulesSecurityToken other = (RulesSecurityToken) o;
+        if (!other.canEqual(this)) {
+            return false;
+        }
+        final Object this$id = this.getId();
+        final Object other$id = other.getId();
+        return this$id == null ? other$id == null : this$id.equals(other$id);
+    }
+
+    protected boolean canEqual(final Object other) {
+        return other instanceof RulesSecurityToken;
+    }
+
+    public int hashCode() {
+        final int PRIME = 59;
+        int result = 1;
+        final Object $id = this.getId();
+        result = result * PRIME + ($id == null ? 43 : $id.hashCode());
+        return result;
+    }
 }

@@ -37,8 +37,7 @@ import java.util.logging.Logger;
  * Mutiny {@link Uni} is bridged to a Vert.x {@link Future} so the auto-installed
  * {@code VertxFutureAdapter} can resolve it.</p>
  */
-public class FsdmGraphQLSchemaProvider implements IGraphQLSchemaProvider<FsdmGraphQLSchemaProvider>
-{
+public class FsdmGraphQLSchemaProvider implements IGraphQLSchemaProvider<FsdmGraphQLSchemaProvider> {
     private static final Logger log = Logger.getLogger(FsdmGraphQLSchemaProvider.class.getName());
 
     private static final String SDL = """
@@ -95,25 +94,23 @@ public class FsdmGraphQLSchemaProvider implements IGraphQLSchemaProvider<FsdmGra
             """;
 
     @Override
-    public TypeDefinitionRegistry getTypeDefinitions()
-    {
+    public TypeDefinitionRegistry getTypeDefinitions() {
         return new SchemaParser().parse(SDL);
     }
 
     @Override
-    public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder)
-    {
-        return builder
-                .scalar(WarehouseJsonScalar.create())
-                .type("Query", q -> q
-                        .dataFetcher("involvedParties", domain(session -> new InvolvedParty().builder(session)))
-                        .dataFetcher("arrangements", domain(session -> new Arrangement().builder(session)))
-                        .dataFetcher("events", domain(session -> new Event().builder(session)))
-                        .dataFetcher("products", domain(session -> new Product().builder(session)))
-                        .dataFetcher("resourceItems", domain(session -> new ResourceItem().builder(session)))
-                        .dataFetcher("classifications", domain(session -> new Classification().builder(session)))
-                        .dataFetcher("rules", domain(session -> new Rules().builder(session)))
-                );
+    public RuntimeWiring.Builder configureWiring(RuntimeWiring.Builder builder) {
+        return builder.scalar(WarehouseJsonScalar.create())
+                .type(
+                        "Query",
+                        q -> q.dataFetcher("involvedParties", domain(session -> new InvolvedParty().builder(session)))
+                                .dataFetcher("arrangements", domain(session -> new Arrangement().builder(session)))
+                                .dataFetcher("events", domain(session -> new Event().builder(session)))
+                                .dataFetcher("products", domain(session -> new Product().builder(session)))
+                                .dataFetcher("resourceItems", domain(session -> new ResourceItem().builder(session)))
+                                .dataFetcher(
+                                        "classifications", domain(session -> new Classification().builder(session)))
+                                .dataFetcher("rules", domain(session -> new Rules().builder(session))));
     }
 
     /**
@@ -123,8 +120,8 @@ public class FsdmGraphQLSchemaProvider implements IGraphQLSchemaProvider<FsdmGra
      * @return a data fetcher returning a Vert.x {@link Future} of serialised rows
      */
     @SuppressWarnings("rawtypes")
-    private DataFetcher<Future<List<Map<String, Object>>>> domain(Function<Mutiny.StatelessSession, QueryBuilderSCD> builderFn)
-    {
+    private DataFetcher<Future<List<Map<String, Object>>>> domain(
+            Function<Mutiny.StatelessSession, QueryBuilderSCD> builderFn) {
         return env -> {
             Map<String, Object> input = env.getArgument("query");
             String enterprise = (String) input.get("enterprise");
@@ -142,13 +139,10 @@ public class FsdmGraphQLSchemaProvider implements IGraphQLSchemaProvider<FsdmGra
         };
     }
 
-    private static List<Map<String, Object>> serialize(List<Object> rows)
-    {
+    private static List<Map<String, Object>> serialize(List<Object> rows) {
         List<Map<String, Object>> out = new ArrayList<>();
-        if (rows != null)
-        {
-            for (Object row : rows)
-            {
+        if (rows != null) {
+            for (Object row : rows) {
                 out.add(WarehouseEntitySerializer.toMap(row));
             }
         }
@@ -156,36 +150,29 @@ public class FsdmGraphQLSchemaProvider implements IGraphQLSchemaProvider<FsdmGra
     }
 
     @SuppressWarnings("unchecked")
-    private static WarehouseQuerySpec toSpec(Map<String, Object> input)
-    {
+    private static WarehouseQuerySpec toSpec(Map<String, Object> input) {
         WarehouseQuerySpec spec = new WarehouseQuerySpec();
         spec.setOrderBy((String) input.get("orderBy"));
         spec.setDescending(Boolean.TRUE.equals(input.get("descending")));
-        if (input.get("activeOnly") != null)
-        {
+        if (input.get("activeOnly") != null) {
             spec.setActiveOnly(Boolean.TRUE.equals(input.get("activeOnly")));
         }
-        if (input.get("inDateRange") != null)
-        {
+        if (input.get("inDateRange") != null) {
             spec.setInDateRange(Boolean.TRUE.equals(input.get("inDateRange")));
         }
         spec.setFirst((Integer) input.get("first"));
         spec.setMax((Integer) input.get("max"));
 
         Object rawFilters = input.get("filters");
-        if (rawFilters instanceof List<?> filters)
-        {
-            for (Object raw : filters)
-            {
-                if (raw instanceof Map<?, ?> filterMap)
-                {
+        if (rawFilters instanceof List<?> filters) {
+            for (Object raw : filters) {
+                if (raw instanceof Map<?, ?> filterMap) {
                     WarehouseQueryFilter filter = new WarehouseQueryFilter();
                     filter.setPath((String) filterMap.get("path"));
                     filter.setOperand(toOperand((String) filterMap.get("operand")));
                     filter.setValue((String) filterMap.get("value"));
                     Object values = filterMap.get("values");
-                    if (values instanceof List<?>)
-                    {
+                    if (values instanceof List<?>) {
                         filter.setValues((List<String>) values);
                     }
                     spec.addFilter(filter);
@@ -195,22 +182,15 @@ public class FsdmGraphQLSchemaProvider implements IGraphQLSchemaProvider<FsdmGra
         return spec;
     }
 
-    private static Operand toOperand(String name)
-    {
-        if (name == null || name.isBlank())
-        {
+    private static Operand toOperand(String name) {
+        if (name == null || name.isBlank()) {
             return Operand.Equals;
         }
-        try
-        {
+        try {
             return Operand.valueOf(name);
-        }
-        catch (IllegalArgumentException e)
-        {
+        } catch (IllegalArgumentException e) {
             log.warning("Unknown filter operand '" + name + "', defaulting to Equals");
             return Operand.Equals;
         }
     }
 }
-
-

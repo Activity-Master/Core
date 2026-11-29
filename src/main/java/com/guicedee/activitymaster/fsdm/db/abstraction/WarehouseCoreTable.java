@@ -23,7 +23,6 @@ import java.util.UUID;
 
 import static com.guicedee.client.IGuiceContext.*;
 
-
 /**
  * @param <J>
  * @author Marc Magon
@@ -33,13 +32,12 @@ import static com.guicedee.client.IGuiceContext.*;
 @SuppressWarnings("unchecked")
 @MappedSuperclass()
 @Log4j2
-public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S>,
-        Q extends QueryBuilderCore<Q, J, I>,
-        I extends java.util.UUID,
-        S extends WarehouseSecurityTable<S, ?, ?>
-        >
-        extends WarehouseBaseTable<J, Q, I>
-        implements IWarehouseCoreTable<J, Q, I, S> {
+public abstract class WarehouseCoreTable<
+                J extends WarehouseCoreTable<J, Q, I, S>,
+                Q extends QueryBuilderCore<Q, J, I>,
+                I extends java.util.UUID,
+                S extends WarehouseSecurityTable<S, ?, ?>>
+        extends WarehouseBaseTable<J, Q, I> implements IWarehouseCoreTable<J, Q, I, S> {
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -47,9 +45,7 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
     @Transient
     private transient SecurityTokenService securityTokenService;
 
-    public WarehouseCoreTable() {
-
-    }
+    public WarehouseCoreTable() {}
 
     /**
      * Resolves the {@link SecurityTokenService} for per-row default-security creation. The {@code @Inject}
@@ -80,7 +76,8 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
         // during install stays public. NB: this gates only the LIVE single-create path; the stateless batch
         // path used by the installer (createDefaultSecurity(StatelessSession, …)) is intentionally NOT gated
         // and always provisions the public default matrix for canonical/reference rows.
-        if (com.guicedee.activitymaster.fsdm.client.services.administration.ActivityMasterConfiguration.get().isSecurityEnabled()) {
+        if (com.guicedee.activitymaster.fsdm.client.services.administration.ActivityMasterConfiguration.get()
+                .isSecurityEnabled()) {
             // Scope-restricted default — no explicit per-record scope token (null): Administrators=CRUD,
             // Systems/Applications/Plugins=create/update/read, NO Everyone/Everywhere/Guests. Per-item
             // scoping remains the explicit opt-in via createScopeRestrictedSecurity(session, system, scope, …).
@@ -94,7 +91,8 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
         // Flush pending inserts first so the owning row (this) and any related rows are persisted before we
         // build their security tokens — otherwise the token's not-null FK ("base") can reference a still
         // transient value during bootstrap and fail at commit (outside this reactive chain).
-        return io.smallrye.mutiny.Uni.createFrom().voidItem()
+        return io.smallrye.mutiny.Uni.createFrom()
+                .voidItem()
                 .chain(() -> createDefaultAdministratorSecurityAccess(session, system, identity))
                 .chain(() -> createDefaultEveryoneSecurityAccess(session, system, identity))
                 .chain(() -> createDefaultEverywhereSecurityAccess(session, system, identity))
@@ -109,10 +107,13 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                 // been flushed (so its FK is still transient) — the corresponding rows are instead secured
                 // by the stateless batch pass during install. In those "not ready yet" cases we skip rather
                 // than fail; genuine errors still propagate.
-                .onFailure().recoverWithUni(t -> {
+                .onFailure()
+                .recoverWithUni(t -> {
                     if (isSecurityNotApplicableYet(t)) {
-                        log.debug("⏭️ Skipping per-row default security ({}): {}",
-                                t.getClass().getSimpleName(), t.getMessage());
+                        log.debug(
+                                "⏭️ Skipping per-row default security ({}): {}",
+                                t.getClass().getSimpleName(),
+                                t.getMessage());
                         return Uni.createFrom().voidItem();
                     }
                     return Uni.createFrom().failure(t);
@@ -137,7 +138,6 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
         return false;
     }
 
-
     /**
      * Batch, stateless-session variant of default-security creation. See
      * {@link com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.base.IWarehouseCoreTable#createDefaultSecurity(Mutiny.StatelessSession, ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag, java.util.Map, java.util.UUID...)}.
@@ -148,27 +148,37 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
      * their identifiers are needed for the foreign keys.
      */
     @Override
-    public Uni<Long> createDefaultSecurity(Mutiny.StatelessSession session,
-                                           ISystems<?, ?> system,
-                                           com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
-                                           com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
-                                           java.util.Map<String, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>> groupFolderTokens,
-                                           UUID... identityToken) {
+    public Uni<Long> createDefaultSecurity(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
+            java.util.Map<
+                            String,
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<
+                                    ?, ?>>
+                    groupFolderTokens,
+            UUID... identityToken) {
         return Uni.createFrom().deferred(() -> {
             List<S> rows = prepareDefaultSecurityRows(system, enterprise, activeFlag, groupFolderTokens);
-            return rows.isEmpty() ? Uni.createFrom().item(0L)
+            return rows.isEmpty()
+                    ? Uni.createFrom().item(0L)
                     : session.insertAll(128, rows.toArray()).replaceWith((long) rows.size());
         });
     }
 
     /** Prepares the canonical default grants without I/O for ordered bulk insertion. */
-    public List<S> prepareDefaultSecurityRows(ISystems<?, ?> system,
+    public List<S> prepareDefaultSecurityRows(
+            ISystems<?, ?> system,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
-            java.util.Map<String, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>> groupFolderTokens) {
+            java.util.Map<
+                            String,
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<
+                                    ?, ?>>
+                    groupFolderTokens) {
         // Standard access policy per token key: {create, update, delete, read}
-        record Grant(String key, boolean create, boolean update, boolean delete, boolean read) {
-        }
+        record Grant(String key, boolean create, boolean update, boolean delete, boolean read) {}
         List<Grant> grants = List.of(
                 new Grant(SECURITY_ADMINISTRATORS, true, true, true, true),
                 new Grant(SECURITY_EVERYONE, false, false, false, false),
@@ -176,8 +186,7 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                 new Grant(SECURITY_SYSTEMS, true, true, false, true),
                 new Grant(SECURITY_APPLICATIONS, true, true, false, true),
                 new Grant(SECURITY_PLUGINS, true, true, false, true),
-                new Grant(SECURITY_GUESTS, false, false, false, true)
-        );
+                new Grant(SECURITY_GUESTS, false, false, false, true));
 
         List<S> rows = new ArrayList<>();
         for (Grant grant : grants) {
@@ -205,12 +214,17 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
     }
 
     @Override
-    public Uni<Long> createSecurityGrant(Mutiny.StatelessSession session,
-                                         ISystems<?, ?> system,
-                                         com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
-                                         com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
-                                         com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> token,
-                                         boolean create, boolean update, boolean delete, boolean read, UUID... identityToken) {
+    public Uni<Long> createSecurityGrant(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> token,
+            boolean create,
+            boolean update,
+            boolean delete,
+            boolean read,
+            UUID... identityToken) {
         if (token == null) {
             return Uni.createFrom().item(0L);
         }
@@ -233,45 +247,70 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
     }
 
     @Override
-    public Uni<Long> createScopeRestrictedSecurity(Mutiny.StatelessSession session,
-                                                   ISystems<?, ?> system,
-                                                   com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
-                                                   com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
-                                                   java.util.Map<String, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>> groupFolderTokens,
-                                                   com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                   UUID... identityToken) {
+    public Uni<Long> createScopeRestrictedSecurity(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
+            java.util.Map<
+                            String,
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<
+                                    ?, ?>>
+                    groupFolderTokens,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            UUID... identityToken) {
         // Scope-restricted matrix: NO Everyone / Everywhere / Guests grants (those rows are intentionally
         // omitted → default-deny), so the record is NOT world-readable. Only Administrators and the
         // System/Application/Plugin folders retain access, PLUS a read grant for the supplied scope token —
         // so only identity tokens located at that scope node OR BELOW it (whose upward climb reaches the
         // scope token) may read the record.
-        record Grant(String key, boolean create, boolean update, boolean delete, boolean read) {
-        }
+        record Grant(String key, boolean create, boolean update, boolean delete, boolean read) {}
         List<Grant> grants = List.of(
                 new Grant(SECURITY_ADMINISTRATORS, true, true, true, true),
                 new Grant(SECURITY_SYSTEMS, true, true, false, true),
                 new Grant(SECURITY_APPLICATIONS, true, true, false, true),
-                new Grant(SECURITY_PLUGINS, true, true, false, true)
-        );
+                new Grant(SECURITY_PLUGINS, true, true, false, true));
         Uni<Long> chain = Uni.createFrom().item(0L);
 
         // Validate the complete required matrix before writing. One Hibernate session
         // must sequence its asynchronous writes; an invoke callback would discard each Uni.
-        if (groupFolderTokens == null || grants.stream().anyMatch(grant -> groupFolderTokens.get(grant.key()) == null)) {
-            return Uni.createFrom().failure(new IllegalStateException("Required restricted security folders unavailable"));
+        if (groupFolderTokens == null
+                || grants.stream().anyMatch(grant -> groupFolderTokens.get(grant.key()) == null)) {
+            return Uni.createFrom()
+                    .failure(new IllegalStateException("Required restricted security folders unavailable"));
         }
         for (Grant grant : grants) {
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> token =
                     groupFolderTokens.get(grant.key());
-            chain = chain.chain(total -> createSecurityGrant(session, system, enterprise, activeFlag, token,
-                    grant.create(), grant.update(), grant.delete(), grant.read(), identityToken)
+            chain = chain.chain(total -> createSecurityGrant(
+                            session,
+                            system,
+                            enterprise,
+                            activeFlag,
+                            token,
+                            grant.create(),
+                            grant.update(),
+                            grant.delete(),
+                            grant.read(),
+                            identityToken)
                     .map(perRow -> total + perRow)
-                    .onItem().invoke(perRow -> log.debug("Created {} default security rows for token {}", perRow, grant.key())));
+                    .onItem()
+                    .invoke(perRow -> log.debug("Created {} default security rows for token {}", perRow, grant.key())));
         }
         // The scope read-grant: the only path by which scoped identities (and their descendants) may read.
         if (scopeToken != null) {
-            chain = chain.chain(total -> createSecurityGrant(session, system, enterprise, activeFlag, scopeToken,
-                    false, false, false, true, identityToken)
+            chain = chain.chain(total -> createSecurityGrant(
+                            session,
+                            system,
+                            enterprise,
+                            activeFlag,
+                            scopeToken,
+                            false,
+                            false,
+                            false,
+                            true,
+                            identityToken)
                     .map(perRow -> total + perRow));
         }
         return chain;
@@ -279,46 +318,91 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
 
     /** Grouped grants are supported only for an unscoped protected identification relation. */
     @Override
-    public Uni<Long> createScopeRestrictedSecurityGrouped(Mutiny.StatelessSession session, ISystems<?, ?> system,
+    public Uni<Long> createScopeRestrictedSecurityGrouped(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
-            java.util.Map<String, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>> groupFolderTokens,
-            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
+            java.util.Map<
+                            String,
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<
+                                    ?, ?>>
+                    groupFolderTokens,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
             UUID... identityToken) {
-        if (scopeToken != null || !(this instanceof com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyIdentificationType))
-            return createScopeRestrictedSecurity(session, system, enterprise, activeFlag, groupFolderTokens, scopeToken, identityToken);
-        if (groupFolderTokens == null || java.util.List.of(SECURITY_ADMINISTRATORS, SECURITY_SYSTEMS, SECURITY_APPLICATIONS, SECURITY_PLUGINS)
-                .stream().anyMatch(key -> groupFolderTokens.get(key) == null))
-            return Uni.createFrom().failure(new IllegalStateException("Required restricted security folders unavailable"));
+        if (scopeToken != null
+                || !(this
+                        instanceof
+                        com.guicedee.activitymaster.fsdm.db.entities.involvedparty
+                                .InvolvedPartyXInvolvedPartyIdentificationType))
+            return createScopeRestrictedSecurity(
+                    session, system, enterprise, activeFlag, groupFolderTokens, scopeToken, identityToken);
+        if (groupFolderTokens == null
+                || java.util.List.of(SECURITY_ADMINISTRATORS, SECURITY_SYSTEMS, SECURITY_APPLICATIONS, SECURITY_PLUGINS)
+                        .stream()
+                        .anyMatch(key -> groupFolderTokens.get(key) == null))
+            return Uni.createFrom()
+                    .failure(new IllegalStateException("Required restricted security folders unavailable"));
         return insertProtectedIdentificationGrantsTogether(session, system, enterprise, activeFlag, groupFolderTokens);
     }
 
     /** Grouped form of the existing four-grant protected identification relation. */
-    private Uni<Long> insertProtectedIdentificationGrantsTogether(Mutiny.StatelessSession session,ISystems<?, ?> system,
+    private Uni<Long> insertProtectedIdentificationGrantsTogether(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.enterprise.IEnterprise<?, ?> enterprise,
             com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.activeflag.IActiveFlag<?, ?> activeFlag,
-            java.util.Map<String,com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>> groups) {
-        var keys=List.of(SECURITY_ADMINISTRATORS,SECURITY_SYSTEMS,SECURITY_APPLICATIONS,SECURITY_PLUGINS);
-        var sql=new StringBuilder("insert into party.involvedpartyxinvolvedpartyidentificationtypesecuritytoken "
-                +"(involvedpartyxinvolvedpartyidentificationtypesecuritytokenid,involvedpartyxinvolvedpartyidentificationtypeid,activeflagid,enterpriseid,systemid,originalsourcesystemid,originalsourcesystemuniqueid,securitytokenid,createallowed,updateallowed,deleteallowed,readallowed,effectivefromdate,effectivetodate,warehousecreatedtimestamp,warehouselastupdatedtimestamp,warehousefromdate) values ");
-        for(int i=0;i<keys.size();i++) {
-            if(i>0)sql.append(',');
-            sql.append("(:id").append(i).append(",:base,:flag,:enterprise,:system,:system,:origin,:principal").append(i)
-                    .append(",1,1,").append(i==0?1:0).append(",1,:from").append(i).append(",:to").append(i)
-                    .append(",:created").append(i).append(",:updated").append(i).append(",:date").append(i).append(')');
+            java.util.Map<
+                            String,
+                            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<
+                                    ?, ?>>
+                    groups) {
+        var keys = List.of(SECURITY_ADMINISTRATORS, SECURITY_SYSTEMS, SECURITY_APPLICATIONS, SECURITY_PLUGINS);
+        var sql = new StringBuilder(
+                "insert into party.involvedpartyxinvolvedpartyidentificationtypesecuritytoken "
+                        + "(involvedpartyxinvolvedpartyidentificationtypesecuritytokenid,involvedpartyxinvolvedpartyidentificationtypeid,activeflagid,enterpriseid,systemid,originalsourcesystemid,originalsourcesystemuniqueid,securitytokenid,createallowed,updateallowed,deleteallowed,readallowed,effectivefromdate,effectivetodate,warehousecreatedtimestamp,warehouselastupdatedtimestamp,warehousefromdate) values ");
+        for (int i = 0; i < keys.size(); i++) {
+            if (i > 0) sql.append(',');
+            sql.append("(:id")
+                    .append(i)
+                    .append(",:base,:flag,:enterprise,:system,:system,:origin,:principal")
+                    .append(i)
+                    .append(",1,1,")
+                    .append(i == 0 ? 1 : 0)
+                    .append(",1,:from")
+                    .append(i)
+                    .append(",:to")
+                    .append(i)
+                    .append(",:created")
+                    .append(i)
+                    .append(",:updated")
+                    .append(i)
+                    .append(",:date")
+                    .append(i)
+                    .append(')');
         }
-        var query=session.createNativeQuery(sql.toString()).setParameter("base",getId()).setParameter("flag",activeFlag.getId())
-                .setParameter("enterprise",enterprise.getId()).setParameter("system",system.getId()).setParameter("origin",new UUID(0,0));
-        for(int i=0;i<keys.size();i++) {
-            var defaults=new com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken();
-            query.setParameter("id"+i,defaults.getId()).setParameter("principal"+i,groups.get(keys.get(i)).getId())
-                    .setParameter("from"+i,defaults.getEffectiveFromDate()).setParameter("to"+i,defaults.getEffectiveToDate())
-                    .setParameter("created"+i,defaults.getWarehouseCreatedTimestamp()).setParameter("updated"+i,defaults.getWarehouseLastUpdatedTimestamp())
-                    .setParameter("date"+i,defaults.getWarehouseFromDate());
+        var query = session.createNativeQuery(sql.toString())
+                .setParameter("base", getId())
+                .setParameter("flag", activeFlag.getId())
+                .setParameter("enterprise", enterprise.getId())
+                .setParameter("system", system.getId())
+                .setParameter("origin", new UUID(0, 0));
+        for (int i = 0; i < keys.size(); i++) {
+            var defaults = new com.guicedee.activitymaster.fsdm.db.entities.involvedparty
+                    .InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken();
+            query.setParameter("id" + i, defaults.getId())
+                    .setParameter("principal" + i, groups.get(keys.get(i)).getId())
+                    .setParameter("from" + i, defaults.getEffectiveFromDate())
+                    .setParameter("to" + i, defaults.getEffectiveToDate())
+                    .setParameter("created" + i, defaults.getWarehouseCreatedTimestamp())
+                    .setParameter("updated" + i, defaults.getWarehouseLastUpdatedTimestamp())
+                    .setParameter("date" + i, defaults.getWarehouseFromDate());
         }
         return query.executeUpdate().map(count -> {
-            if(count!=keys.size())throw new IllegalStateException("Protected identification grant insert was incomplete");
-            return (long)count;
+            if (count != keys.size())
+                throw new IllegalStateException("Protected identification grant insert was incomplete");
+            return (long) count;
         });
     }
 
@@ -331,18 +415,26 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
      * the restricted matrix: Administrators=CRUD, Systems/Applications/Plugins=create/update/read,
      * <strong>no</strong> Everyone/Everywhere/Guests grants (→ not world-readable), and {@code scopeToken}=read.
      */
-    public Uni<Void> createScopeRestrictedSecurity(Mutiny.StatelessSession session, ISystems<?, ?> system,
-                                                   com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> scopeToken,
-                                                   java.util.UUID... identity) {
+    public Uni<Void> createScopeRestrictedSecurity(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?>
+                    scopeToken,
+            java.util.UUID... identity) {
         // Flush first so this owning row is persisted before its security rows reference it (base FK).
-        return io.smallrye.mutiny.Uni.createFrom().voidItem()
-                .chain(() -> securityTokenService().getAdministratorsFolder(session, system, identity)
+        return io.smallrye.mutiny.Uni.createFrom()
+                .voidItem()
+                .chain(() -> securityTokenService()
+                        .getAdministratorsFolder(session, system, identity)
                         .chain(admin -> grantOnLiveSession(session, system, admin, true, true, true, true)))
-                .chain(() -> securityTokenService().getSystemsFolder(session, system, identity)
+                .chain(() -> securityTokenService()
+                        .getSystemsFolder(session, system, identity)
                         .chain(sys -> grantOnLiveSession(session, system, sys, true, true, false, true)))
-                .chain(() -> securityTokenService().getApplicationsFolder(session, system, identity)
+                .chain(() -> securityTokenService()
+                        .getApplicationsFolder(session, system, identity)
                         .chain(app -> grantOnLiveSession(session, system, app, true, true, false, true)))
-                .chain(() -> securityTokenService().getPluginsFolder(session, system, identity)
+                .chain(() -> securityTokenService()
+                        .getPluginsFolder(session, system, identity)
                         .chain(plugin -> grantOnLiveSession(session, system, plugin, true, true, false, true)))
                 .chain(() -> scopeToken == null
                         ? Uni.createFrom().item((S) null)
@@ -355,15 +447,22 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
      * Find-or-create a single grant row linking {@code token} to this record on the LIVE session, with the
      * supplied flags. Shared by the live scope-restricted matrix.
      */
-    private Uni<S> grantOnLiveSession(Mutiny.StatelessSession session, ISystems<?, ?> system,
-                                      com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> token,
-                                      boolean create, boolean update, boolean delete, boolean read) {
+    private Uni<S> grantOnLiveSession(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken<?, ?> token,
+            boolean create,
+            boolean update,
+            boolean delete,
+            boolean read) {
         if (token == null) {
-            return Uni.createFrom().failure(new IllegalStateException("Required restricted security token unavailable"));
+            return Uni.createFrom()
+                    .failure(new IllegalStateException("Required restricted security token unavailable"));
         }
         S stAdmin = get(findPersistentSecurityClass());
         QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
-        return securities.findLinkedSecurityToken((SecurityToken) token, this)
+        return securities
+                .findLinkedSecurityToken((SecurityToken) token, this)
                 .inDateRange()
                 .setReturnFirst(true)
                 .get()
@@ -384,7 +483,8 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                         return session.insert(stEntity).replaceWith(stEntity);
                     }
                     if (result == null) {
-                        return Uni.createFrom().failure(new IllegalStateException("Restricted security lookup returned no result"));
+                        return Uni.createFrom()
+                                .failure(new IllegalStateException("Restricted security lookup returned no result"));
                     }
                     return Uni.createFrom().item((S) result);
                 });
@@ -397,9 +497,7 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
     public Uni<Long> countDefaultSecurity(Mutiny.StatelessSession session) {
         S stAdmin = get(findPersistentSecurityClass());
         QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
-        return securities.findLinkedSecurityTokens(this)
-                .inDateRange()
-                .getCount();
+        return securities.findLinkedSecurityTokens(this).inDateRange().getCount();
     }
 
     /**
@@ -427,7 +525,10 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                 return (UUID) baseTable.getId();
             }
         } catch (ReflectiveOperationException e) {
-            log.debug("Unable to resolve base id for security row {}: {}", row.getClass().getSimpleName(), e.getMessage());
+            log.debug(
+                    "Unable to resolve base id for security row {}: {}",
+                    row.getClass().getSimpleName(),
+                    e.getMessage());
         }
         return null;
     }
@@ -447,44 +548,49 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
     }
 
     @Override
-    public Uni<java.util.Set<UUID>> readableIds(Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
-        return get(SecurityTokenService.class).getApplicableSecurityTokenIds(session, system, identityToken)
+    public Uni<java.util.Set<UUID>> readableIds(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, UUID... identityToken) {
+        return get(SecurityTokenService.class)
+                .getApplicableSecurityTokenIds(session, system, identityToken)
                 .chain(applicable -> {
                     if (applicable == null || applicable.isEmpty()) {
                         return Uni.createFrom().item(java.util.Collections.<UUID>emptySet());
                     }
                     S stAdmin = get(findPersistentSecurityClass());
                     QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
-                    return securities.inDateRange()
-                            .getAll()
-                            .map(rows -> {
-                                java.util.Set<UUID> ids = new java.util.LinkedHashSet<>();
-                                for (Object o : rows) {
-                                    @SuppressWarnings("unchecked")
-                                    S row = (S) o;
-                                    var token = row.getSecurityTokenID();
-                                    if (token != null && applicable.contains(token.getId()) && row.isReadAllowed()) {
-                                        UUID baseId = extractBaseId(row);
-                                        if (baseId != null) {
-                                            ids.add(baseId);
-                                        }
-                                    }
+                    return securities.inDateRange().getAll().map(rows -> {
+                        java.util.Set<UUID> ids = new java.util.LinkedHashSet<>();
+                        for (Object o : rows) {
+                            @SuppressWarnings("unchecked")
+                            S row = (S) o;
+                            var token = row.getSecurityTokenID();
+                            if (token != null && applicable.contains(token.getId()) && row.isReadAllowed()) {
+                                UUID baseId = extractBaseId(row);
+                                if (baseId != null) {
+                                    ids.add(baseId);
                                 }
-                                return ids;
-                            });
+                            }
+                        }
+                        return ids;
+                    });
                 });
     }
 
-    private Uni<Boolean> hasGrant(Mutiny.StatelessSession session, ISystems<?, ?> system,
-                                  java.util.function.Predicate<S> grant, UUID... identityToken) {
-        return get(SecurityTokenService.class).getApplicableSecurityTokenIds(session, system, identityToken)
+    private Uni<Boolean> hasGrant(
+            Mutiny.StatelessSession session,
+            ISystems<?, ?> system,
+            java.util.function.Predicate<S> grant,
+            UUID... identityToken) {
+        return get(SecurityTokenService.class)
+                .getApplicableSecurityTokenIds(session, system, identityToken)
                 .chain(applicable -> {
                     if (applicable == null || applicable.isEmpty()) {
                         return Uni.createFrom().item(false);
                     }
                     S stAdmin = get(findPersistentSecurityClass());
                     QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
-                    return securities.findLinkedSecurityTokens(this)
+                    return securities
+                            .findLinkedSecurityTokens(this)
                             .inDateRange()
                             .getAll()
                             .map(rows -> {
@@ -507,51 +613,51 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
         S stAdmin = get(findPersistentSecurityClass());
         QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
 
-        return securities.findLinkedSecurityTokens(this)
-                .inDateRange()
-                .getAll()
-                .chain(result -> {
-                    log.debug("📋 Found {} security tokens to update sequentially", result.size());
+        return securities.findLinkedSecurityTokens(this).inDateRange().getAll().chain(result -> {
+            log.debug("📋 Found {} security tokens to update sequentially", result.size());
 
-                    // Start with a completed Uni to begin the chain
-                    Uni<Void> sequentialChain = Uni.createFrom()
-                            .voidItem();
+            // Start with a completed Uni to begin the chain
+            Uni<Void> sequentialChain = Uni.createFrom().voidItem();
 
-                    // Process each token sequentially by chaining operations
-                    for (Object exist : result) {
-                        final S existingToken = (S) exist;
-                        existingToken.setId(null);
-                        configureDefaultsForNewToken(existingToken, system);
+            // Process each token sequentially by chaining operations
+            for (Object exist : result) {
+                final S existingToken = (S) exist;
+                existingToken.setId(null);
+                configureDefaultsForNewToken(existingToken, system);
 
-                        // Add this operation to the chain
-                        sequentialChain = sequentialChain.chain(() -> {
-                            log.debug("🔄 Updating security token sequentially");
-                            return session.insert(existingToken)
-                                    .onItem()
-                                    .invoke(() -> log.debug("✅ Security token updated successfully"))
-                                    .onFailure()
-                                    .invoke(error -> log.error("❌ Failed to update security token: {}", error.getMessage(), error))
-                                    .replaceWithVoid();
-                        });
-                    }
-
-                    // Return the complete chain
-                    return sequentialChain
+                // Add this operation to the chain
+                sequentialChain = sequentialChain.chain(() -> {
+                    log.debug("🔄 Updating security token sequentially");
+                    return session.insert(existingToken)
                             .onItem()
-                            .invoke(() -> log.debug("✅ All security tokens updated successfully"))
+                            .invoke(() -> log.debug("✅ Security token updated successfully"))
                             .onFailure()
-                            .invoke(error -> log.error("❌ Error updating security tokens: {}", error.getMessage(), error));
+                            .invoke(error ->
+                                    log.error("❌ Failed to update security token: {}", error.getMessage(), error))
+                            .replaceWithVoid();
                 });
+            }
+
+            // Return the complete chain
+            return sequentialChain
+                    .onItem()
+                    .invoke(() -> log.debug("✅ All security tokens updated successfully"))
+                    .onFailure()
+                    .invoke(error -> log.error("❌ Error updating security tokens: {}", error.getMessage(), error));
+        });
     }
 
-    private Uni<S> createDefaultAdministratorSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    private Uni<S> createDefaultAdministratorSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🔧 Creating default administrator security access");
 
         S stAdmin = get(findPersistentSecurityClass());
-        return securityTokenService().getAdministratorsFolder(session, system, identity)
+        return securityTokenService()
+                .getAdministratorsFolder(session, system, identity)
                 .chain(administrators -> {
                     QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
-                    return securities.findLinkedSecurityToken((SecurityToken) administrators, this)
+                    return securities
+                            .findLinkedSecurityToken((SecurityToken) administrators, this)
                             .inDateRange()
                             .setReturnFirst(true)
                             .get()
@@ -568,21 +674,20 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                                 // Set the not-null "base" FK to this row BEFORE persisting so the insert is valid.
                                 configureSecurityEntity(stEntity);
 
-                                return (Uni) session.insert(stEntity)
-                                        .replaceWith(stEntity);
+                                return (Uni) session.insert(stEntity).replaceWith(stEntity);
                             })
                             .chain(result -> {
                                 if (result instanceof Uni) {
                                     return (Uni<S>) result;
                                 }
                                 log.debug("✅ Administrator security token already exists");
-                                return Uni.createFrom()
-                                        .item((S) result);
+                                return Uni.createFrom().item((S) result);
                             });
                 });
     }
 
-    private Uni<S> createDefaultEveryoneSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    private Uni<S> createDefaultEveryoneSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🔧 Creating default everyone security access with session");
 
         S stAdmin = get(findPersistentSecurityClass());
@@ -591,8 +696,9 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                 .chain(everyoneGroup -> {
                     QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
 
-                    return securities.findLinkedSecurityToken((SecurityToken) everyoneGroup, this)
-                            //.inActiveRange(enterprise)
+                    return securities
+                            .findLinkedSecurityToken((SecurityToken) everyoneGroup, this)
+                            // .inActiveRange(enterprise)
                             .inDateRange()
                             .setReturnFirst(true)
                             .get()
@@ -611,18 +717,17 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                                     // Set the not-null "base" FK to this row BEFORE persisting so the insert is valid.
                                     configureSecurityEntity(stEntity);
                                     log.debug("✅ Everyone security token created successfully");
-                                    return session.insert(stEntity)
-                                            .replaceWith(stEntity);
+                                    return session.insert(stEntity).replaceWith(stEntity);
                                 } else {
                                     log.debug("✅ Everyone security token already exists");
-                                    return Uni.createFrom()
-                                            .item((S) result);
+                                    return Uni.createFrom().item((S) result);
                                 }
                             });
                 });
     }
 
-    private Uni<S> createDefaultEverywhereSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    private Uni<S> createDefaultEverywhereSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🔧 Creating default everywhere security access with session");
 
         S stAdmin = get(findPersistentSecurityClass());
@@ -632,8 +737,9 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                     @SuppressWarnings("rawtypes")
                     QueryBuilderSecurities securities = stAdmin.builder(session);
 
-                    return securities.findLinkedSecurityToken((SecurityToken) everywhereGroup, this)
-                            //.inActiveRange(enterprise)
+                    return securities
+                            .findLinkedSecurityToken((SecurityToken) everywhereGroup, this)
+                            // .inActiveRange(enterprise)
                             .inDateRange()
                             .setReturnFirst(true)
                             .get()
@@ -652,18 +758,17 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                                     // Set the not-null "base" FK to this row BEFORE persisting so the insert is valid.
                                     configureSecurityEntity(stEntity);
                                     log.debug("✅ Everywhere security token created successfully");
-                                    return session.insert(stEntity)
-                                            .replaceWith(stEntity);
+                                    return session.insert(stEntity).replaceWith(stEntity);
                                 } else {
                                     log.debug("✅ Everywhere security token already exists");
-                                    return Uni.createFrom()
-                                            .item((S) result);
+                                    return Uni.createFrom().item((S) result);
                                 }
                             });
                 });
     }
 
-    private Uni<S> createDefaultSystemsSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    private Uni<S> createDefaultSystemsSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🔧 Creating default systems security access with session");
 
         S stAdmin = get(findPersistentSecurityClass());
@@ -673,8 +778,9 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                     @SuppressWarnings("rawtypes")
                     QueryBuilderSecurities securities = stAdmin.builder(session);
 
-                    return securities.findLinkedSecurityToken((SecurityToken) systemsFolder, this)
-                            //.inActiveRange(enterprise)
+                    return securities
+                            .findLinkedSecurityToken((SecurityToken) systemsFolder, this)
+                            // .inActiveRange(enterprise)
                             .inDateRange()
                             .setReturnFirst(true)
                             .get()
@@ -693,18 +799,17 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                                     // Set the not-null "base" FK to this row BEFORE persisting so the insert is valid.
                                     configureSecurityEntity(stEntity);
                                     log.debug("✅ Systems security token created successfully");
-                                    return session.insert(stEntity)
-                                            .replaceWith(stEntity);
+                                    return session.insert(stEntity).replaceWith(stEntity);
                                 } else {
                                     log.debug("✅ Systems security token already exists");
-                                    return Uni.createFrom()
-                                            .item((S) result);
+                                    return Uni.createFrom().item((S) result);
                                 }
                             });
                 });
     }
 
-    private Uni<S> createDefaultApplicationsSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    private Uni<S> createDefaultApplicationsSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🔧 Creating default applications security access with session");
 
         S stAdmin = get(findPersistentSecurityClass());
@@ -714,8 +819,9 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                     @SuppressWarnings("rawtypes")
                     QueryBuilderSecurities securities = stAdmin.builder(session);
 
-                    return securities.findLinkedSecurityToken((SecurityToken) applicationsFolder, this)
-                            //.inActiveRange(enterprise)
+                    return securities
+                            .findLinkedSecurityToken((SecurityToken) applicationsFolder, this)
+                            // .inActiveRange(enterprise)
                             .inDateRange()
                             .setReturnFirst(true)
                             .get()
@@ -734,18 +840,17 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                                     // Set the not-null "base" FK to this row BEFORE persisting so the insert is valid.
                                     configureSecurityEntity(stEntity);
                                     log.debug("✅ Applications security token created successfully");
-                                    return session.insert(stEntity)
-                                            .replaceWith(stEntity);
+                                    return session.insert(stEntity).replaceWith(stEntity);
                                 } else {
                                     log.debug("✅ Applications security token already exists");
-                                    return Uni.createFrom()
-                                            .item((S) result);
+                                    return Uni.createFrom().item((S) result);
                                 }
                             });
                 });
     }
 
-    private Uni<S> createDefaultPluginsSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    private Uni<S> createDefaultPluginsSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🔧 Creating default plugins security access with session");
 
         S stAdmin = get(findPersistentSecurityClass());
@@ -755,8 +860,9 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                     @SuppressWarnings("rawtypes")
                     QueryBuilderSecurities securities = stAdmin.builder(session);
 
-                    return securities.findLinkedSecurityToken((SecurityToken) pluginsFolder, this)
-                            //.inActiveRange(enterprise)
+                    return securities
+                            .findLinkedSecurityToken((SecurityToken) pluginsFolder, this)
+                            // .inActiveRange(enterprise)
                             .inDateRange()
                             .setReturnFirst(true)
                             .get()
@@ -775,18 +881,17 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                                     // Set the not-null "base" FK to this row BEFORE persisting so the insert is valid.
                                     configureSecurityEntity(stEntity);
                                     log.debug("✅ Plugins security token created successfully");
-                                    return session.insert(stEntity)
-                                            .replaceWith(stEntity);
+                                    return session.insert(stEntity).replaceWith(stEntity);
                                 } else {
                                     log.debug("✅ Plugins security token already exists");
-                                    return Uni.createFrom()
-                                            .item((S) result);
+                                    return Uni.createFrom().item((S) result);
                                 }
                             });
                 });
     }
 
-    private Uni<S> createDefaultGuestReadSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    private Uni<S> createDefaultGuestReadSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🔧 Creating default guest read security access with session");
 
         S stAdmin = get(findPersistentSecurityClass());
@@ -796,8 +901,9 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                     @SuppressWarnings("rawtypes")
                     QueryBuilderSecurities securities = stAdmin.builder(session);
 
-                    return securities.findLinkedSecurityToken((SecurityToken) guestsFolder, this)
-                            //.inActiveRange(enterprise)
+                    return securities
+                            .findLinkedSecurityToken((SecurityToken) guestsFolder, this)
+                            // .inActiveRange(enterprise)
                             .inDateRange()
                             .setReturnFirst(true)
                             .get()
@@ -816,12 +922,10 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
                                     // Set the not-null "base" FK to this row BEFORE persisting so the insert is valid.
                                     configureSecurityEntity(stEntity);
                                     log.debug("✅ Guest read security token created successfully");
-                                    return session.insert(stEntity)
-                                            .replaceWith(stEntity);
+                                    return session.insert(stEntity).replaceWith(stEntity);
                                 } else {
                                     log.debug("✅ Guest read security token already exists");
-                                    return Uni.createFrom()
-                                            .item((S) result);
+                                    return Uni.createFrom().item((S) result);
                                 }
                             });
                 });
@@ -840,47 +944,44 @@ public abstract class WarehouseCoreTable<J extends WarehouseCoreTable<J, Q, I, S
         stAdmin.setEnterpriseID(system.getEnterprise());
     }
 
-    public Uni<S> createDefaultGuestNoSecurityAccess(Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
+    public Uni<S> createDefaultGuestNoSecurityAccess(
+            Mutiny.StatelessSession session, ISystems<?, ?> system, java.util.UUID... identity) {
         log.debug("🎭 Creating default guest no-security access token for system: {}", system.getName());
 
-        return securityTokenService().getGuestsFolder(session, system, identity)
-                .chain(administrators -> {
-                    S stAdmin = get(findPersistentSecurityClass());
+        return securityTokenService().getGuestsFolder(session, system, identity).chain(administrators -> {
+            S stAdmin = get(findPersistentSecurityClass());
 
-                    @SuppressWarnings("rawtypes")
-                    QueryBuilderSecurities securities = stAdmin.builder(session);
+            @SuppressWarnings("rawtypes")
+            QueryBuilderSecurities securities = stAdmin.builder(session);
 
-                    return securities.findLinkedSecurityToken((SecurityToken) administrators, this)
-                            .inDateRange()
-                            .setReturnFirst(true)
-                            .get()
-                            .onFailure()
-                            .recoverWithItem(() -> {
-                                // Create new token if not found
-                                S stEntity = get(findPersistentSecurityClass());
-                                configureDefaultsForNewToken(stEntity, system);
-                                stEntity.setSecurityTokenID(administrators);
-                                stEntity.setCreateAllowed(false);
-                                stEntity.setUpdateAllowed(false);
-                                stEntity.setDeleteAllowed(false);
-                                stEntity.setReadAllowed(false);
+            return securities
+                    .findLinkedSecurityToken((SecurityToken) administrators, this)
+                    .inDateRange()
+                    .setReturnFirst(true)
+                    .get()
+                    .onFailure()
+                    .recoverWithItem(() -> {
+                        // Create new token if not found
+                        S stEntity = get(findPersistentSecurityClass());
+                        configureDefaultsForNewToken(stEntity, system);
+                        stEntity.setSecurityTokenID(administrators);
+                        stEntity.setCreateAllowed(false);
+                        stEntity.setUpdateAllowed(false);
+                        stEntity.setDeleteAllowed(false);
+                        stEntity.setReadAllowed(false);
 
-                                return session.insert(stEntity)
-                                        .chain(persisted -> {
-                                            configureSecurityEntity(stEntity);
-                                            log.debug("✅ Guest no-security token created successfully");
-                                            return Uni.createFrom()
-                                                    .item(stEntity);
-                                        });
-                            })
-                            .chain(result -> {
-                                if (result instanceof Uni) {
-                                    return (Uni<S>) result;
-                                }
-                                return Uni.createFrom()
-                                        .item((S) result);
-                            });
-                });
+                        return session.insert(stEntity).chain(persisted -> {
+                            configureSecurityEntity(stEntity);
+                            log.debug("✅ Guest no-security token created successfully");
+                            return Uni.createFrom().item(stEntity);
+                        });
+                    })
+                    .chain(result -> {
+                        if (result instanceof Uni) {
+                            return (Uni<S>) result;
+                        }
+                        return Uni.createFrom().item((S) result);
+                    });
+        });
     }
-
 }

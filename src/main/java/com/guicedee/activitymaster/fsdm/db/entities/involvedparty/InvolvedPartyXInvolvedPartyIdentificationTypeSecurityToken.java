@@ -13,7 +13,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -22,64 +21,57 @@ import java.util.UUID;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken
-        extends WarehouseSecurityTable<InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken,
-                                InvolvedPartyXInvolvedPartyIdentificationTypeSecurityTokenQueryBuilder, UUID>
-        implements Serializable
-{
+        extends WarehouseSecurityTable<
+                InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken,
+                InvolvedPartyXInvolvedPartyIdentificationTypeSecurityTokenQueryBuilder,
+                UUID>
+        implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "InvolvedPartyXInvolvedPartyIdentificationTypeSecurityTokenID")
-
+    @Column(nullable = false, name = "InvolvedPartyXInvolvedPartyIdentificationTypeSecurityTokenID")
     private java.util.UUID id;
 
-    @JoinColumn(name = "InvolvedPartyXInvolvedPartyIdentificationTypeID",
+    @JoinColumn(
+            name = "InvolvedPartyXInvolvedPartyIdentificationTypeID",
             referencedColumnName = "InvolvedPartyXInvolvedPartyIdentificationTypeID",
             nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private InvolvedPartyXInvolvedPartyIdentificationType base;
 
-    public String toString()
-    {
-        return "InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    public String toString() {
+        return "InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken(id=" + this.getId() + ", base="
+                + this.getBase() + ")";
     }
 
-    public InvolvedPartyXInvolvedPartyIdentificationType getBase()
-    {
+    public InvolvedPartyXInvolvedPartyIdentificationType getBase() {
         return this.base;
     }
 
-    public InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken setBase(InvolvedPartyXInvolvedPartyIdentificationType base)
-    {
+    public InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken setBase(
+            InvolvedPartyXInvolvedPartyIdentificationType base) {
         this.base = base;
         return this;
     }
 
-    public boolean equals(final Object o)
-    {
-        if (o == this)
-        {
+    public boolean equals(final Object o) {
+        if (o == this) {
             return true;
         }
-        if (!(o instanceof InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken))
-        {
+        if (!(o instanceof InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken)) {
             return false;
         }
-        final InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken other = (InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken) o;
-        if (!other.canEqual(this))
-        {
+        final InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken other =
+                (InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken) o;
+        if (!other.canEqual(this)) {
             return false;
         }
         final Object this$id = this.getId();
@@ -87,13 +79,11 @@ public class InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken
         return this$id == null ? other$id == null : this$id.equals(other$id);
     }
 
-    protected boolean canEqual(final Object other)
-    {
+    protected boolean canEqual(final Object other) {
         return other instanceof InvolvedPartyXInvolvedPartyIdentificationTypeSecurityToken;
     }
 
-    public int hashCode()
-    {
+    public int hashCode() {
         final int PRIME = 59;
         int result = 1;
         final Object $id = this.getId();

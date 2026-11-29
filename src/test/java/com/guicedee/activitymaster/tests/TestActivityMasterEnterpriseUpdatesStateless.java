@@ -41,44 +41,52 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
         // record + installs/registers every system via the stateless registerSystem path; startNewEnterprise
         // then seeds the admin + post-startups. Idempotent: create only when absent, always start.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
-        sessionFactory.openStatelessSession()
-                .chain(ss -> enterpriseService.getEnterprise(ss, TestEnterprise.name())
-                        .onFailure().recoverWithUni(t -> {
+        sessionFactory
+                .openStatelessSession()
+                .chain(ss -> enterpriseService
+                        .getEnterprise(ss, TestEnterprise.name())
+                        .onFailure()
+                        .recoverWithUni(t -> {
                             var ent = enterpriseService.get();
                             ent.setName(TestEnterprise.name());
                             ent.setDescription("Enterprise for stateless update tests");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, TestEnterprise.name(), "admin", "adminadmin!@"))
-                        .onFailure().recoverWithItem(e -> null)
+                        .chain(ent -> enterpriseService.startNewEnterprise(
+                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                        .onFailure()
+                        .recoverWithItem(e -> null)
                         .eventually(ss::close))
-                .await().atMost(Duration.ofMinutes(3));
+                .await()
+                .atMost(Duration.ofMinutes(3));
     }
 
     @Test
     @DisplayName("Test loadUpdates in Stateless Session")
     public void testLoadUpdates_Stateless() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-        
-        Integer updatesProcessed = sessionFactory.withStatelessSession(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> es.loadUpdates(session, (IEnterprise<?, ?>) ent))
-        ).await().atMost(Duration.ofMinutes(2));
-        
+
+        Integer updatesProcessed = sessionFactory
+                .withStatelessSession(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> es.loadUpdates(session, (IEnterprise<?, ?>) ent)))
+                .await()
+                .atMost(Duration.ofMinutes(2));
+
         assertNotNull(updatesProcessed);
         assertTrue(updatesProcessed >= 0, "Updates processed should be non-negative");
     }
-    
+
     @Test
     @DisplayName("Test getUpdates in Stateless Session")
     public void testGetUpdates_Stateless() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-        
-        var updates = sessionFactory.withStatelessSession(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> es.getUpdates(session, (IEnterprise<?, ?>) ent))
-        ).await().atMost(Duration.ofMinutes(1));
-        
+
+        var updates = sessionFactory
+                .withStatelessSession(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> es.getUpdates(session, (IEnterprise<?, ?>) ent)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
+
         assertNotNull(updates, "Available updates map should not be null");
     }
 
@@ -86,12 +94,13 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
     @DisplayName("Test getEnterpriseAppliedUpdates in Stateless Session")
     public void testGetEnterpriseAppliedUpdates_Stateless() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-        
-        var appliedUpdates = sessionFactory.withStatelessSession(session ->
-                es.getEnterprise(session, TestEnterprise.name())
-                        .chain(ent -> es.getEnterpriseAppliedUpdates(session, (IEnterprise<?, ?>) ent))
-        ).await().atMost(Duration.ofMinutes(1));
-        
+
+        var appliedUpdates = sessionFactory
+                .withStatelessSession(session -> es.getEnterprise(session, TestEnterprise.name())
+                        .chain(ent -> es.getEnterpriseAppliedUpdates(session, (IEnterprise<?, ?>) ent)))
+                .await()
+                .atMost(Duration.ofMinutes(1));
+
         assertNotNull(appliedUpdates, "Applied updates set should not be null");
     }
 
@@ -99,11 +108,12 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
     @DisplayName("Test isEnterpriseReady in Stateless Session")
     public void testIsEnterpriseReady_Stateless() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-        
-        IEnterprise<?, ?> ready = sessionFactory.withStatelessSession(session ->
-                es.isEnterpriseReady(session)
-        ).await().atMost(Duration.ofMinutes(1));
-        
+
+        IEnterprise<?, ?> ready = sessionFactory
+                .withStatelessSession(session -> es.isEnterpriseReady(session))
+                .await()
+                .atMost(Duration.ofMinutes(1));
+
         assertNotNull(ready, "Enterprise should be ready and returned");
         assertEquals(TestEnterprise.name(), ready.getName());
     }
@@ -112,19 +122,31 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
     @DisplayName("Test findEnterprisesWithClassification in Stateless Session")
     public void testFindEnterprisesWithClassification_Stateless() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
-        com.guicedee.activitymaster.fsdm.client.services.IClassificationService<?> cs = IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.IClassificationService.class);
-        com.guicedee.activitymaster.fsdm.client.services.ISystemsService<?> ss = IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISystemsService.class);
+        com.guicedee.activitymaster.fsdm.client.services.IClassificationService<?> cs =
+                IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.IClassificationService.class);
+        com.guicedee.activitymaster.fsdm.client.services.ISystemsService<?> ss =
+                IGuiceContext.get(com.guicedee.activitymaster.fsdm.client.services.ISystemsService.class);
 
-        List<IEnterprise<?, ?>> list = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        List<IEnterprise<?, ?>> list = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> es.loadUpdates(session, (IEnterprise<?, ?>) ent)
                                 .chain(count -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent)
-                                        .chain(sys -> cs.find(session, com.guicedee.activitymaster.fsdm.client.services.classifications.EnterpriseClassifications.LastUpdateDate.toString(), (com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems.ISystems<?, ?>) sys)
-                                                .chain(cls -> es.findEnterprisesWithClassification(session, cls)))))
-        ).await().atMost(Duration.ofMinutes(1));
+                                        .chain(sys -> cs.find(
+                                                        session,
+                                                        com.guicedee.activitymaster.fsdm.client.services.classifications
+                                                                .EnterpriseClassifications.LastUpdateDate.toString(),
+                                                        (com.guicedee.activitymaster.fsdm.client.services.builders
+                                                                                .warehouse.systems.ISystems<
+                                                                        ?, ?>)
+                                                                sys)
+                                                .chain(cls -> es.findEnterprisesWithClassification(session, cls))))))
+                .await()
+                .atMost(Duration.ofMinutes(1));
 
         assertNotNull(list, "Enterprise list should not be null");
-        assertTrue(list.stream().anyMatch(e -> e.getName().equals(TestEnterprise.name())), "Test Enterprise should be found by classification");
+        assertTrue(
+                list.stream().anyMatch(e -> e.getName().equals(TestEnterprise.name())),
+                "Test Enterprise should be found by classification");
     }
 
     /**
@@ -140,12 +162,14 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
 
-        IClassification<?, ?> icon = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        IClassification<?, ?> icon = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> es.loadUpdates(session, (IEnterprise<?, ?>) ent)
                                 .chain(count -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                                .chain(sys -> cs.find(session, ResourceItemClassifications.Icon.name(), (ISystems<?, ?>) sys)))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .chain(sys -> cs.find(
+                                        session, ResourceItemClassifications.Icon.name(), (ISystems<?, ?>) sys))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertNotNull(icon, "Stateless install (ResourceItemsBaseSetup twin) must seed the 'Icon' classification");
         assertEquals(ResourceItemClassifications.Icon.name(), icon.getName(), "Resolved classification must be 'Icon'");
@@ -158,7 +182,8 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
      * was unseeded on the stateless path; now it must complete.
      */
     @Test
-    @DisplayName("Stateless createProductType + addOrReuseClassification(Icon) completes (NoResultException regression)")
+    @DisplayName(
+            "Stateless createProductType + addOrReuseClassification(Icon) completes (NoResultException regression)")
     public void createProductType_thenAddIconClassification_stateless_completes() {
         IEnterpriseService<?> es = IGuiceContext.get(IEnterpriseService.class);
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
@@ -167,14 +192,20 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
         final String hex = Long.toHexString(System.nanoTime());
         final String typeName = "SlIconProdType_" + hex;
 
-        Boolean ok = sessionFactory.withStatelessTransaction(session ->
-                es.getEnterprise(session, TestEnterprise.name())
+        Boolean ok = sessionFactory
+                .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> es.loadUpdates(session, (IEnterprise<?, ?>) ent)
                                 .chain(count -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                                .chain(sys -> ps.createProductType(session, typeName, "stateless product type", (ISystems<?, ?>) sys)
-                                        .chain(pt -> pt.addOrReuseClassification(session, ResourceItemClassifications.Icon, "icon-" + hex + ".png", (ISystems<?, ?>) sys)
-                                                .replaceWith(Boolean.TRUE))))
-        ).await().atMost(Duration.ofMinutes(2));
+                                .chain(sys -> ps.createProductType(
+                                                session, typeName, "stateless product type", (ISystems<?, ?>) sys)
+                                        .chain(pt -> pt.addOrReuseClassification(
+                                                        session,
+                                                        ResourceItemClassifications.Icon,
+                                                        "icon-" + hex + ".png",
+                                                        (ISystems<?, ?>) sys)
+                                                .replaceWith(Boolean.TRUE)))))
+                .await()
+                .atMost(Duration.ofMinutes(2));
 
         assertTrue(ok, "createProductType then addOrReuseClassification(Icon) must complete on the stateless path");
     }
@@ -192,15 +223,17 @@ public class TestActivityMasterEnterpriseUpdatesStateless {
         ISystemsService<?> ss = IGuiceContext.get(ISystemsService.class);
         IClassificationService<?> cs = IGuiceContext.get(IClassificationService.class);
 
-        List<String> baseNames = List.of("Products", "Address", "Languages", "InvolvedPartyEvents", "InvolvedPartyArrangements");
+        List<String> baseNames =
+                List.of("Products", "Address", "Languages", "InvolvedPartyEvents", "InvolvedPartyArrangements");
 
         for (String name : baseNames) {
-            IClassification<?, ?> found = sessionFactory.withStatelessTransaction(session ->
-                    es.getEnterprise(session, TestEnterprise.name())
+            IClassification<?, ?> found = sessionFactory
+                    .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                             .chain(ent -> es.loadUpdates(session, (IEnterprise<?, ?>) ent)
                                     .chain(count -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
-                                    .chain(sys -> cs.find(session, name, (ISystems<?, ?>) sys)))
-            ).await().atMost(Duration.ofMinutes(2));
+                                    .chain(sys -> cs.find(session, name, (ISystems<?, ?>) sys))))
+                    .await()
+                    .atMost(Duration.ofMinutes(2));
 
             assertNotNull(found, "Stateless install must seed base classification: " + name);
             assertEquals(name, found.getName(), "Resolved classification must be: " + name);

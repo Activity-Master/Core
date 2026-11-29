@@ -32,122 +32,98 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ArrangementXInvolvedParty
-		extends WarehouseClassificationRelationshipTable<Arrangement,
-                                InvolvedParty,
-                                ArrangementXInvolvedParty,
-                                ArrangementXInvolvedPartyQueryBuilder,
-                                UUID,
-                                ArrangementXInvolvedPartySecurityToken
-                                >
-		implements Serializable
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "ArrangementXInvolvedPartyID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ArrangementID",
-	            referencedColumnName = "ArrangementID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private Arrangement arrangementID;
-	
-	@JoinColumn(name = "InvolvedPartyID",
-	            referencedColumnName = "InvolvedPartyID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private InvolvedParty involvedPartyID;
-	
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<ArrangementXInvolvedPartySecurityToken> securities;
+        extends WarehouseClassificationRelationshipTable<
+                Arrangement,
+                InvolvedParty,
+                ArrangementXInvolvedParty,
+                ArrangementXInvolvedPartyQueryBuilder,
+                UUID,
+                ArrangementXInvolvedPartySecurityToken>
+        implements Serializable {
 
-	@Override
-	public void configureSecurityEntity(ArrangementXInvolvedPartySecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public ArrangementXInvolvedParty setArrangementID(Arrangement arrangementID)
-	{
-		this.arrangementID = arrangementID;
-		return this;
-	}
-	
-	public ArrangementXInvolvedParty setInvolvedPartyID(InvolvedParty involvedPartyID)
-	{
-		this.involvedPartyID = involvedPartyID;
-		return this;
-	}
-	
-	public ArrangementXInvolvedParty setSecurities(List<ArrangementXInvolvedPartySecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	@Override
-	public Arrangement getPrimary()
-	{
-		return (Arrangement) getArrangementID();
-	}
-	
-	@Override
-	public InvolvedParty getSecondary()
-	{
-		return getInvolvedPartyID();
-	}
+    @Id
+    @Column(nullable = false, name = "ArrangementXInvolvedPartyID")
+    private java.util.UUID id;
 
-	public IArrangement<?,?> getArrangementID()
-	{
-		return arrangementID;
-	}
-	
-	public InvolvedParty getInvolvedPartyID()
-	{
-		return involvedPartyID;
-	}
-	
-	public List<ArrangementXInvolvedPartySecurityToken> getSecurities()
-	{
-		return securities;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		ArrangementXInvolvedParty that = (ArrangementXInvolvedParty) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "ArrangementID", referencedColumnName = "ArrangementID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Arrangement arrangementID;
+
+    @JoinColumn(name = "InvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private InvolvedParty involvedPartyID;
+
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<ArrangementXInvolvedPartySecurityToken> securities;
+
+    @Override
+    public void configureSecurityEntity(ArrangementXInvolvedPartySecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public ArrangementXInvolvedParty setArrangementID(Arrangement arrangementID) {
+        this.arrangementID = arrangementID;
+        return this;
+    }
+
+    public ArrangementXInvolvedParty setInvolvedPartyID(InvolvedParty involvedPartyID) {
+        this.involvedPartyID = involvedPartyID;
+        return this;
+    }
+
+    public ArrangementXInvolvedParty setSecurities(List<ArrangementXInvolvedPartySecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    @Override
+    public Arrangement getPrimary() {
+        return (Arrangement) getArrangementID();
+    }
+
+    @Override
+    public InvolvedParty getSecondary() {
+        return getInvolvedPartyID();
+    }
+
+    public IArrangement<?, ?> getArrangementID() {
+        return arrangementID;
+    }
+
+    public InvolvedParty getInvolvedPartyID() {
+        return involvedPartyID;
+    }
+
+    public List<ArrangementXInvolvedPartySecurityToken> getSecurities() {
+        return securities;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArrangementXInvolvedParty that = (ArrangementXInvolvedParty) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

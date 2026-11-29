@@ -8,9 +8,6 @@ import com.guicedee.activitymaster.fsdm.db.entities.events.EventType;
 import java.util.UUID;
 
 public class EventTypeQueryBuilder
-		extends QueryBuilderSCD<EventTypeQueryBuilder, EventType, UUID, EventTypeSecurityTokenQueryBuilder>
-		implements IEventTypeQueryBuilder<EventTypeQueryBuilder, EventType>,
-		           IQueryBuilderNamesAndDescriptions<EventTypeQueryBuilder, EventType, UUID>
-{
-
-}
+        extends QueryBuilderSCD<EventTypeQueryBuilder, EventType, UUID, EventTypeSecurityTokenQueryBuilder>
+        implements IEventTypeQueryBuilder<EventTypeQueryBuilder, EventType>,
+                IQueryBuilderNamesAndDescriptions<EventTypeQueryBuilder, EventType, UUID> {}

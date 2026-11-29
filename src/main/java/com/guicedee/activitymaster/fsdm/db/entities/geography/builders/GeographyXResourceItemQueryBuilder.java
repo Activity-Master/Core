@@ -8,18 +8,20 @@ import jakarta.persistence.metamodel.SingularAttribute;
 import java.util.UUID;
 
 public class GeographyXResourceItemQueryBuilder
-		extends QueryBuilderRelationshipClassification<Geography, ResourceItem, GeographyXResourceItemQueryBuilder,
-		GeographyXResourceItem, UUID,GeographyXResourceItemSecurityTokenQueryBuilder>
-{
-	@Override
-	public SingularAttribute<GeographyXResourceItem, Geography> getPrimaryAttribute()
-	{
-		return GeographyXResourceItem_.geographyID;
-	}
-	
-	@Override
-	public SingularAttribute<GeographyXResourceItem, ResourceItem> getSecondaryAttribute()
-	{
-		return GeographyXResourceItem_.resourceItemID;
-	}
+        extends QueryBuilderRelationshipClassification<
+                Geography,
+                ResourceItem,
+                GeographyXResourceItemQueryBuilder,
+                GeographyXResourceItem,
+                UUID,
+                GeographyXResourceItemSecurityTokenQueryBuilder> {
+    @Override
+    public SingularAttribute<GeographyXResourceItem, Geography> getPrimaryAttribute() {
+        return GeographyXResourceItem_.geographyID;
+    }
+
+    @Override
+    public SingularAttribute<GeographyXResourceItem, ResourceItem> getSecondaryAttribute() {
+        return GeographyXResourceItem_.resourceItemID;
+    }
 }

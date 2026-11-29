@@ -32,37 +32,24 @@ import static com.guicedee.client.IGuiceContext.get;
  */
 @MappedSuperclass
 public abstract class WarehouseSCDTable<
-        J extends WarehouseSCDTable<J, Q, I, S>,
-        Q extends QueryBuilderSCD<Q, J, I, ?>,
-        I extends java.util.UUID,
-        S extends WarehouseSecurityTable<S, ?, I>
-        >
+                J extends WarehouseSCDTable<J, Q, I, S>,
+                Q extends QueryBuilderSCD<Q, J, I, ?>,
+                I extends java.util.UUID,
+                S extends WarehouseSecurityTable<S, ?, I>>
         extends WarehouseTable<J, Q, I, S>
-        implements IContainsActiveFlags<J>,
-        IContainsEnterprise<J>,
-        IContainsSystem<J> {
+        implements IContainsActiveFlags<J>, IContainsEnterprise<J>, IContainsSystem<J> {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @JoinColumn(name = "ActiveFlagID",
-            referencedColumnName = "ActiveFlagID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "ActiveFlagID", referencedColumnName = "ActiveFlagID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private ActiveFlag activeFlagID;
 
-    @JoinColumn(name = "SystemID",
-            referencedColumnName = "SystemID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
-
+    @JoinColumn(name = "SystemID", referencedColumnName = "SystemID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Systems systemID;
 
-
-    public WarehouseSCDTable() {
-    }
+    public WarehouseSCDTable() {}
 
     @NotNull
     @SuppressWarnings("unchecked")
@@ -79,37 +66,33 @@ public abstract class WarehouseSCDTable<
                     setActiveFlagID(flag);
                     return Uni.createFrom().voidItem();
                 })
-                .await().atMost(Duration.of(50L, ChronoUnit.SECONDS));
+                .await()
+                .atMost(Duration.of(50L, ChronoUnit.SECONDS));
         setEnterpriseID(requestingSystem.getEnterpriseID());
         return (J) this;
     }
 
-
     @SuppressWarnings("unchecked")
     public Uni<J> remove(Mutiny.StatelessSession session) {
         IActiveFlagService<?> service = com.guicedee.client.IGuiceContext.get(IActiveFlagService.class);
-        return (Uni) get(ActiveFlagSystem.class).getSystemToken(session, getEnterpriseID())
-                .chain(systemToken ->
-                        service.getDeletedFlag(session, getEnterpriseID(), systemToken)
-                )
+        return (Uni) get(ActiveFlagSystem.class)
+                .getSystemToken(session, getEnterpriseID())
+                .chain(systemToken -> service.getDeletedFlag(session, getEnterpriseID(), systemToken))
                 .onItem()
                 .invoke(flag -> {
                     setActiveFlagID(flag);
                     setEffectiveToDate(QueryBuilderSCD.convertToUTCDateTime(com.entityassist.RootEntity.getNow()));
                 })
                 .chain(flag -> session.update(this).replaceWith(this))
-                .log("Removed record from database")
-                ;
+                .log("Removed record from database");
     }
-
 
     @SuppressWarnings("unchecked")
     public Uni<J> archive(Mutiny.StatelessSession session) {
         IActiveFlagService<?> service = com.guicedee.client.IGuiceContext.get(IActiveFlagService.class);
-        return (Uni) get(ActiveFlagSystem.class).getSystemToken(session, getEnterpriseID())
-                .chain(systemToken ->
-                        service.getArchivedFlag(session, getEnterpriseID(), systemToken)
-                )
+        return (Uni) get(ActiveFlagSystem.class)
+                .getSystemToken(session, getEnterpriseID())
+                .chain(systemToken -> service.getArchivedFlag(session, getEnterpriseID(), systemToken))
                 .onItem()
                 .invoke(flag -> {
                     setActiveFlagID(flag);
@@ -129,7 +112,6 @@ public abstract class WarehouseSCDTable<
         return (J) this;
     }
 
-
     public Systems getSystemID() {
         return this.systemID;
     }
@@ -139,5 +121,4 @@ public abstract class WarehouseSCDTable<
         this.systemID = (Systems) systemID;
         return (J) this;
     }
-
 }

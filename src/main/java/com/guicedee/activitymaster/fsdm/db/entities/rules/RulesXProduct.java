@@ -25,102 +25,79 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Rules", name = "RulesXProduct")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-        generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class RulesXProduct
-        extends WarehouseClassificationRelationshipTable<Rules,
-                                Product,
-                                RulesXProduct,
-                                RulesXProductQueryBuilder,
-                                UUID,
-                                RulesXProductSecurityToken>
-{
+        extends WarehouseClassificationRelationshipTable<
+                Rules, Product, RulesXProduct, RulesXProductQueryBuilder, UUID, RulesXProductSecurityToken> {
 
     @Serial
     private static final long serialVersionUID = 1L;
+
     @Id
-
-    @Column(nullable = false,
-            name = "RulesXProductID")
-
+    @Column(nullable = false, name = "RulesXProductID")
     private java.util.UUID id;
 
     @OneToMany(
             mappedBy = "base",
-            fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
     private List<RulesXProductSecurityToken> securities;
 
-    @JoinColumn(name = "RulesID",
-            referencedColumnName = "RulesID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+    @JoinColumn(name = "RulesID", referencedColumnName = "RulesID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Rules rulesID;
-    @JoinColumn(name = "ProductID",
-            referencedColumnName = "ProductID",
-            nullable = false)
-    @ManyToOne(optional = false,
-            fetch = FetchType.LAZY)
+
+    @JoinColumn(name = "ProductID", referencedColumnName = "ProductID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private Product productID;
 
     @Override
-    public void configureSecurityEntity(RulesXProductSecurityToken securityEntity)
-    {
+    public void configureSecurityEntity(RulesXProductSecurityToken securityEntity) {
         securityEntity.setBase(this);
     }
 
-    public List<RulesXProductSecurityToken> getSecurities()
-    {
+    public List<RulesXProductSecurityToken> getSecurities() {
         return this.securities;
     }
 
-    public RulesXProduct setSecurities(List<RulesXProductSecurityToken> securities)
-    {
+    public RulesXProduct setSecurities(List<RulesXProductSecurityToken> securities) {
         this.securities = securities;
         return this;
     }
 
-    public Rules getRulesID()
-    {
+    public Rules getRulesID() {
         return this.rulesID;
     }
 
-    public RulesXProduct setRulesID(Rules rulesID)
-    {
+    public RulesXProduct setRulesID(Rules rulesID) {
         this.rulesID = rulesID;
         return this;
     }
 
-    public Product getProductID()
-    {
+    public Product getProductID() {
         return this.productID;
     }
 
-    public RulesXProduct setProductID(Product productID)
-    {
+    public RulesXProduct setProductID(Product productID) {
         this.productID = productID;
         return this;
     }
 
     @Override
-    public Rules getPrimary()
-    {
+    public Rules getPrimary() {
         return getRulesID();
     }
 
     @Override
-    public Product getSecondary()
-    {
+    public Product getSecondary() {
         return getProductID();
     }
 }

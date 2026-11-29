@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.events;
 
 import com.guicedee.activitymaster.fsdm.db.abstraction.WarehouseSecurityTable;
@@ -14,7 +13,6 @@ import java.io.Serial;
 import java.util.Objects;
 import java.util.UUID;
 
-
 /**
  * @author Marc Magon
  * @version 1.0
@@ -29,60 +27,46 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventTypesSecurityToken
-		extends WarehouseSecurityTable<EventTypesSecurityToken, EventTypeSecurityTokenQueryBuilder, UUID>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "EventTypesSecurityTokenID")
-	
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "EventTypesID",
-	            referencedColumnName = "EventTypeID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	
-	private EventType base;
+        extends WarehouseSecurityTable<EventTypesSecurityToken, EventTypeSecurityTokenQueryBuilder, UUID> {
 
-	public String toString()
-	{
-		return "EventTypesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
-	}
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	public EventTypesSecurityToken setBase(EventType base)
-	{
-		this.base = base;
-		return this;
-	}
+    @Id
+    @Column(nullable = false, name = "EventTypesSecurityTokenID")
+    private java.util.UUID id;
 
-	public EventType getBase()
-	{
-		return base;
-	}
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		EventTypesSecurityToken that = (EventTypesSecurityToken) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hashCode(getId());
-	}
+    @JoinColumn(name = "EventTypesID", referencedColumnName = "EventTypeID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private EventType base;
+
+    public String toString() {
+        return "EventTypesSecurityToken(id=" + this.getId() + ", base=" + this.getBase() + ")";
+    }
+
+    public EventTypesSecurityToken setBase(EventType base) {
+        this.base = base;
+        return this;
+    }
+
+    public EventType getBase() {
+        return base;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        EventTypesSecurityToken that = (EventTypesSecurityToken) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
 }

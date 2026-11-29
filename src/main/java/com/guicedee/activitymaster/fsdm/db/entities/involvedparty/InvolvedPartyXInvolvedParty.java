@@ -1,4 +1,3 @@
-
 package com.guicedee.activitymaster.fsdm.db.entities.involvedparty;
 
 import com.fasterxml.jackson.annotation.*;
@@ -26,124 +25,101 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 @Entity
 @Table(schema = "Party", name = "InvolvedPartyXInvolvedParty")
 @XmlRootElement
-
 @Access(AccessType.FIELD)
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
-@JsonIdentityInfo(
-		generator = ObjectIdGenerators.PropertyGenerator.class,
-		property = "id")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class InvolvedPartyXInvolvedParty
-		extends WarehouseClassificationRelationshipTable<InvolvedParty,
-                                InvolvedParty,
-                                InvolvedPartyXInvolvedParty,
-                                InvolvedPartyXInvolvedPartyQueryBuilder,
-                                UUID,
-                                InvolvedPartyXInvolvedPartySecurityToken>
-{
-	
-	@Serial
-	private static final long serialVersionUID = 1L;
-	@Id
-	
-	@Column(nullable = false,
-	        name = "InvolvedPartyXInvolvedPartyID")
+        extends WarehouseClassificationRelationshipTable<
+                InvolvedParty,
+                InvolvedParty,
+                InvolvedPartyXInvolvedParty,
+                InvolvedPartyXInvolvedPartyQueryBuilder,
+                UUID,
+                InvolvedPartyXInvolvedPartySecurityToken> {
 
-	private java.util.UUID id;
-	
-	@JoinColumn(name = "ChildInvolvedPartyID",
-	            referencedColumnName = "InvolvedPartyID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	private InvolvedParty childInvolvedPartyID;
-	@JoinColumn(name = "ParentInvolvedPartyID",
-	            referencedColumnName = "InvolvedPartyID",
-	            nullable = false)
-	@ManyToOne(optional = false,
-	           fetch = FetchType.LAZY)
-	private InvolvedParty parentInvolvedPartyID;
-	
-@OneToMany(
-			mappedBy = "base",
-			fetch = FetchType.LAZY,cascade = {CascadeType.ALL})
-	private List<InvolvedPartyXInvolvedPartySecurityToken> securities;
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-	@Override
-	public void configureSecurityEntity(InvolvedPartyXInvolvedPartySecurityToken securityEntity)
-	{
-		securityEntity.setBase(this);
-	}
+    @Id
+    @Column(nullable = false, name = "InvolvedPartyXInvolvedPartyID")
+    private java.util.UUID id;
 
-	public InvolvedParty getChildInvolvedPartyID()
-	{
-		return this.childInvolvedPartyID;
-	}
-	
-	public InvolvedPartyXInvolvedParty setChildInvolvedPartyID(InvolvedParty childInvolvedPartyID)
-	{
-		this.childInvolvedPartyID = childInvolvedPartyID;
-		return this;
-	}
-	
-	public InvolvedParty getParentInvolvedPartyID()
-	{
-		return this.parentInvolvedPartyID;
-	}
-	
-	public InvolvedPartyXInvolvedParty setParentInvolvedPartyID(InvolvedParty parentInvolvedPartyID)
-	{
-		this.parentInvolvedPartyID = parentInvolvedPartyID;
-		return this;
-	}
-	
-	public List<InvolvedPartyXInvolvedPartySecurityToken> getSecurities()
-	{
-		return this.securities;
-	}
-	
-	public InvolvedPartyXInvolvedParty setSecurities(List<InvolvedPartyXInvolvedPartySecurityToken> securities)
-	{
-		this.securities = securities;
-		return this;
-	}
-	
-	
-	@Override
-	public boolean equals(Object o)
-	{
-		if (this == o)
-		{
-			return true;
-		}
-		if (o == null || getClass() != o.getClass())
-		{
-			return false;
-		}
-		InvolvedPartyXInvolvedParty that = (InvolvedPartyXInvolvedParty) o;
-		return Objects.equals(getId(), that.getId());
-	}
-	
-	@Override
-	public int hashCode()
-	{
-		return Objects.hash(getId());
-	}
-	
-	@Override
-	public InvolvedParty getPrimary()
-	{
-		return getParentInvolvedPartyID();
-	}
-	
-	@Override
-	public InvolvedParty getSecondary()
-	{
-		return getChildInvolvedPartyID();
-	}
+    @JoinColumn(name = "ChildInvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private InvolvedParty childInvolvedPartyID;
+
+    @JoinColumn(name = "ParentInvolvedPartyID", referencedColumnName = "InvolvedPartyID", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private InvolvedParty parentInvolvedPartyID;
+
+    @OneToMany(
+            mappedBy = "base",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.ALL})
+    private List<InvolvedPartyXInvolvedPartySecurityToken> securities;
+
+    @Override
+    public void configureSecurityEntity(InvolvedPartyXInvolvedPartySecurityToken securityEntity) {
+        securityEntity.setBase(this);
+    }
+
+    public InvolvedParty getChildInvolvedPartyID() {
+        return this.childInvolvedPartyID;
+    }
+
+    public InvolvedPartyXInvolvedParty setChildInvolvedPartyID(InvolvedParty childInvolvedPartyID) {
+        this.childInvolvedPartyID = childInvolvedPartyID;
+        return this;
+    }
+
+    public InvolvedParty getParentInvolvedPartyID() {
+        return this.parentInvolvedPartyID;
+    }
+
+    public InvolvedPartyXInvolvedParty setParentInvolvedPartyID(InvolvedParty parentInvolvedPartyID) {
+        this.parentInvolvedPartyID = parentInvolvedPartyID;
+        return this;
+    }
+
+    public List<InvolvedPartyXInvolvedPartySecurityToken> getSecurities() {
+        return this.securities;
+    }
+
+    public InvolvedPartyXInvolvedParty setSecurities(List<InvolvedPartyXInvolvedPartySecurityToken> securities) {
+        this.securities = securities;
+        return this;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        InvolvedPartyXInvolvedParty that = (InvolvedPartyXInvolvedParty) o;
+        return Objects.equals(getId(), that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
+    }
+
+    @Override
+    public InvolvedParty getPrimary() {
+        return getParentInvolvedPartyID();
+    }
+
+    @Override
+    public InvolvedParty getSecondary() {
+        return getChildInvolvedPartyID();
+    }
 }

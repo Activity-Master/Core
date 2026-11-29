@@ -14,36 +14,29 @@ import java.util.UUID;
 import static com.entityassist.enumerations.Operand.*;
 
 public class RulesTypeQueryBuilder
-		extends QueryBuilderSCD<RulesTypeQueryBuilder, RulesType, UUID, RulesTypeSecurityTokenQueryBuilder>
-		implements IRuleTypeQueryBuilder<RulesTypeQueryBuilder, RulesType>,
-		           IQueryBuilderNamesAndDescriptions<RulesTypeQueryBuilder, RulesType, UUID>
-{
-	
-	public RulesTypeQueryBuilder withClassification(Classification classification, String value)
-	{
-		JoinExpression joinExpression = new JoinExpression();
-		RulesTypeXClassificationQueryBuilder builder =
-				isStateless() ?
-				new RulesTypeXClassification()
-						.builder(getEntityManagerStateless())
-						.inActiveRange()
-						.inDateRange()
-						.where(RulesTypeXClassification_.classificationID, Equals, classification)
-						:
-				new RulesTypeXClassification()
-						.builder(getEntityManager())
-						.inActiveRange()
-						.inDateRange()
-						.where(RulesTypeXClassification_.classificationID, Equals, classification);
-		
-		if (!Strings.isNullOrEmpty(value))
-		{
-			builder.where(RulesTypeXClassification_.value, Equals, value);
-		}
-		
-		join(RulesType_.classifications,
-				builder,
-				JoinType.INNER, joinExpression);
-		return this;
-	}
+        extends QueryBuilderSCD<RulesTypeQueryBuilder, RulesType, UUID, RulesTypeSecurityTokenQueryBuilder>
+        implements IRuleTypeQueryBuilder<RulesTypeQueryBuilder, RulesType>,
+                IQueryBuilderNamesAndDescriptions<RulesTypeQueryBuilder, RulesType, UUID> {
+
+    public RulesTypeQueryBuilder withClassification(Classification classification, String value) {
+        JoinExpression joinExpression = new JoinExpression();
+        RulesTypeXClassificationQueryBuilder builder = isStateless()
+                ? new RulesTypeXClassification()
+                        .builder(getEntityManagerStateless())
+                        .inActiveRange()
+                        .inDateRange()
+                        .where(RulesTypeXClassification_.classificationID, Equals, classification)
+                : new RulesTypeXClassification()
+                        .builder(getEntityManager())
+                        .inActiveRange()
+                        .inDateRange()
+                        .where(RulesTypeXClassification_.classificationID, Equals, classification);
+
+        if (!Strings.isNullOrEmpty(value)) {
+            builder.where(RulesTypeXClassification_.value, Equals, value);
+        }
+
+        join(RulesType_.classifications, builder, JoinType.INNER, joinExpression);
+        return this;
+    }
 }

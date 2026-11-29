@@ -34,16 +34,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Classifications resources — appears with correctly tagged find/create/update operations.</p>
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class TestActivityMasterOpenApi
-{
+public class TestActivityMasterOpenApi {
     private OpenAPI openAPI;
 
     @BeforeAll
-    public void setup()
-    {
+    public void setup() {
         LogUtils.addConsoleLogger(Level.INFO);
-        ActivityMasterConfiguration.get()
-                .setApplicationEnterpriseName(TestEnterprise.name());
+        ActivityMasterConfiguration.get().setApplicationEnterpriseName(TestEnterprise.name());
         IGuiceContext.instance();
 
         openAPI = IGuiceContext.get(OpenAPI.class);
@@ -51,36 +48,43 @@ public class TestActivityMasterOpenApi
     }
 
     @Test
-    public void globalInfoFromOpenApiDefinitionIsPresent()
-    {
+    public void globalInfoFromOpenApiDefinitionIsPresent() {
         assertNotNull(openAPI.getInfo(), "Merged document must retain the global @OpenAPIDefinition info block");
-        org.junit.jupiter.api.Assertions.assertEquals("ActivityMaster FSDM API", openAPI.getInfo().getTitle(),
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "ActivityMaster FSDM API",
+                openAPI.getInfo().getTitle(),
                 "Global title should come from ActivityMasterOpenApiConfiguration");
-        org.junit.jupiter.api.Assertions.assertEquals("3.0.0", openAPI.getInfo().getVersion(),
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "3.0.0",
+                openAPI.getInfo().getVersion(),
                 "Global version should come from ActivityMasterOpenApiConfiguration");
     }
 
     @Test
-    public void allCanonicalTagsAreMerged()
-    {
+    public void allCanonicalTagsAreMerged() {
         assertNotNull(openAPI.getTags(), "The merged document should carry the canonical tag catalogue");
-        Set<String> tagNames = openAPI.getTags()
-                .stream()
-                .map(Tag::getName)
-                .collect(Collectors.toSet());
+        Set<String> tagNames = openAPI.getTags().stream().map(Tag::getName).collect(Collectors.toSet());
 
         // The full catalogue declared on the application-level @OpenAPIDefinition.
         Set<String> expected = Set.of(
-                "Events", "Arrangements", "Parties", "Resource Items", "Products",
-                "Classifications", "Classification Data Concepts", "Rules", "Rule Types", "Geography");
+                "Events",
+                "Arrangements",
+                "Parties",
+                "Resource Items",
+                "Products",
+                "Classifications",
+                "Classification Data Concepts",
+                "Rules",
+                "Rule Types",
+                "Geography");
 
-        assertTrue(tagNames.containsAll(expected),
+        assertTrue(
+                tagNames.containsAll(expected),
                 "All canonical FSDM tags should be merged into the document, but was: " + tagNames);
     }
 
     @Test
-    public void newDomainPathsAreScannedAndMerged()
-    {
+    public void newDomainPathsAreScannedAndMerged() {
         assertNotNull(openAPI.getPaths(), "The merged document should expose scanned JAX-RS paths");
         Set<String> paths = openAPI.getPaths().keySet();
 
@@ -103,8 +107,7 @@ public class TestActivityMasterOpenApi
     }
 
     @Test
-    public void existingDomainPathsRemainAfterMerge()
-    {
+    public void existingDomainPathsRemainAfterMerge() {
         Set<String> paths = openAPI.getPaths().keySet();
 
         // Pre-existing resources must still be present alongside the newly merged ones.
@@ -116,22 +119,23 @@ public class TestActivityMasterOpenApi
     }
 
     @Test
-    public void enterpriseAndSystemScopingTemplatesArePreserved()
-    {
+    public void enterpriseAndSystemScopingTemplatesArePreserved() {
         Set<String> paths = openAPI.getPaths().keySet();
 
-        // Every FSDM path is scoped by enterprise and requesting system: /{enterprise}/<domain>/{requestingSystemName}/<op>
+        // Every FSDM path is scoped by enterprise and requesting system:
+        // /{enterprise}/<domain>/{requestingSystemName}/<op>
         boolean allScoped = paths.stream()
                 .filter(p -> p.contains("/rules") || p.contains("/classification"))
                 .allMatch(p -> p.contains("{enterprise}") && p.contains("{requestingSystemName}"));
 
-        assertTrue(allScoped,
-                "New rules/classification paths must keep the {enterprise} and {requestingSystemName} scoping templates: " + paths);
+        assertTrue(
+                allScoped,
+                "New rules/classification paths must keep the {enterprise} and {requestingSystemName} scoping templates: "
+                        + paths);
     }
 
     @Test
-    public void rulesOperationsAreTaggedWithRules()
-    {
+    public void rulesOperationsAreTaggedWithRules() {
         assertOperationsTagged("/rules/", "Rules");
         assertOperationsTagged("/rules-type/", "Rule Types");
         assertOperationsTagged("/classification/", "Classifications");
@@ -142,32 +146,26 @@ public class TestActivityMasterOpenApi
     // Helpers
     // ──────────────────────────────────────────────────────────────────────────
 
-    private void assertPathPresent(Set<String> paths, String domainSegment, String operation)
-    {
-        boolean present = paths.stream()
-                .anyMatch(p -> p.contains(domainSegment) && p.endsWith("/" + operation));
-        assertTrue(present,
-                "Expected a merged path containing '" + domainSegment + "' ending in '/" + operation + "', but was: " + paths);
+    private void assertPathPresent(Set<String> paths, String domainSegment, String operation) {
+        boolean present = paths.stream().anyMatch(p -> p.contains(domainSegment) && p.endsWith("/" + operation));
+        assertTrue(
+                present,
+                "Expected a merged path containing '" + domainSegment + "' ending in '/" + operation + "', but was: "
+                        + paths);
     }
 
-    private void assertOperationsTagged(String domainSegment, String expectedTag)
-    {
-        List<Operation> operations = openAPI.getPaths()
-                .entrySet()
-                .stream()
+    private void assertOperationsTagged(String domainSegment, String expectedTag) {
+        List<Operation> operations = openAPI.getPaths().entrySet().stream()
                 .filter(e -> e.getKey().contains(domainSegment))
                 .map(java.util.Map.Entry::getValue)
                 .flatMap(item -> item.readOperations().stream())
                 .toList();
 
-        assertFalse(operations.isEmpty(),
-                "Expected at least one operation for paths containing '" + domainSegment + "'");
+        assertFalse(
+                operations.isEmpty(), "Expected at least one operation for paths containing '" + domainSegment + "'");
 
         boolean allTagged = operations.stream()
                 .allMatch(op -> op.getTags() != null && op.getTags().contains(expectedTag));
-        assertTrue(allTagged,
-                "All operations under '" + domainSegment + "' should be tagged '" + expectedTag + "'");
+        assertTrue(allTagged, "All operations under '" + domainSegment + "' should be tagged '" + expectedTag + "'");
     }
 }
-
-
