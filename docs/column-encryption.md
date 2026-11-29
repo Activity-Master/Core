@@ -22,7 +22,7 @@ flowchart LR
 
 ## Configuration
 
-Non-secret settings use GuicedEE `Environment` (system properties/environment/.env):
+Non-secret settings use Guiced `Environment` (system properties/environment/.env):
 
 | Property | Environment variable | Default |
 |---|---|---|

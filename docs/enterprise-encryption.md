@@ -95,7 +95,7 @@ The Azure SDK dependencies are optional for downstream consumers: applications u
 this provider must include `azure-identity:1.18.4` and `azure-security-keyvault-keys:4.10.6`
 (or later compatible patched versions). Copy core's exclusions for the original
 `io.projectreactor:reactor-core` and `org.reactivestreams:reactive-streams`: ActivityMaster
-already supplies GuicedEE's modules with those module names. Do not load both versions.
+already supplies Guiced's modules with those module names. Do not load both versions.
 Azure Identity also requires the original `com.sun.jna` and `com.sun.jna.platform`
 modules; the existing Testcontainers-only shaded JNA module can clash on the test module
 path. Validate the complete application module graph separately; the isolated tests use

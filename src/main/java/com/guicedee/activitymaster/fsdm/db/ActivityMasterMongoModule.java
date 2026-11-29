@@ -6,7 +6,7 @@ import com.guicedee.persistence.implementations.mongodb.MongoModule;
 import lombok.extern.log4j.Log4j2;
 
 /**
- * GuicedEE persistence {@link MongoModule} that binds a shared Vert.x MongoClient for ActivityMaster.
+ * Guiced persistence {@link MongoModule} that binds a shared Vert.x MongoClient for ActivityMaster.
  * <p>
  * The client backs {@link com.guicedee.activitymaster.fsdm.ResourceItemJsonStore} — when a resource item's
  * type is a JSON type its payload is stored as a MongoDB document instead of the relational

@@ -2,7 +2,7 @@
 
 | System | Role |
 | --- | --- |
-| ActivityMaster Core | The Java 25 Maven service library (GuicedEE + Vert.x 5 + Hibernate Reactive 7) that exposes the FSDM domain services and binds them into desktop or integration clients through Guice injections. |
+| ActivityMaster Core | The Java 25 Maven service library (Guiced + Vert.x 5 + Hibernate Reactive 7) that exposes the FSDM domain services and binds them into desktop or integration clients through Guice injections. |
 | Client interfaces | Applications call the Guiced modules directly through the provided client interfaces, so no separate desktop client exists. |
 | PostgreSQL Warehouse | Canonical persistence store (Warhouse tables defined under `src/main/resources/META-INF`). |
 

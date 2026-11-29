@@ -83,7 +83,7 @@ public class TestActivityMasterSecurityLifecycle {
         assertNotNull(sessionFactory, "SessionFactory should not be null");
 
         // Pre-resolve all service singletons on the test main thread BEFORE entering any Vert.x callback.
-        // GuicedEE's CallScope is only active on the test thread; resolving inside withSession/withTransaction
+        // Guiced's CallScope is only active on the test thread; resolving inside withSession/withTransaction
         // would trigger OutOfScopeException for CallScopeProperties on the first (construction) call.
         IEnterpriseService<?> enterpriseService = IGuiceContext.get(IEnterpriseService.class);
         ISystemsService<?> systemsService = IGuiceContext.get(ISystemsService.class);

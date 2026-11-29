@@ -12,9 +12,9 @@
 ![Hibernate Reactive](https://img.shields.io/badge/Hibernate-Reactive_7-59666C?logo=hibernate)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)
 ![Guice](https://img.shields.io/badge/Guice-7-2F4F4F)
-![GuicedEE](https://img.shields.io/badge/GuicedEE-Core-0A7)
+![Guiced](https://img.shields.io/badge/GuicedEE-Core-0A7)
 
-Open-source implementation of the Functional Service Data Model (FSDM) services — Enterprise, Address, Events, Arrangements, ResourceItem, Classification, and the supporting security/ActiveFlag infrastructure. Built on **Java 25+**, **Vert.x 5**, **GuicedEE**, **Hibernate Reactive 7**, and **PostgreSQL**, the library exposes Guice client interfaces so downstream applications can manage the canonical warehouse schema without a dedicated desktop client.
+Open-source implementation of the Functional Service Data Model (FSDM) services — Enterprise, Address, Events, Arrangements, ResourceItem, Classification, and the supporting security/ActiveFlag infrastructure. Built on **Java 25+**, **Vert.x 5**, **Guiced**, **Hibernate Reactive 7**, and **PostgreSQL**, the library exposes Guice client interfaces so downstream applications can manage the canonical warehouse schema without a dedicated desktop client.
 
 Built on [Vert.x 5](https://vertx.io/) · [Google Guice](https://github.com/google/guice) · [Hibernate Reactive](https://hibernate.org/reactive/) · [Mutiny](https://smallrye.io/smallrye-mutiny/) · JPMS module `com.guicedee.activitymaster` · Java 25+
 
@@ -23,7 +23,7 @@ Built on [Vert.x 5](https://vertx.io/) · [Google Guice](https://github.com/goog
 - **Canonical FSDM domain services** — Enterprise, Address, Events, Arrangements, ResourceItem, Classification
 - **Reactive persistence** — Hibernate Reactive 7 + PostgreSQL via Vert.x reactive SQL clients
 - **Vert.x 5 integration** — async workflows, event-bus messaging, and verticle deployment
-- **GuicedEE DI bootstrap** — lifecycle hooks, post-startup actions, and ServiceLoader-driven module discovery
+- **Guiced DI bootstrap** — lifecycle hooks, post-startup actions, and ServiceLoader-driven module discovery
 - **Security token propagation** — `SecurityToken` metadata on every service call with ActiveFlag row-state enforcement
 - **Enterprise lifecycle** — `createNewEnterprise` → `loadUpdates` → `startNewEnterprise` bootstrapping order with `ISystemUpdate`/`@SortedUpdate` classification loading and `IPasswordsService` admin registration
 

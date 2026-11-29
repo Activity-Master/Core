@@ -47,7 +47,7 @@ migration process manages the database (for example, when the application databa
 change schema objects). This setting controls SQL migration checks, not the `@SortedUpdate.force`
 policy for enterprise Java taxonomy updates.
 
-GuicedEE may construct a separate module instance for the post-startup hook. The
+Guiced may construct a separate module instance for the post-startup hook. The
 hook resolves the owned pool by persistence-unit name when its instance was not
 used to configure Guice; it must not create another pool or read an uninitialized
 instance field.

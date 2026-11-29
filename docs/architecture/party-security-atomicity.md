@@ -50,7 +50,7 @@ canonical folder fails instead of attempting to create a grant without a token.
 Validation on 12 September 2026: six `PartySecurityFailureTest` tests passed.
 They execute the actual service/security pipelines with controlled persistence
 and folder failures, asserting subscription/order/permissions and failure identity
-for managed/stateless party and subtype creation. Tests isolate GuicedEE bootstrap.
+for managed/stateless party and subtype creation. Tests isolate Guiced bootstrap.
 Run `mvnw.cmd -o install -Dtest=PartySecurityFailureTest` from this module (using
 the workspace Maven 4 wrapper); the artifact is installed locally, not published.
 Two `AccountScopeSecurityIntegrationTest` tests additionally passed at 15:49 SAST

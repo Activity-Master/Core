@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
  * Functional Service Data Model (FSDM) REST surface.
  *
  * <p>This class carries no behaviour — it exists solely to host the global
- * {@link OpenAPIDefinition} annotation that the GuicedEE OpenAPI scanner reads at
+ * {@link OpenAPIDefinition} annotation that the Guiced OpenAPI scanner reads at
  * startup. The generated specification is served at {@code /openapi.json} and
  * {@code /openapi.yaml}, and rendered through the Swagger UI at {@code /swagger/}.</p>
  *

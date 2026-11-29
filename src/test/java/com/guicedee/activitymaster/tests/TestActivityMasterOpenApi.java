@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Validates the merged OpenAPI 3.1 document produced by the GuicedEE OpenAPI scanner for the
+ * Validates the merged OpenAPI 3.1 document produced by the Guiced OpenAPI scanner for the
  * ActivityMaster FSDM REST surface.
  *
  * <p>The single application-level {@link io.swagger.v3.oas.annotations.OpenAPIDefinition} on
@@ -47,7 +47,7 @@ public class TestActivityMasterOpenApi
         IGuiceContext.instance();
 
         openAPI = IGuiceContext.get(OpenAPI.class);
-        assertNotNull(openAPI, "The merged OpenAPI model should be provided by the GuicedEE OpenAPI module");
+        assertNotNull(openAPI, "The merged OpenAPI model should be provided by the Guiced OpenAPI module");
     }
 
     @Test

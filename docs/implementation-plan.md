@@ -1,7 +1,7 @@
 # Implementation Plan
 
 ## Goals
-1. Wire stage 1/2 docs to actual code and ensure compliance with the Rules Repository (GuicedEE + Vert.x + Hibernate Reactive + PostgreSQL).
+1. Wire stage 1/2 docs to actual code and ensure compliance with the Rules Repository (Guiced + Vert.x + Hibernate Reactive + PostgreSQL).
 2. Standardize environment + CI (including `.env.example` and GitHub Actions) before adding new source-level changes.
 3. Keep changes forward-only and clearly traceable through PACT ↔ RULES ↔ GUIDES ↔ IMPLEMENTATION ↔ GLOSSARY.
 
@@ -31,7 +31,7 @@
 - **Risk:** Inconsistent logging; mitigate by enforcing `@Log4j2` usage (RULES + GUIDES cover this) and verifying `logging.properties` coverage.
 
 ## Next Steps
-1. Hook up GitHub Actions workflow (stage 4 code change) referencing shared GuicedEE workflow example.
+1. Hook up GitHub Actions workflow (stage 4 code change) referencing shared Guiced workflow example.
 2. Document required secrets in the workflow and README (`README.md` update). 
 3. Add AI workspace policy files for `.aiassistant/rules/`, `.github/copilot-instructions.md`, `.cursor/rules.md`, and `ROO_WORKSPACE_POLICY.md`.
 4. Ensure README links to PACT/RULES/GUIDES/IMPLEMENTATION/GLOSSARY and mentions the `rules/` submodule.

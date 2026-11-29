@@ -11,7 +11,7 @@ share the actual object supplied by this module.
 ## Settings and compatibility
 
 Existing `FSDM_DBSERVER`, `FSDM_DBPORT`, `FSDM_DBNAME`, `FSDM_USER` and
-`FSDM_PASSWORD` settings remain the connection inputs, resolved through GuicedEE
+`FSDM_PASSWORD` settings remain the connection inputs, resolved through Guiced
 Environment. A nonblank password is now required; there is no default password.
 Credentials and connection options are not included in the new objects' string
 representations or validation exceptions.
@@ -72,7 +72,7 @@ The local snapshot changes need review/publication before CI or deployment use.
 
 ## Shutdown dependency
 
-The companion GuicedEE lifecycle changes now consume the explicit
+The companion Guiced lifecycle changes now consume the explicit
 `guicedee.persistence.ownedPool` marker attached beside `hibernate.vertx.pool`.
 Both refer to the identical pool. Persistence retains that owner before injector
 construction can fail, subscribes to service stop, then closes owned pools. Vertx
