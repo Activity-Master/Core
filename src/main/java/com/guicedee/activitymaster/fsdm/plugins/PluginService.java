@@ -316,7 +316,7 @@ public final class PluginService {
 
     /** Every entry into a built-in plugin checks its installation and every declared dependency. */
     public Uni<Void> checkBuiltIn(Mutiny.StatelessSession session, ISystems<?, ?> plugin, Identity user, UUID party) {
-        return readEntry(session, plugin, user, plugin.getId(), party, true).replaceWithVoid();
+        return readEntry(session, plugin, user, plugin.getId(), party, CatalogRead.ADMISSION).replaceWithVoid();
     }
 
     private Uni<Void> checkDependencies(
@@ -335,8 +335,16 @@ public final class PluginService {
 
     public Uni<CatalogEntry> catalogEntry(
             Mutiny.StatelessSession session, ISystems<?, ?> writer, Identity identity, UUID plugin, UUID party) {
-        return readEntry(session, writer, identity, plugin, party, false);
+        return readEntry(session, writer, identity, plugin, party, CatalogRead.ENTRY);
     }
+
+    /** Read status before a management mutation that acquires its own exclusive lock. */
+    public Uni<CatalogEntry> catalogEntryForManagement(
+            Mutiny.StatelessSession session, ISystems<?, ?> writer, Identity identity, UUID plugin, UUID party) {
+        return readEntry(session, writer, identity, plugin, party, CatalogRead.MANAGEMENT);
+    }
+
+    private enum CatalogRead { ADMISSION, ENTRY, MANAGEMENT }
 
     private Uni<CatalogEntry> readEntry(
             Mutiny.StatelessSession session,
@@ -344,13 +352,16 @@ public final class PluginService {
             Identity identity,
             UUID plugin,
             UUID party,
-            boolean enforce) {
+            CatalogRead read) {
         Objects.requireNonNull(plugin, "plugin");
         return readContext(session, writer, identity)
-                .chain(c -> lockCatalog(session, c, plugin, false)
+                .chain(c -> (read == CatalogRead.MANAGEMENT
+                                ? validateCatalog(session, c, plugin, false)
+                                : lockCatalog(session, c, plugin, false))
                         .chain(() -> com.guicedee.activitymaster.fsdm.client.services.ApplicableTokenQuery.prepare(
                                 session, c.core(), identity.tokens()))
-                        .chain(tokens -> catalogAdmission(session, c, new Invocation(plugin, party), tokens, enforce)));
+                        .chain(tokens -> catalogAdmission(
+                                session, c, new Invocation(plugin, party), tokens, read == CatalogRead.ADMISSION)));
     }
 
     private Uni<CatalogEntry> catalogAdmission(
@@ -359,7 +370,8 @@ public final class PluginService {
             Invocation invocation,
             com.guicedee.activitymaster.fsdm.client.services.ApplicableTokenQuery tokens,
             boolean enforce) {
-        // No list-wide snapshot: this statement follows this entry's lock and token refresh.
+        // No list-wide snapshot: read current metadata and authority after token refresh.
+        // Admission and individually scoped catalogue reads already hold a shared catalogue lock.
         // Metadata and the exact authority keys are derived from the same declaration set.
         String sql = tokens.cte() + ", " + declarationScope().substring(5)
                 + ", metadata(kind,name,value,extra) as materialized (" + metadataRows() + "), "
@@ -439,10 +451,10 @@ public final class PluginService {
     }
 
     private Uni<Plugin> find(Mutiny.StatelessSession session, ActorContext c, UUID plugin) {
-        return lockCatalog(session, c, plugin, false).chain(() -> catalogSnapshot(session, c, plugin));
+        return validateCatalog(session, c, plugin, false).chain(() -> catalogSnapshot(session, c, plugin));
     }
 
-    /** One canonical metadata read after the existing per-plugin catalogue lock. */
+    /** One canonical metadata read after verifying the catalogue registration. */
     private Uni<Plugin> catalogSnapshot(Mutiny.StatelessSession session, ActorContext c, UUID plugin) {
         String sql = declarationScope() + metadataRows();
         return session.createNativeQuery(sql, Object[].class)
@@ -1021,8 +1033,19 @@ public final class PluginService {
 
     private Uni<Void> lockCatalog(Mutiny.StatelessSession session, ActorContext c, UUID plugin, boolean write) {
         Objects.requireNonNull(plugin, "plugin");
-        // Admission uses the database snapshot without requiring catalogue UPDATE privileges.
-        // Management writes retain their exclusive lock; reads do not wait for revocation.
+        // A transaction-scoped advisory lock orders admission against management
+        // even when the application role can only SELECT from the catalogue.
+        String function = write ? "pg_advisory_xact_lock" : "pg_advisory_xact_lock_shared";
+        String key = "activitymaster:plugin-catalog:" + c.identity().enterpriseId() + ":" + plugin;
+        return session.createNativeQuery(
+                        "select 1 from pg_catalog." + function + "(pg_catalog.hashtextextended(:key, 0))",
+                        Integer.class)
+                .setParameter("key", key)
+                .getSingleResult()
+                .chain(() -> validateCatalog(session, c, plugin, write));
+    }
+
+    private Uni<Void> validateCatalog(Mutiny.StatelessSession session, ActorContext c, UUID plugin, boolean write) {
         // Bound the credential join graph before planning the catalogue row.
         // Keep duplicates: ambiguous identity rows must still fail the existing two-row check.
         var query = session.createNativeQuery(

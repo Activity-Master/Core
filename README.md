@@ -27,6 +27,11 @@ Built on [Vert.x 5](https://vertx.io/) · [Google Guice](https://github.com/goog
 - **Security token propagation** — `SecurityToken` metadata on every service call with ActiveFlag row-state enforcement
 - **Enterprise lifecycle** — `createNewEnterprise` → `loadUpdates` → `startNewEnterprise` bootstrapping order with `ISystemUpdate`/`@SortedUpdate` classification loading and `IPasswordsService` admin registration
 
+Plugin admission takes a shared PostgreSQL advisory lock on the enterprise and
+catalogue entry for the lifetime of the caller's stateless transaction. Policy,
+consent and installation changes take the corresponding exclusive lock.
+Admission works with SELECT-only catalogue privileges.
+
 ## 📦 Installation
 
 ```xml
