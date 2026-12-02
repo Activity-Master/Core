@@ -151,12 +151,11 @@ public class AddressService implements IAddressService<AddressService> {
                             .withValue(value)
                             .inDateRange()
                             .inActiveRange()
-                            .getCount()
+                            .exists()
                             .onFailure()
                             .invoke(error ->
                                     log.error("Error checking if address exists: {}", error.getMessage(), error))
-                            .chain(count -> {
-                                boolean found = count > 0;
+                            .chain(found -> {
                                 if (!found) {
                                     if (key != null) addy.setId(key);
                                     addy.setEnterpriseID(enterprise);
@@ -211,7 +210,7 @@ public class AddressService implements IAddressService<AddressService> {
 
     // ----------------------------------------------------------------------------------------------------
     // Stateless (Mutiny.StatelessSession) twins. Address is NOT @Cacheable and all its @ManyToOne
-    // associations are LAZY, so the existence getCount() and the existing-row .get() are stateless-safe;
+    // associations are LAZY, so the existence check and the existing-row .get() are stateless-safe;
     // inserts use session.insert + the stateless resolveDefaultGroupFolderTokens/createDefaultSecurity path.
     // ----------------------------------------------------------------------------------------------------
 
@@ -486,9 +485,9 @@ public class AddressService implements IAddressService<AddressService> {
                         .withValue(value)
                         .inDateRange()
                         .inActiveRange()
-                        .getCount()
-                        .chain(count -> {
-                            if (count == null || count == 0) {
+                        .exists()
+                        .chain(exists -> {
+                            if (!exists) {
                                 if (key != null) addy.setId(key);
                                 addy.setEnterpriseID(enterprise);
                                 addy.setClassificationID((Classification) classification);

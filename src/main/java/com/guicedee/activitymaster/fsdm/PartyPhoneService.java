@@ -81,16 +81,8 @@ public class PartyPhoneService {
                 .withEnterprise(system.getEnterprise())
                 .inActiveRange()
                 .inDateRange()
-                .getCount()
-                .chain(count -> {
-                    if (count > 0)
-                        return new AddressType()
-                                .builder(session)
-                                .withName(ANCHOR_TYPE)
-                                .withEnterprise(system.getEnterprise())
-                                .inActiveRange()
-                                .inDateRange()
-                                .get();
+                .getOrNull()
+                .onItem().ifNull().switchTo(() -> {
                     var type = new AddressType();
                     type.setName(ANCHOR_TYPE);
                     type.setDescription("Owned protected telephone address");

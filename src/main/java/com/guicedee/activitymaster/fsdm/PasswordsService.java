@@ -293,10 +293,9 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
                 .inActiveRange()
                 .inDateRange()
                 .findByIdentificationType(IdentificationTypeUserName, username, system, identityToken)
-                .getCount()
+                .exists()
                 .onFailure()
-                .invoke(error -> log.error("Error checking if username exists: {}", error.getMessage(), error))
-                .map(count -> count > 0);
+                .invoke(error -> log.error("Error checking if username exists: {}", error.getMessage(), error));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -320,16 +319,16 @@ public class PasswordsService implements IPasswordsService<PasswordsService> {
                         .getAdministratorsFolder(session, system)
                         .chain(administratorsGroup -> new InvolvedParty()
                                 .builder(session)
-                                // Existence gate via scalar COUNT — never hydrate the @Cacheable+eager InvolvedParty on
+                                // Existence gate via scalar EXISTS — never hydrate the @Cacheable+eager InvolvedParty on
                                 // a stateless session.
                                 .withEnterprise(enterprise)
                                 .findByIdentificationType(
                                         IdentificationTypes.IdentificationTypeEnterpriseCreatorRole,
                                         adminUserName,
                                         system)
-                                .getCount()
-                                .chain(count -> {
-                                    if (count != null && count > 0L) {
+                                .exists()
+                                .chain(exists -> {
+                                    if (exists) {
                                         // Idempotent: the creator user already exists — nothing to do.
                                         return Uni.createFrom().nullItem();
                                     }

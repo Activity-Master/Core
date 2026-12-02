@@ -115,15 +115,7 @@ public class StructuredPartyAddressService {
                 .withEnterprise(system.getEnterprise())
                 .inActiveRange()
                 .inDateRange();
-        return query.getCount().chain(count -> {
-            if (count > 0)
-                return new AddressType()
-                        .builder(session)
-                        .withName(role)
-                        .withEnterprise(system.getEnterprise())
-                        .inActiveRange()
-                        .inDateRange()
-                        .get();
+        return query.getOrNull().onItem().ifNull().switchTo(() -> {
             var type = new AddressType();
             type.setName(role);
             type.setDescription("Canonical address component role");
@@ -141,16 +133,7 @@ public class StructuredPartyAddressService {
                     .where("value", Equals, value)
                     .inActiveRange()
                     .inDateRange();
-            return query.getCount().chain(count -> {
-                if (count > 0)
-                    return new Address()
-                            .builder(session)
-                            .withEnterprise(system.getEnterprise())
-                            .where("addressTypeID", Equals, type)
-                            .where("value", Equals, value)
-                            .inActiveRange()
-                            .inDateRange()
-                            .get();
+            return query.getOrNull().onItem().ifNull().switchTo(() -> {
                 return classifications
                         .find(session, NoClassification.classificationValue(), system, tokens)
                         .chain(classification -> {
@@ -276,13 +259,13 @@ public class StructuredPartyAddressService {
                   JOIN dbo.activeflag f ON f.activeflagid = x.activeflagid AND f.allowaccess = 1
                   WHERE t.depth < 8 AND x.enterpriseid = :enterprise
                     AND x.effectivefromdate <= statement_timestamp() AND x.effectivetodate > statement_timestamp())
-                SELECT COUNT(*) FROM tree WHERE id = :child AND depth > 0
-                """)
+                SELECT EXISTS (SELECT 1 FROM tree WHERE id = :child AND depth > 0)
+                """, Boolean.class)
                     .setParameter("parent", parent)
                     .setParameter("child", entry.getValue())
                     .setParameter("enterprise", system.getEnterprise().getId())
                     .getSingleResult()
-                    .chain(count -> ((Number) count).longValue() > 0
+                    .chain(matches -> matches
                             ? Uni.createFrom().voidItem()
                             : Uni.createFrom()
                                     .failure(new IllegalArgumentException(

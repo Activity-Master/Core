@@ -348,9 +348,9 @@ public class ArrangementsService implements IArrangementsService<ArrangementsSer
                 .inActiveRange()
                 .inDateRange()
                 .withEnterprise(enterprise)
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         return createArrangementTypeStatelessLookup(session, type, enterprise);
                     }
                     ArrangementType xr = new ArrangementType();

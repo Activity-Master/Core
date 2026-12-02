@@ -99,7 +99,7 @@ public class ActiveFlagService implements IActiveFlagService<ActiveFlagService> 
 
     /**
      * Stateless find-or-create of an ActiveFlag reference row (no security is stamped — ActiveFlags are
-     * enterprise-global reference data). Existence is checked with a scalar {@code getCount()}; an existing
+     * enterprise-global reference data). An existing
      * flag is returned prepped (scalar projection), otherwise a new row is inserted on the
      * {@link Mutiny.StatelessSession}.
      */
@@ -114,31 +114,23 @@ public class ActiveFlagService implements IActiveFlagService<ActiveFlagService> 
                 .withName(name)
                 .inDateRange()
                 .withEnterprise(enterprise)
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
-                        return new ActiveFlag()
-                                .builder(session)
-                                .withName(name)
-                                .inDateRange()
-                                .withEnterprise(enterprise)
-                                .selectColumn(ActiveFlag_.id)
-                                .selectColumn(ActiveFlag_.name)
-                                .selectColumn(ActiveFlag_.description)
-                                .selectColumn(ActiveFlag_.allowAccess)
-                                .get(Object[].class)
-                                .map(row -> {
-                                    boolean allow = row[3] instanceof Boolean b
-                                            ? b
-                                            : row[3] instanceof Number n
-                                                    ? n.intValue() != 0
-                                                    : Boolean.parseBoolean(String.valueOf(row[3]));
-                                    ActiveFlag prepped = new ActiveFlag((UUID) row[0], (String) row[1], allow);
-                                    prepped.setDescription((String) row[2]);
-                                    prepped.setEnterpriseID(enterprise);
-                                    prepped.setFake(false);
-                                    return (IActiveFlag<?, ?>) prepped;
-                                });
+                .selectColumn(ActiveFlag_.id)
+                .selectColumn(ActiveFlag_.name)
+                .selectColumn(ActiveFlag_.description)
+                .selectColumn(ActiveFlag_.allowAccess)
+                .getOrNull(Object[].class)
+                .chain(row -> {
+                    if (row != null) {
+                        boolean allow = row[3] instanceof Boolean b
+                                ? b
+                                : row[3] instanceof Number n
+                                        ? n.intValue() != 0
+                                        : Boolean.parseBoolean(String.valueOf(row[3]));
+                        ActiveFlag prepped = new ActiveFlag((UUID) row[0], (String) row[1], allow);
+                        prepped.setDescription((String) row[2]);
+                        prepped.setEnterpriseID(enterprise);
+                        prepped.setFake(false);
+                        return Uni.createFrom().item((IActiveFlag<?, ?>) prepped);
                     }
                     ActiveFlag af = new ActiveFlag();
                     af.setName(name);
@@ -152,7 +144,7 @@ public class ActiveFlagService implements IActiveFlagService<ActiveFlagService> 
     /**
      * Stateless opt-in <strong>scope-restricted</strong> ActiveFlag create — the stateless twin of
      * {@link #createScopeRestricted(Mutiny.StatelessSession, IEnterprise, String, String, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.systems.ISystems, com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.security.ISecurityToken, UUID...)}.
-     * Existence is checked with a scalar {@code getCount()} (an existing flag is returned prepped); a new flag is
+     * Existence is checked with a scalar {@code exists()} (an existing flag is returned prepped); a new flag is
      * inserted and secured with the restricted matrix (no Everyone/Everywhere/Guests; {@code scopeToken}=read).
      * Each create runs on its own stateless unit, so independent stateless sessions can provision flags in parallel.
      */
@@ -171,9 +163,9 @@ public class ActiveFlagService implements IActiveFlagService<ActiveFlagService> 
                 .withName(name)
                 .inDateRange()
                 .withEnterprise(enterprise)
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         return create(session, enterprise, name, description, identifyingToken);
                     }
                     ActiveFlag af = new ActiveFlag();

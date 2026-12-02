@@ -134,11 +134,10 @@ public class RulesService implements IRulesService<RulesService> {
                 .withEnterprise(enterprise)
                 .inActiveRange()
                 .inDateRange()
-                .getCount()
+                .exists()
                 .onFailure()
                 .invoke(error -> log.error("Error checking if rule type exists: {}", error.getMessage(), error))
-                .chain(count -> {
-                    boolean exists = count > 0;
+                .chain(exists -> {
                     if (!exists) {
                         // Rule type doesn't exist, create it
                         if (key != null) {
@@ -507,9 +506,9 @@ public class RulesService implements IRulesService<RulesService> {
                 .withEnterprise(enterprise)
                 .inActiveRange()
                 .inDateRange()
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         // Existing type — return the prepped detached projection.
                         return findRulesTypes(session, rulesType, system, identityToken);
                     }

@@ -282,7 +282,7 @@ public class SecurityTokenService implements ISecurityTokenService<SecurityToken
     }
 
     // ============================================================================================
-    // Stateless security-bootstrap write primitives. Existence is checked with a scalar getCount();
+    // Stateless security-bootstrap write primitives. Existence is checked with a scalar EXISTS;
     // missing rows are written with session.insert. Prepped reference reads (scalar projection) keep
     // the @Cacheable entities off the stateless entity-load path.
     // ============================================================================================
@@ -327,9 +327,9 @@ public class SecurityTokenService implements ISecurityTokenService<SecurityToken
                 .inActiveRange()
                 .inDateRange()
                 .findBySecurityToken((SecurityToken) fromToken, (SecurityToken) toToken)
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         return Uni.createFrom().voidItem();
                     }
                     sta.setSystemID(system);
@@ -379,9 +379,9 @@ public class SecurityTokenService implements ISecurityTokenService<SecurityToken
                 .withClassification(classification)
                 .inActiveRange()
                 .inDateRange()
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         return Uni.createFrom().voidItem();
                     }
                     root.setParentSecurityTokenID((SecurityToken) parent);
@@ -485,10 +485,9 @@ public class SecurityTokenService implements ISecurityTokenService<SecurityToken
                             for (Object idObj : ids) {
                                 final UUID rid = (UUID) idObj;
                                 chain = chain.chain(() -> {
-                                    WarehouseCoreTable lean = newLeanEntity(table, rid);
-                                    return lean.countDefaultSecurity(session).chain(cntObj -> {
-                                        Long cnt = (Long) cntObj;
-                                        return (cnt != null && cnt > 0L)
+                                    WarehouseCoreTable<?, ?, ?, ?> lean = newLeanEntity(table, rid);
+                                    return lean.hasDefaultSecurity(session).chain(exists -> {
+                                        return exists
                                                 ? Uni.createFrom().voidItem()
                                                 : ((IWarehouseCoreTable) lean)
                                                         .createDefaultSecurity(

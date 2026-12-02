@@ -947,9 +947,9 @@ public class EventsService implements IEventService<EventsService> {
                 .withEnterprise(enterprise)
                 .inActiveRange()
                 .inDateRange()
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         return findEventType(session, eventType, system, identityToken);
                     }
                     EventType etBuilt = new EventType();

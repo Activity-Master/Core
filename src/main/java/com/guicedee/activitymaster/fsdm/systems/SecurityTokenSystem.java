@@ -1275,14 +1275,14 @@ public class SecurityTokenSystem extends MasterDefaultSystem<SecurityTokenSystem
                             }
 
                             // Idempotency gate: only rows that do not yet have any default security are
-                            // (re)created. These are cheap COUNT reads; the expensive inserts are batched below.
+                            // (re)created. Insert missing grants in the batch below.
                             List<IWarehouseCoreTable<?, ?, ?, ?>> pending = new ArrayList<>();
                             Uni<Void> gate = Uni.createFrom().voidItem();
                             for (Object next : items) {
                                 final IWarehouseCoreTable<?, ?, ?, ?> item = (IWarehouseCoreTable<?, ?, ?, ?>) next;
-                                gate = gate.chain(() -> item.countDefaultSecurity(session)
-                                        .invoke(count -> {
-                                            if (count == null || count == 0L) {
+                                gate = gate.chain(() -> item.hasDefaultSecurity(session)
+                                        .invoke(exists -> {
+                                            if (!exists) {
                                                 pending.add(item);
                                             }
                                         })

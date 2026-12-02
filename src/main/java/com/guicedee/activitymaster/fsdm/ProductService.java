@@ -587,9 +587,9 @@ public class ProductService implements IProductService<ProductService> {
                 .inActiveRange()
                 .inDateRange()
                 .withEnterprise(enterprise)
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
+                .exists()
+                .chain(exists -> {
+                    if (exists) {
                         // Existing type — return the prepped detached projection (no eager hydration).
                         return findProductTypeForProduct(session, productsType, system, identityToken);
                     }

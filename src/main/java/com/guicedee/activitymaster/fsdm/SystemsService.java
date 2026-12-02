@@ -76,18 +76,13 @@ public class SystemsService implements ISystemsService<SystemsService> {
     @Override
     public Uni<Boolean> doesSystemExist(
             Mutiny.StatelessSession session, IEnterprise<?, ?> enterprise, String systemName, UUID... identityToken) {
-        // Stateless: count only — never hydrate the Systems entity. Systems has EAGER @ManyToOne
-        // associations (enterprise, activeFlag); hydrating it through a stateless criteria query
-        // underflows Hibernate Reactive's LoadContexts stack ("Illegal pop()"). A scalar COUNT avoids
-        // entity result processing entirely.
         return new Systems()
                 .builder(session)
                 .withName(systemName)
                 .withEnterprise(enterprise)
                 .inDateRange()
                 .inActiveRange()
-                .getCount()
-                .map(count -> count != null && count > 0L)
+                .exists()
                 .onFailure()
                 .recoverWithUni(t -> {
                     log.warn("System {} stateless existence check failed: {}", systemName, t.getMessage());

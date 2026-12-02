@@ -22,7 +22,9 @@ import com.guicedee.activitymaster.fsdm.client.services.exceptions.ResourceItemE
 import com.guicedee.activitymaster.fsdm.db.entities.classifications.Classification;
 import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItem;
 import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemData;
+import com.entityassist.EA;
 import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemDataValue;
+import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemDataValue_;
 import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemType;
 import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemType_;
 import com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemXClassification;
@@ -143,7 +145,7 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
 
     /**
      * Stateless end-to-end variant of {@link #createType(Mutiny.StatelessSession, String, String, ISystems, UUID...)}.
-     * Existence is checked with a scalar {@code getCount()}; a missing type is inserted (id assigned up
+     * An existing type is read by scalar projection; a missing type is inserted (id assigned up
      * front) and secured via the stateless default-security matrix; an existing type is returned as a
      * prepped detached {@code ResourceItemType} (scalar projection — no eager-association hydration).
      */
@@ -204,26 +206,17 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
                 .inActiveRange()
                 .inDateRange()
                 .withEnterprise(enterprise)
-                .getCount()
-                .chain(count -> {
-                    if (count != null && count > 0) {
-                        return new ResourceItemType()
-                                .builder(session)
-                                .withName(value)
-                                .inActiveRange()
-                                .inDateRange()
-                                .withEnterprise(enterprise)
-                                .selectColumn(ResourceItemType_.id)
-                                .selectColumn(ResourceItemType_.name)
-                                .selectColumn(ResourceItemType_.description)
-                                .get(Object[].class)
-                                .map(row -> {
-                                    ResourceItemType prepped =
-                                            new ResourceItemType((UUID) row[0], (String) row[1], (String) row[2]);
-                                    prepped.setEnterpriseID(enterprise);
-                                    prepped.setFake(false);
-                                    return (IResourceItemType<?, ?>) prepped;
-                                });
+                .selectColumn(ResourceItemType_.id)
+                .selectColumn(ResourceItemType_.name)
+                .selectColumn(ResourceItemType_.description)
+                .getOrNull(Object[].class)
+                .chain(row -> {
+                    if (row != null) {
+                        ResourceItemType prepped =
+                                new ResourceItemType((UUID) row[0], (String) row[1], (String) row[2]);
+                        prepped.setEnterpriseID(enterprise);
+                        prepped.setFake(false);
+                        return Uni.createFrom().item((IResourceItemType<?, ?>) prepped);
                     }
                     ResourceItemType xr = new ResourceItemType();
                     xr.setId(key == null ? UUID.randomUUID() : key);
@@ -970,10 +963,7 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
     @Override
     public Uni<byte[]> getResourceDataValue(Mutiny.StatelessSession session, UUID valueId) {
         java.util.Objects.requireNonNull(valueId, "Binary value ID required");
-        return session.createNativeQuery(
-                        "select resourceitemdatavalue from resource.resourceitemdatavalue where resourceitemdatavalueid=:id",
-                        byte[].class)
-                .setParameter("id", valueId)
+        return EA.selectById(session, ResourceItemDataValue.class, ResourceItemDataValue_.id, valueId, ResourceItemDataValue_.data)
                 .getSingleResultOrNull()
                 .map(value -> value == null ? null : value.clone());
     }

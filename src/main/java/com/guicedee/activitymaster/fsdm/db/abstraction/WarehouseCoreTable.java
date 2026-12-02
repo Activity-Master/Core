@@ -495,9 +495,18 @@ public abstract class WarehouseCoreTable<
      * in-date-range security links (no entity hydration), safe on a {@link Mutiny.StatelessSession}.
      */
     public Uni<Long> countDefaultSecurity(Mutiny.StatelessSession session) {
-        S stAdmin = get(findPersistentSecurityClass());
-        QueryBuilderSecurities<?, ?, ?> securities = stAdmin.builder(session);
-        return securities.findLinkedSecurityTokens(this).inDateRange().getCount();
+        return defaultSecurityQuery(session).getCount();
+    }
+
+    @Override
+    public Uni<Boolean> hasDefaultSecurity(Mutiny.StatelessSession session) {
+        return defaultSecurityQuery(session).exists();
+    }
+
+    private QueryBuilderSecurities<?, ?, ?> defaultSecurityQuery(Mutiny.StatelessSession session) {
+        S security = get(findPersistentSecurityClass());
+        QueryBuilderSecurities<?, ?, ?> query = security.builder(session);
+        return query.findLinkedSecurityTokens(this).inDateRange();
     }
 
     /**
