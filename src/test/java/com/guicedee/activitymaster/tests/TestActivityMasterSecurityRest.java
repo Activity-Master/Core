@@ -147,6 +147,8 @@ public class TestActivityMasterSecurityRest {
         assertNotNull(applicable, "resolve should return a DTO");
         assertNotNull(applicable.applicableIds, "resolve should return applicable ids");
         assertFalse(applicable.applicableIds.isEmpty(), "admin should expand to at least its own token");
+        assertEquals(applicable.applicableIds, applicable.applicable.stream()
+                .map(ref -> ref.securityTokenId).toList(), "Expanded tokens must retain the resolved ID order");
         assertTrue(
                 applicable.applicable.stream().anyMatch(r -> "Administrators".equalsIgnoreCase(r.name)),
                 "admin should expand to include the Administrators folder");

@@ -261,6 +261,7 @@
 
 
         <properties>
+            <property name="hibernate.tooling.schema.apply_validation_constraints" value="disabled"/>
             <!-- Relationships use indexes; schema generation must not create foreign keys. -->
             <property name="hibernate.hbm2ddl.default_constraint_mode" value="NO_CONSTRAINT"/>
             <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>

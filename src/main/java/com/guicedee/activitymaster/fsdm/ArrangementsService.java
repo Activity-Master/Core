@@ -95,7 +95,7 @@ public class ArrangementsService implements IArrangementsService<ArrangementsSer
                             ?, ?>>
             getArrangementTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         return (io.smallrye.mutiny.Uni)
-                session.get(com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType.class, id);
+                session.find(com.guicedee.activitymaster.fsdm.db.entities.arrangement.ArrangementType.class, id);
     }
 
     @Inject

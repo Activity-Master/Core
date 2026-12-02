@@ -188,7 +188,7 @@ public class SystemsService implements ISystemsService<SystemsService> {
     // UUID-based lookup to leverage L2 cache (@Cacheable on entity + L2 cache enabled)
     public Uni<ISystems<?, ?>> getSystemById(Mutiny.StatelessSession session, UUID id) {
         //noinspection unchecked
-        return (Uni) session.get(Systems.class, id);
+        return (Uni) session.find(Systems.class, id);
     }
 
     @Override

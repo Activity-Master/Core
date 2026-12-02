@@ -41,6 +41,7 @@ class ActivityMasterNativeMetadataTest {
         var registry = new StandardServiceRegistryBuilder()
                 .applySetting("hibernate.dialect", unit.dialect())
                 .applySetting("jakarta.persistence.validation.mode", unit.validation())
+                .applySetting("hibernate.tooling.schema.apply_validation_constraints", "disabled")
                 .applySetting("hibernate.boot.allow_jdbc_metadata_access", false)
                 .applySetting(
                         "hibernate.connection.provider_class",

@@ -345,7 +345,7 @@ public class EnterpriseService implements IProgressable, IEnterpriseService<Ente
     @CacheResult(cacheName = "EnterpriseGetByIdStateless")
     public Uni<IEnterprise<?, ?>> getEnterprise(Mutiny.StatelessSession session, @CacheKey UUID uuid) {
         //noinspection unchecked
-        return (Uni) session.get(Enterprise.class, uuid);
+        return (Uni) session.find(Enterprise.class, uuid);
     }
 
     private void cacheEnterprise(IEnterprise<?, ?> enterprise) {

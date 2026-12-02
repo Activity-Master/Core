@@ -291,7 +291,10 @@ public class ResourceItemJsonStore {
         if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().voidItem();
         }
-        String collection = collectionForType(resourceItemType);
+        return storeInCollection(collectionForType(resourceItemType), resourceItemId, data);
+    }
+
+    Uni<Void> storeInCollection(String collection, UUID resourceItemId, byte[] data) {
         JsonObject document = toDocument(resourceItemId, data == null ? new byte[0] : data);
         return toUni(mongoClient.save(collection, document))
                 .invoke(() -> log.debug(
@@ -312,10 +315,8 @@ public class ResourceItemJsonStore {
         if (!isEnabled() || resourceItemId == null) {
             return Uni.createFrom().voidItem();
         }
-        return resolveCollection(session, resourceItemId).chain(collection -> {
-            JsonObject document = toDocument(resourceItemId, data == null ? new byte[0] : data);
-            return toUni(mongoClient.save(collection, document)).replaceWithVoid();
-        });
+        return findJsonCollection(session, resourceItemId)
+                .chain(collection -> storeInCollection(collection == null ? collectionName : collection, resourceItemId, data));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -421,13 +422,7 @@ public class ResourceItemJsonStore {
      * @return a Uni emitting {@code true} when MongoDB is the system of record for this item's payload
      */
     public Uni<Boolean> isJsonResource(Mutiny.StatelessSession session, UUID resourceItemId) {
-        if (!isEnabled() || resourceItemId == null) {
-            return Uni.createFrom().item(false);
-        }
-        return existsInMongo(resourceItemId)
-                .chain(exists -> exists
-                        ? Uni.createFrom().item(true)
-                        : typeIsJson(session, resourceItemId).map(types -> !types.isEmpty()));
+        return findJsonCollection(session, resourceItemId).map(collection -> collection != null);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -721,21 +716,14 @@ public class ResourceItemJsonStore {
                         : findCollectionContaining(collections, id, index + 1));
     }
 
-    /** Resolves the collection to write a resource's document to: existing location, else its type's collection. */
-    private Uni<String> resolveCollection(Mutiny.StatelessSession session, UUID resourceItemId) {
-        Set<String> known = knownCollections();
-        if (known.size() == 1) {
-            return Uni.createFrom().item(collectionName);
-        }
-        return findCollectionContaining(new ArrayList<>(known), resourceItemId.toString(), 0)
+    /** Existing documents retain their collection. Older SQL-only JSON items use their configured type route. */
+    Uni<String> findJsonCollection(Mutiny.StatelessSession session, UUID resourceItemId) {
+        if (!isEnabled() || resourceItemId == null) return Uni.createFrom().nullItem();
+        return findCollectionContaining(new ArrayList<>(knownCollections()), resourceItemId.toString(), 0)
                 .chain(existing -> existing != null
                         ? Uni.createFrom().item(existing)
-                        : typeIsJson(session, resourceItemId).map(types -> {
-                            for (String type : types) {
-                                return collectionForType(type);
-                            }
-                            return collectionName;
-                        }));
+                        : typeIsJson(session, resourceItemId)
+                                .map(types -> types.isEmpty() ? null : collectionForType(types.getFirst())));
     }
 
     private Uni<List<String>> typeIsJson(Mutiny.StatelessSession session, UUID resourceItemId) {
@@ -750,9 +738,7 @@ public class ResourceItemJsonStore {
                 .getResultList()
                 .map(names -> names == null
                         ? Collections.<String>emptyList()
-                        : names.stream().filter(this::isJsonType).toList())
-                .onFailure()
-                .recoverWithItem(Collections.emptyList());
+                        : names.stream().filter(this::isJsonType).toList());
     }
 
     private JsonObject toDocument(UUID resourceItemId, byte[] data) {

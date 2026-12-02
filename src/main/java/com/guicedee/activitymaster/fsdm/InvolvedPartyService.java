@@ -169,7 +169,7 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
                     com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.party.IInvolvedParty<?, ?>>
             getInvolvedPartyById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         return (io.smallrye.mutiny.Uni)
-                session.get(com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedParty.class, id);
+                session.find(com.guicedee.activitymaster.fsdm.db.entities.involvedparty.InvolvedParty.class, id);
     }
 
     private Uni<IInvolvedParty<?, ?>> getStatelessInvolvedPartyById(Mutiny.StatelessSession session, UUID id) {
@@ -203,17 +203,17 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     // UUID-based helpers delegating to session.get(...)
     public io.smallrye.mutiny.Uni getInvolvedPartyTypeById(
             org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
-        return session.get(InvolvedPartyType.class, id);
+        return session.find(InvolvedPartyType.class, id);
     }
 
     public io.smallrye.mutiny.Uni getInvolvedPartyNameTypeById(
             org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
-        return session.get(InvolvedPartyNameType.class, id);
+        return session.find(InvolvedPartyNameType.class, id);
     }
 
     public io.smallrye.mutiny.Uni getInvolvedPartyIdentificationTypeById(
             org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
-        return session.get(InvolvedPartyIdentificationType.class, id);
+        return session.find(InvolvedPartyIdentificationType.class, id);
     }
 
     @Inject
@@ -232,7 +232,7 @@ public class InvolvedPartyService implements IInvolvedPartyService<InvolvedParty
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Uni<IInvolvedParty<?, ?>> findByID(Mutiny.StatelessSession session, UUID id) {
         log.trace("🔍 Finding InvolvedParty by ID (stateless): {}", id);
-        return (Uni) session.get(InvolvedParty.class, id);
+        return (Uni) session.find(InvolvedParty.class, id);
     }
 
     // ============================================================================================

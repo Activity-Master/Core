@@ -53,7 +53,7 @@ public class ClassificationsDataConceptService
     // UUID-based lookup to leverage L2 cache (@Cacheable on entity + L2 cache enabled)
     public Uni<IClassificationDataConcept<?, ?>> getConceptById(Mutiny.StatelessSession session, UUID id) {
         //noinspection unchecked
-        return (Uni) session.get(ClassificationDataConcept.class, id);
+        return (Uni) session.find(ClassificationDataConcept.class, id);
     }
 
     /**

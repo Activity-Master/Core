@@ -13,7 +13,7 @@ sequenceDiagram
   Client->>Systems: requestEnterpriseActivities(enterpriseId)
   Systems->>Enterprise: enterpriseActivitySummary(enterpriseId)
   Enterprise->>DB: reactiveQuery(builders for Arrangements + Event join)
-  DB->>Postgres: async SQL execution (Hibernate Reactive 7)
+  DB->>Postgres: async SQL execution (Hibernate Reactive 5.1)
   Postgres-->>DB: row stream
   DB-->>Enterprise: result set mapped via EntityAssist helpers
   Enterprise-->>Systems: aggregated DTO with classification tokens

@@ -173,7 +173,7 @@ public class ResourceItem
 
     private Uni<byte[]> relationalGetData(Mutiny.StatelessSession session) {
         if (!"Document".equals(resourceItemDataType)) {
-            return session.get(ResourceItemDataValue.class, getId())
+            return session.find(ResourceItemDataValue.class, getId())
                     .map(value -> unzip(value == null ? new byte[0] : value.getData()))
                     .onFailure()
                     .recoverWithItem(new byte[0]);
@@ -195,7 +195,7 @@ public class ResourceItem
                 .getResultList()
                 .chain(rows -> {
                     if (rows.size() > 1) throw new IllegalStateException("Multiple current document revisions");
-                    return session.get(ResourceItemDataValue.class, rows.isEmpty() ? getId() : rows.getFirst())
+                    return session.find(ResourceItemDataValue.class, rows.isEmpty() ? getId() : rows.getFirst())
                             .map(value -> unzip(value == null ? new byte[0] : value.getData()));
                 });
     }

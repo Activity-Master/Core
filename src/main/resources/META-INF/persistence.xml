@@ -261,6 +261,7 @@
 
 
         <properties>
+            <property name="hibernate.tooling.schema.apply_validation_constraints" value="disabled"/>
             <!-- Relationships use indexes; schema generation must not create foreign keys. -->
             <property name="hibernate.hbm2ddl.default_constraint_mode" value="NO_CONSTRAINT"/>
             <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>
@@ -273,7 +274,7 @@
             <property name="hibernate.reactive" value="true"/>
             <property name="hibernate.flushMode" value="FLUSH_AUTO"/>
 
-            <property name="jakarta.persistence.lock.scope" value="ROOT_ONLY"/>
+            <property name="jakarta.persistence.lock.scope" value="NORMAL"/>
             <property name="jakarta.persistence.lock.timeout" value="1000"/>
             <property name="hibernate.vertx.pool.idle_timeout" value="30000"/>
             <property name="hibernate.vertx.pool.connect_timeout" value="5000"/>

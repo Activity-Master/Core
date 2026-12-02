@@ -1210,7 +1210,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
                                                                             .getId()
                                                                             .getMinuteID());
                                                             log.debug("📋 Finding DayPart: {}", dayPartId);
-                                                            return session.get(DayParts.class, dayPartId)
+                                                            return session.find(DayParts.class, dayPartId)
                                                                     .chain(dayPart -> {
                                                                         if (dayPart == null) {
                                                                             // Create the DayPart if it doesn't exist

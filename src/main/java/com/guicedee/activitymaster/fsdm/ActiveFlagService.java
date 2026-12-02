@@ -202,7 +202,7 @@ public class ActiveFlagService implements IActiveFlagService<ActiveFlagService> 
     // UUID-based lookup to leverage L2 cache (@Cacheable on entity + L2 cache enabled)
     public Uni<IActiveFlag<?, ?>> getFlagById(Mutiny.StatelessSession session, UUID id) {
         //noinspection unchecked
-        return (Uni) session.get(ActiveFlag.class, id);
+        return (Uni) session.find(ActiveFlag.class, id);
     }
 
     Uni<List<ActiveFlag>> find(

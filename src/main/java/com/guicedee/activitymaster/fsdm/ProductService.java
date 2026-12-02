@@ -66,7 +66,7 @@ public class ProductService implements IProductService<ProductService> {
                     com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.products.IProductType<?, ?>>
             getProductTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         return (io.smallrye.mutiny.Uni)
-                session.get(com.guicedee.activitymaster.fsdm.db.entities.product.ProductType.class, id);
+                session.find(com.guicedee.activitymaster.fsdm.db.entities.product.ProductType.class, id);
     }
 
     @Inject

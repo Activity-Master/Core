@@ -16,6 +16,7 @@ import com.guicedee.activitymaster.fsdm.db.entities.classifications.Classificati
 import com.guicedee.activitymaster.fsdm.db.entities.security.SecurityToken;
 import com.guicedee.activitymaster.fsdm.db.entities.security.SecurityTokenXSecurityToken;
 
+import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.tuples.Tuple4;
 import io.swagger.v3.oas.annotations.Operation;
@@ -205,20 +206,19 @@ public class SecurityRestService {
                                         ApplicableTokensDTO dto = new ApplicableTokensDTO();
                                         dto.identityToken = identity.toString();
                                         dto.applicableIds = new ArrayList<>(ids);
-                                        List<SecurityTokenRef> refs = new ArrayList<>();
-                                        Uni<Void> chain = Uni.createFrom().voidItem();
-                                        for (UUID id : ids) {
-                                            chain = chain.chain(() -> session.get(SecurityToken.class, id)
-                                                    .chain(st -> st == null
-                                                            ? Uni.createFrom().voidItem()
-                                                            : toRef(session, system, token, st)
-                                                                    .invoke(refs::add)
-                                                                    .replaceWithVoid()));
+                                        if (ids.isEmpty()) {
+                                            dto.applicable = List.of();
+                                            return Uni.createFrom().item(dto);
                                         }
-                                        return chain.replaceWith(() -> {
-                                            dto.applicable = refs;
-                                            return dto;
-                                        });
+                                        return session.findMultiple(SecurityToken.class, dto.applicableIds)
+                                                .onItem().transformToMulti(rows -> Multi.createFrom()
+                                                        .iterable(rows.stream().filter(Objects::nonNull).toList()))
+                                                .onItem().transformToUniAndConcatenate(st -> toRef(session, system, token, st))
+                                                .collect().asList()
+                                                .map(refs -> {
+                                                    dto.applicable = refs;
+                                                    return dto;
+                                                });
                                     }));
                         })
                 .onFailure()

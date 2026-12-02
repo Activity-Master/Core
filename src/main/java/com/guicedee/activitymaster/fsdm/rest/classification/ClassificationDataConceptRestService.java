@@ -81,7 +81,7 @@ public class ClassificationDataConceptRestService {
                     IEnterprise<?, ?> enterprise = tuple.getItem2();
                     ISystems<?, ?> system = tuple.getItem3();
                     UUID[] token = tuple.getItem4();
-                    return session.get(ClassificationDataConcept.class, conceptId)
+                    return session.find(ClassificationDataConcept.class, conceptId)
                             .chain(concept -> {
                                 if (concept == null) {
                                     return Uni.createFrom()
@@ -190,7 +190,7 @@ public class ClassificationDataConceptRestService {
         UUID conceptId = dto.conceptId;
         return SessionUtils.<UUID>withActivityMasterStateless(enterpriseName, requestingSystemName, tuple -> {
                     Mutiny.StatelessSession session = tuple.getItem1();
-                    return session.get(ClassificationDataConcept.class, conceptId)
+                    return session.find(ClassificationDataConcept.class, conceptId)
                             .chain(concept -> {
                                 if (concept == null) {
                                     return Uni.createFrom()
@@ -308,7 +308,7 @@ public class ClassificationDataConceptRestService {
                     Mutiny.StatelessSession s = tuple.getItem1();
                     ISystems<?, ?> sys = tuple.getItem3();
                     UUID[] token = tuple.getItem4();
-                    return s.get(ClassificationDataConcept.class, conceptId).chain(concept -> {
+                    return s.find(ClassificationDataConcept.class, conceptId).chain(concept -> {
                         if (concept == null) {
                             return Uni.createFrom().voidItem();
                         }

@@ -121,7 +121,7 @@ public class TestActivityMasterResourceItemJson {
 
         // TX2: the relational value row should be empty (the payload lives in MongoDB).
         byte[] relationalBytes = sessionFactory
-                .withStatelessSession(session -> session.get(ResourceItemDataValue.class, resourceId)
+                .withStatelessSession(session -> session.find(ResourceItemDataValue.class, resourceId)
                         .map(dv -> dv == null ? null : dv.getData()))
                 .await()
                 .atMost(Duration.ofMinutes(1));
@@ -187,6 +187,15 @@ public class TestActivityMasterResourceItemJson {
 
         assertNotNull(resourceId);
 
+        // Recreate the layout written by older stateless sessions, with the payload only in PostgreSQL.
+        var store = IGuiceContext.get(ResourceItemJsonStore.class);
+        sessionFactory.withStatelessTransaction(session -> session.createNativeQuery(
+                        "update resource.resourceitemdatavalue set resourceitemdatavalue = :data where resourceitemdatavalueid = :id")
+                .setParameter("data", original.getBytes(StandardCharsets.UTF_8))
+                .setParameter("id", resourceId)
+                .executeUpdate()
+                .call(() -> store.delete(resourceId))).await().atMost(Duration.ofMinutes(1));
+
         // Update the data — should replace the MongoDB document.
         sessionFactory
                 .withStatelessSession(session -> session.withTransaction(tx -> {
@@ -199,6 +208,13 @@ public class TestActivityMasterResourceItemJson {
                 }))
                 .await()
                 .atMost(Duration.ofMinutes(1));
+
+        assertNotNull(store.fetchJson(resourceId).await().atMost(Duration.ofMinutes(1)));
+        IResourceItemService<?> resourceItems = IGuiceContext.get(IResourceItemService.class);
+        byte[] sqlPayload = sessionFactory.withStatelessSession(session ->
+                        resourceItems.getResourceDataValue(session, resourceId))
+                .await().atMost(Duration.ofMinutes(1));
+        assertArrayEquals(new byte[0], sqlPayload);
 
         byte[] fetched = sessionFactory
                 .withStatelessSession(session -> {

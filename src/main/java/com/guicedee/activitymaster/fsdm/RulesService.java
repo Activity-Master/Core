@@ -38,7 +38,7 @@ public class RulesService implements IRulesService<RulesService> {
                     com.guicedee.activitymaster.fsdm.client.services.builders.warehouse.rules.IRulesType<?, ?>>
             getRulesTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         return (io.smallrye.mutiny.Uni)
-                session.get(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType.class, id);
+                session.find(com.guicedee.activitymaster.fsdm.db.entities.rules.RulesType.class, id);
     }
 
     @Inject

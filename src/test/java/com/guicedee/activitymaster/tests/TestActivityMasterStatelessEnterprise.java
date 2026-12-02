@@ -3,6 +3,7 @@ package com.guicedee.activitymaster.tests;
 import com.google.inject.Key;
 import com.google.inject.name.Names;
 import com.guicedee.activitymaster.fsdm.client.services.IEnterpriseService;
+import com.guicedee.activitymaster.fsdm.SystemsService;
 import com.guicedee.activitymaster.fsdm.client.services.ISystemsService;
 import com.guicedee.activitymaster.fsdm.client.services.IClassificationService;
 import com.guicedee.activitymaster.fsdm.client.services.IActiveFlagService;
@@ -25,6 +26,7 @@ import com.guicedee.activitymaster.fsdm.client.services.classifications.types.IP
 import com.guicedee.activitymaster.fsdm.client.services.classifications.types.NameTypes;
 import com.guicedee.activitymaster.fsdm.ActiveFlagService;
 import com.guicedee.activitymaster.fsdm.ClassificationsDataConceptService;
+import com.guicedee.activitymaster.fsdm.db.entities.classifications.Classification;
 import com.guicedee.activitymaster.fsdm.systems.ActiveFlagSystem;
 import com.guicedee.activitymaster.fsdm.systems.ClassificationsDataConceptSystem;
 import com.guicedee.activitymaster.fsdm.systems.ClassificationsSystem;
@@ -1093,11 +1095,12 @@ public class TestActivityMasterStatelessEnterprise {
 
         // Create a fresh classification, then resolve its id by name on a stateless session.
         final String clsName = "SlResolve_" + Long.toHexString(System.nanoTime());
-        UUID createdId = sessionFactory
+        record CreatedClassification(UUID id, UUID conceptId) {}
+        CreatedClassification created = sessionFactory
                 .withStatelessTransaction(session -> es.getEnterprise(session, TestEnterprise.name())
                         .chain(ent -> ss.getActivityMaster(session, (IEnterprise<?, ?>) ent))
                         .chain(sys -> cs.create(session, clsName, clsName, (ISystems<?, ?>) sys))
-                        .map(c -> (UUID) c.getId()))
+                        .map(c -> new CreatedClassification(c.getId(), ((Classification) c).getConcept().getId())))
                 .await()
                 .atMost(Duration.ofMinutes(2));
 
@@ -1108,9 +1111,16 @@ public class TestActivityMasterStatelessEnterprise {
                 .atMost(Duration.ofMinutes(1));
 
         assertEquals(
-                createdId,
+                created.id(),
                 resolvedId,
                 "Stateless resolveClassificationIdByName must resolve the freshly-created classification id");
+        UUID scoped = sessionFactory.withStatelessTransaction(session -> cs.resolveClassificationIdByName(
+                        session, enterpriseId, activityMasterSystemId, created.conceptId(), clsName))
+                .await().atMost(Duration.ofMinutes(1));
+        assertEquals(created.id(), scoped);
+        assertThrows(jakarta.persistence.NoResultException.class, () -> sessionFactory.withStatelessTransaction(
+                        session -> cs.resolveClassificationIdByName(session, enterpriseId, UUID.randomUUID(), created.conceptId(), clsName))
+                .await().atMost(Duration.ofMinutes(1)));
     }
 
     /**
@@ -1476,5 +1486,14 @@ public class TestActivityMasterStatelessEnterprise {
                 IdentificationTypes.IdentificationTypeUUID.toString(),
                 first[5],
                 "Identification type lookup must resolve IdentificationTypeUUID");
+    }
+
+    @Test
+    void missingSystemIdReturnsNullOnAStatelessSession() {
+        var systems = IGuiceContext.get(SystemsService.class);
+        var missing = sessionFactory
+                .withStatelessTransaction(session -> systems.getSystemById(session, UUID.randomUUID()))
+                .await().atMost(Duration.ofMinutes(1));
+        assertNull(missing);
     }
 }

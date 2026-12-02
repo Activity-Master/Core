@@ -8,7 +8,7 @@ Within the FSDM bounded context, the major components are:
 | `Classification`, `ClassificationDataConcept`, `Geography`, `InvolvedParty`, `ResourceItem`, `ActiveFlag` services | Surface specialized domain slices (classification concepts, geographies, actors, record status) that feed the top-level enterprise view and control operational state. |
 | `Enterprise` + `Systems` components | An Enterprise defines the top-level organization and the Systems it enables; functionality is gated per system, and each action respects ActiveFlag status and per-row security tokens. |
 | `ISystemUpdate` / `@SortedUpdate` pipelines | Each system’s bootstrap update pipeline is responsible for loading classifications/types. Only `ProductType` and `EventType` may be created outside these updates; all other classification/type rows must originate from the ordered update steps (see `EventsBaseSetup`, `AddressBaseSetup`, etc.). |
-| `ActivityMasterDBModule` / `ActivityMasterDestinationDBModule` | Wire Hibernate Reactive 7 connectors, naming strategies, and DAO helpers for PostgreSQL. |
+| `ActivityMasterDBModule` / `ActivityMasterDestinationDBModule` | Wire Hibernate Reactive 5.1 connectors, naming strategies, and DAO helpers for PostgreSQL. |
 | `ActivityMasterSystemsManager` | Bootstraps the Guiced runtime, assembles binders, and exposes `IActivityMasterSystem` for other modules. |
 | Binder classes (e.g., `EventsBinder`, `PasswordsServiceBinder`) | Register individual services with Guice/GuicedEE so clients can inject them by interface. |
 | Query builders (e.g., `ArrangementQueryBuilder`, `AddressXClassificationQueryBuilder`) | Offer fluent builders for the datastore; align with the selected CRTP fluent API strategy. |

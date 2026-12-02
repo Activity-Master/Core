@@ -90,21 +90,32 @@ public class SecurityTokenService implements ISecurityTokenService<SecurityToken
     public Uni<ISecurityToken<?, ?>> getSecurityTokenByName(
             Mutiny.StatelessSession session, String name, ISystems<?, ?> system, UUID... identityToken) {
         var enterprise = system.getEnterprise();
-        return new SecurityToken()
+        var query = new SecurityToken()
                 .builder(session)
                 .withName(name)
                 .withEnterprise(enterprise)
                 .inActiveRange()
-                .inDateRange()
+                .inDateRange();
+        return projectToken(query, enterprise);
+    }
+
+    private Uni<ISecurityToken<?, ?>> projectToken(SecurityTokenQueryBuilder query, IEnterprise<?, ?> enterprise) {
+        return query
                 .selectColumn(SecurityToken_.id)
                 .selectColumn(SecurityToken_.securityToken)
                 .selectColumn(SecurityToken_.name)
                 .selectColumn(SecurityToken_.description)
+                .selectColumn(query.getRoot().get(SecurityToken_.securityTokenClassificationID.getName()).get("id"))
                 .get(Object[].class)
                 .map(row -> {
                     if (row == null) return null;
                     SecurityToken prepped =
                             new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
+                    if (row[4] != null) {
+                        Classification type = new Classification();
+                        type.setId((UUID) row[4]);
+                        prepped.setSecurityTokenClassificationID(type);
+                    }
                     prepped.setEnterpriseID(enterprise);
                     prepped.setFake(false);
                     return prepped;
@@ -665,7 +676,7 @@ public class SecurityTokenService implements ISecurityTokenService<SecurityToken
         if (enterprise == null) {
             return Uni.createFrom().nullItem();
         }
-        return session.get(com.guicedee.activitymaster.fsdm.db.entities.enterprise.Enterprise.class, enterprise.getId())
+        return session.find(com.guicedee.activitymaster.fsdm.db.entities.enterprise.Enterprise.class, enterprise.getId())
                 .map(found -> found == null ? null : found.getName());
     }
 
@@ -786,25 +797,13 @@ public class SecurityTokenService implements ISecurityTokenService<SecurityToken
         var enterprise = system.getEnterprise();
         // Prepped stateless read (scalar projection into a lean detached SecurityToken) — mirrors the
         // stateless getSecurityTokenByName, keyed on the SecurityToken varchar identity.
-        return new SecurityToken()
+        var query = new SecurityToken()
                 .builder(session)
                 .findBySecurityToken(identifyingToken.toString())
                 .withEnterprise(enterprise)
                 .inActiveRange()
-                .inDateRange()
-                .selectColumn(SecurityToken_.id)
-                .selectColumn(SecurityToken_.securityToken)
-                .selectColumn(SecurityToken_.name)
-                .selectColumn(SecurityToken_.description)
-                .get(Object[].class)
-                .map(row -> {
-                    if (row == null) return null;
-                    SecurityToken prepped =
-                            new SecurityToken((UUID) row[0], (String) row[1], (String) row[2], (String) row[3], null);
-                    prepped.setEnterpriseID(enterprise);
-                    prepped.setFake(false);
-                    return prepped;
-                });
+                .inDateRange();
+        return projectToken(query, enterprise);
     }
 
     @Override

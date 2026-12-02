@@ -3,7 +3,7 @@
 The key containers inside ActivityMaster Core are structured around the `com.guicedee.activitymaster.fsdm` package:
 
 - **ActivityMasterSystemsManager** and binders orchestrate bootstrapping the domain services via Guice.
-- **FSDM Services** (e.g., `EventsService`, `EnterpriseService`, `PasswordsService`) provide Vert.x-friendly APIs tied to `Hibernate Reactive 7` entities.
+- **FSDM Services** (e.g., `EventsService`, `EnterpriseService`, `PasswordsService`) provide Vert.x-friendly APIs tied to `Hibernate Reactive 5.1` entities.
 - **ActivityMaster DB Modules** configure `PostgreSQL` connectivity, including `ActivityMasterDBModule` and `ActivityMasterDestinationDBModule` that supply reactive connectors and transaction abstractions.
 - **Security & Classification Helpers** rely on `SecurityTokenService`, `ClassificationService`, and the various `X` join builders.
 - **Test Harness** uses `Testcontainers` (via `TestActivityMaster` tests) plus `PostgreSQLTestDBModule` to provision isolated Postgres instances.

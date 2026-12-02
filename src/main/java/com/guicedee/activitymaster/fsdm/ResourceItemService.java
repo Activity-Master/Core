@@ -96,7 +96,7 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
             getResourceItemTypeById(org.hibernate.reactive.mutiny.Mutiny.StatelessSession session, java.util.UUID id) {
         //noinspection unchecked,rawtypes
         return (io.smallrye.mutiny.Uni)
-                session.get(com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemType.class, id);
+                session.find(com.guicedee.activitymaster.fsdm.db.entities.resourceitem.ResourceItemType.class, id);
     }
 
     @Inject
@@ -855,7 +855,7 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
      * {@code effectiveFromDate}; inserts the {@code ResourceItem} + {@code ResourceItemData}(+{@code Value});
      * provisions default or scope-restricted security; <strong>and links the resource-item-TYPE
      * relationship</strong> (the step the earlier stateless create omitted, so {@code identityResourceType}
-     * was previously ignored). Relational storage only — the MongoDB JSON route stays on the managed path.
+     * was previously ignored). JSON payloads use the configured MongoDB collection when routing is enabled.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private Uni<IResourceItem<?, ?>> createStateless(
@@ -907,9 +907,10 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
                                         rid.setOriginalSourceSystemID(system.getId());
                                         rid.setSystemID(system);
                                         rid.setEnterpriseID(enterprise);
+                                        boolean jsonRoute = jsonStore.shouldStoreJson(identityResourceType, data);
                                         ResourceItemDataValue dataValue = new ResourceItemDataValue();
                                         dataValue.setId(persisted.getId());
-                                        dataValue.setData(data == null ? new byte[0] : data);
+                                        dataValue.setData(jsonRoute || data == null ? new byte[0] : data);
                                         rid.setDataValue(dataValue);
                                         return session.insert(rid)
                                                 .chain(() -> session.insert(rid.getDataValue()))
@@ -942,6 +943,9 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
                                                         system,
                                                         scopeToken,
                                                         identityToken))
+                                                .call(() -> jsonRoute
+                                                        ? jsonStore.store(identityResourceType, persisted.getId(), data)
+                                                        : Uni.createFrom().voidItem())
                                                 .replaceWith((IResourceItem<?, ?>) persisted);
                                     });
                         }));
@@ -1027,20 +1031,25 @@ public class ResourceItemService implements IResourceItemService<ResourceItemSer
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public Uni<Void> updateResourceData(Mutiny.StatelessSession session, byte[] data, UUID resourceItemId) {
-        // Relational stateless update: resolve the data-value id (HQL select), then native UPDATE.
-        return session.createQuery(
-                        "SELECT dv.id FROM ResourceItemData rd JOIN rd.dataValue dv WHERE rd.id = :id OR rd.resource.id = :id",
-                        UUID.class)
+        return session.withTransaction(tx -> session.createSelectionQuery(
+                        "select dv.id, rd.resource.id from ResourceItemData rd join rd.dataValue dv "
+                                + "where rd.id = :id or rd.resource.id = :id", Object[].class)
                 .setParameter("id", resourceItemId)
                 .getSingleResultOrNull()
-                .onItem()
-                .ifNotNull()
-                .transformToUni(dataValueId -> session.createNativeQuery(
-                                "UPDATE resource.resourceitemdatavalue v SET resourceitemdatavalue = :val WHERE v.resourceitemdatavalueid = :id")
-                        .setParameter("id", dataValueId)
-                        .setParameter("val", data)
-                        .executeUpdate())
-                .replaceWithVoid();
+                .onItem().ifNotNull().transformToUni(row -> {
+                    UUID valueId = (UUID) row[0];
+                    UUID itemId = (UUID) row[1];
+                    return jsonStore.findJsonCollection(session, itemId).chain(collection ->
+                            session.createNativeQuery(
+                                            "update resource.resourceitemdatavalue set resourceitemdatavalue = :val "
+                                                    + "where resourceitemdatavalueid = :id")
+                                    .setParameter("id", valueId)
+                                    .setParameter("val", collection != null ? new byte[0] : data)
+                                    .executeUpdate()
+                                    .call(() -> collection != null
+                                            ? jsonStore.storeInCollection(collection, itemId, data)
+                                            : Uni.createFrom().voidItem()));
+                }).replaceWithVoid());
     }
 
     @Override
