@@ -1,9 +1,14 @@
 package com.guicedee.activitymaster.tests;
 
 import com.guicedee.activitymaster.fsdm.EnterpriseService;
+import com.guicedee.persistence.implementations.PersistenceDescriptorParser;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,6 +27,18 @@ class ActivityMasterNativeResourceTest {
         assertTrue(descriptor.contains("org.hibernate.reactive.provider.ReactivePersistenceProvider"));
         assertTrue(metadata.contains("\"module\":\"" + activityMaster.getName() + "\""));
         assertTrue(metadata.contains("\"glob\":\"META-INF/persistence.xml\""));
+    }
+
+    @Test
+    void productionDescriptorUsesTheStreamingParser(@TempDir Path directory) throws Exception {
+        Path descriptor = directory.resolve("persistence.xml");
+        Files.writeString(descriptor, readResource(EnterpriseService.class.getModule(), "META-INF/persistence.xml"));
+        var units = PersistenceDescriptorParser.parse(List.of(descriptor.toUri().toURL()), ignored -> {
+            throw new AssertionError("ActivityMaster persistence.xml requires the Hibernate XML fallback");
+        });
+        var unit = units.get("ActivityMaster");
+        assertNotNull(unit);
+        assertTrue(unit.getManagedClassNames().contains("com.guicedee.activitymaster.fsdm.transactions.Transaction"));
     }
 
     private static String readResource(Module module, String name) throws Exception {

@@ -117,6 +117,13 @@ CI via `.github/workflows/maven-verify.yml` installs Java 25, sets the required 
 
 ### Native persistence metadata
 
+The ActivityMaster persistence unit uses the Jakarta Persistence 3.2 descriptor.
+Guiced Persistence reads its entity list and properties with the streaming XML
+parser. The legacy 2.1 namespace selected Hibernate's JAXB fallback and native
+services failed during database module startup. The
+`ActivityMasterNativeResourceTest` reads the packaged descriptor and fails if it
+requires that fallback.
+
 The stateless enterprise update sweep discovers providers through the existing
 `ISystemUpdate` SPI and constructs each selected provider with Guice. Native Image
 registers only the provider constructors and injected members verified by
