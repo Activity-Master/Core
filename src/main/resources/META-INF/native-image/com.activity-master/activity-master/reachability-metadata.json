@@ -7,6 +7,10 @@
     {
       "module": "com.guicedee.activitymaster.fsdm",
       "glob": "db/*.sql"
+    },
+    {
+      "module": "com.guicedee.activitymaster.fsdm",
+      "glob": "ehcache.xml"
     }
   ]
 }

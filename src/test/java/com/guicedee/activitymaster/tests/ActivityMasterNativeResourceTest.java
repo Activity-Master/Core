@@ -31,6 +31,16 @@ class ActivityMasterNativeResourceTest {
     }
 
     @Test
+    void nativeImageCanLoadTheSuppliedCacheConfiguration() throws Exception {
+        Module owner = EnterpriseService.class.getModule();
+        assertTrue(readResource(owner, "ehcache.xml").contains("http://www.ehcache.org/v3"));
+        String metadata = readResource(owner,
+                "META-INF/native-image/com.activity-master/activity-master/reachability-metadata.json")
+                .replaceAll("\\s+", "");
+        assertTrue(metadata.contains("\"module\":\"" + owner.getName() + "\",\"glob\":\"ehcache.xml\""));
+    }
+
+    @Test
     void nativeImageIncludesTheOrderedDatabaseScripts() throws Exception {
         Module owner = FsdmSchema.class.getModule();
         String metadata = readResource(owner,
