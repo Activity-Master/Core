@@ -3,6 +3,10 @@
     {
       "module": "com.guicedee.activitymaster.fsdm",
       "glob": "META-INF/persistence.xml"
+    },
+    {
+      "module": "com.guicedee.activitymaster.fsdm",
+      "glob": "db/*.sql"
     }
   ]
 }

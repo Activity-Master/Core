@@ -1,6 +1,7 @@
 package com.guicedee.activitymaster.tests;
 
 import com.guicedee.activitymaster.fsdm.EnterpriseService;
+import com.guicedee.activitymaster.fsdm.db.FsdmSchema;
 import com.guicedee.persistence.implementations.PersistenceDescriptorParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -27,6 +28,18 @@ class ActivityMasterNativeResourceTest {
         assertTrue(descriptor.contains("org.hibernate.reactive.provider.ReactivePersistenceProvider"));
         assertTrue(metadata.contains("\"module\":\"" + activityMaster.getName() + "\""));
         assertTrue(metadata.contains("\"glob\":\"META-INF/persistence.xml\""));
+    }
+
+    @Test
+    void nativeImageIncludesTheOrderedDatabaseScripts() throws Exception {
+        Module owner = FsdmSchema.class.getModule();
+        String metadata = readResource(owner,
+                "META-INF/native-image/com.activity-master/activity-master/reachability-metadata.json")
+                .replaceAll("\\s+", "");
+        assertTrue(metadata.contains("\"module\":\"" + owner.getName() + "\",\"glob\":\"db/*.sql\""));
+        for (String script : FsdmSchema.orderedScripts()) {
+            assertTrue(!FsdmSchema.read(script).isBlank(), script);
+        }
     }
 
     @Test
