@@ -175,3 +175,5 @@ Issues and pull requests are welcome.
 - GitHub: https://github.com/Activity-Master/Core
 - Issues: https://github.com/Activity-Master/Core/issues
 - Pull Requests: https://github.com/Activity-Master/Core/pulls
+
+Native system updates register the `ISystemsService` fields declared by `SystemsSystem` and `TimeSystem`. The native injection test checks each field against the Guice injection points and the packaged descriptor.

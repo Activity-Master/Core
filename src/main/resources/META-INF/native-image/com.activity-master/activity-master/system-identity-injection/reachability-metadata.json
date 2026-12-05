@@ -13,6 +13,20 @@
           "name": "systemsService"
         }
       ]
+    },
+    {
+      "type": "com.guicedee.activitymaster.fsdm.systems.TimeSystem",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "systemsService"
+        }
+      ]
     }
   ]
 }
