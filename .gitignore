@@ -42,3 +42,7 @@ Thumbs.db
 .sonar/
 javadoc/
 javadoc.zip
+
+# Tooling cache
+__pycache__/
+*.pyc
