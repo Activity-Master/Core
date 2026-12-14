@@ -11,6 +11,9 @@ import io.smallrye.mutiny.Uni;
 import lombok.extern.log4j.Log4j2;
 import org.hibernate.reactive.mutiny.Mutiny;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.BeforeAllCallback;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.ExtensionContext;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -25,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Test class for the TimeSystemAdapter
  */
 @Log4j2
+@ExtendWith(TimeSystemTest.SuiteShutdown.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class TimeSystemTest extends TestDatabaseSetup {
 
@@ -45,11 +49,13 @@ public class TimeSystemTest extends TestDatabaseSetup {
         assertNotNull(sessionFactory, "SessionFactory should not be null");
     }
 
-    @AfterAll
-    public void after() {
-        IGuiceContext.get(Key.get(Mutiny.SessionFactory.class, Names.named("ActivityMaster-Test")))
-                .close();
-        IGuiceContext.instance().destroy();
+    // The session factory belongs to the shared context, not to this test class.
+    static final class SuiteShutdown implements BeforeAllCallback {
+        @Override
+        public void beforeAll(ExtensionContext context) {
+            context.getRoot().getStore(ExtensionContext.Namespace.create(SuiteShutdown.class))
+                    .put("shutdown", (AutoCloseable) () -> IGuiceContext.instance().destroy());
+        }
     }
 
     @Test

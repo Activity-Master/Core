@@ -198,3 +198,8 @@ The six calendar reference types opt out of the second-level cache because
 reactive stateless loads returned unresolved futures from cached associations.
 Local Maven install completed 357 tests with 10 skipped and no failures,
 including all 1,826 days in the 2023–2027 fixture.
+
+The API audit reads Core classes from the current checkout. Sibling modules
+are optional when building Core alone. The calendar tests register teardown
+on the JUnit root context so other fixtures can still use the shared factory
+regardless of class order. Run the full Maven suite on Linux as well as Windows.

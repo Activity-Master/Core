@@ -28,7 +28,9 @@ class PublicSessionApiTest {
                 "geography",
                 "images",
                 "mail")) {
-            Path classes = Path.of("..", module, "target", "classes", "com", "guicedee", "activitymaster");
+            Path project = "core".equals(module) ? Path.of(".") : Path.of("..", module);
+            Path classes = project.resolve("target/classes/com/guicedee/activitymaster");
+            if ("core".equals(module)) assertTrue(Files.isDirectory(classes), "Missing compiled Core classes");
             if (!Files.isDirectory(classes)) continue;
             try (var paths = Files.walk(classes)) {
                 for (Path file :
