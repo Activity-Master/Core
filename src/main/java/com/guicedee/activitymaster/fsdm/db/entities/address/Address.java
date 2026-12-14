@@ -174,7 +174,6 @@ public class Address extends WarehouseSCDTable<Address, AddressQueryBuilder, UUI
 
     public @NotNull String getValue() {
         // Typed public components are canonical text, including numeric street names.
-        if (addressTypeID != null && (this.value == null || !this.value.startsWith("amenc:"))) return this.value;
         return ColumnEncryption.decrypt(
                 this.value,
                 ColumnEncryption.ADDRESS,

@@ -580,7 +580,7 @@ public class ClassificationService implements IClassificationService<Classificat
                 sequenceNumber,
                 parent,
                 null,
-                false,
+                com.guicedee.activitymaster.fsdm.client.services.administration.ActivityMasterConfiguration.get().isSecurityEnabled(),
                 identityToken);
     }
 

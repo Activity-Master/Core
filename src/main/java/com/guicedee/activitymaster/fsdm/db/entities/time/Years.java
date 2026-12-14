@@ -4,7 +4,6 @@ import com.entityassist.BaseEntity;
 import com.guicedee.activitymaster.fsdm.db.entities.time.builders.YearsQueryBuilder;
 import jakarta.persistence.*;
 import jakarta.xml.bind.annotation.XmlRootElement;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -18,8 +17,6 @@ import java.util.List;
 @Entity
 @Table(name = "Years", schema = "Time")
 @XmlRootElement
-@Cacheable
-@org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
 public class Years extends BaseEntity<Years, YearsQueryBuilder, Short> implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

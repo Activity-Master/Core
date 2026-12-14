@@ -509,6 +509,9 @@ public class TestActivityMasterManageClassifications {
                                                                 .DefaultClassifications.NoClassification.name(),
                                                         null,
                                                         sys)
+                                                .call(children -> io.smallrye.mutiny.Multi.createFrom().iterable(children)
+                                                        .onItem().transformToUniAndConcatenate(link -> session.fetch(link.getSecondary()))
+                                                        .collect().asList())
                                                 .invoke(children -> {
                                                     Assertions.assertNotNull(
                                                             children, "Children list should not be null");

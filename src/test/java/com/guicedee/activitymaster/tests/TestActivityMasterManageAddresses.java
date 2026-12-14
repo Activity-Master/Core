@@ -179,6 +179,7 @@ public class TestActivityMasterManageAddresses {
                                                 .replaceWith(party))
                                         .chain(party -> ((IInvolvedParty<?, ?>) party)
                                                 .findAddress(session, relClassy, relValue, sys, true, true)
+                                                .call(found -> session.fetch(found.getSecondary()))
                                                 .invoke(found -> {
                                                     assertNotNull(
                                                             found, "findAddress should return a relationship record");

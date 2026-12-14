@@ -107,7 +107,7 @@ public class StructuredPartyAddressService {
         };
     }
 
-    private Uni<AddressType> addressType(
+    Uni<AddressType> addressType(
             Mutiny.StatelessSession session, String role, ISystems<?, ?> system, UUID... tokens) {
         var query = new AddressType()
                 .builder(session)

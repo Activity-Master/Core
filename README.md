@@ -177,3 +177,24 @@ Issues and pull requests are welcome.
 - Pull Requests: https://github.com/Activity-Master/Core/pulls
 
 Native system updates register the `ISystemsService` fields declared by `SystemsSystem` and `TimeSystem`. The native injection test checks each field against the Guice injection points and the packaged descriptor.
+
+### Stateless integration verification
+
+Use JDK 25, Maven 4 and Docker with the matching ActivityMaster Client and
+EntityAssist snapshots. Run Maven verify for PostgreSQL and MongoDB coverage.
+The test JVM opts into JSON storage before Guice starts. Runtime configuration
+remains explicit. Calendar lookups distinguish a missing row from a database
+error. Classification and resource relationships use restricted runtime grants.
+
+Address writes resolve the enterprise address type before inserting the row.
+Legacy encoded values are decoded without loading a lazy type association.
+Enterprise key operations require a stateless session. Update 30 widens the
+party classification value to 256 characters so existing legacy credential
+fixtures can be read and upgraded without truncation. The native metadata
+test normalizes Windows line endings. Maven verification does not build a
+native executable.
+
+The six calendar reference types opt out of the second-level cache because
+reactive stateless loads returned unresolved futures from cached associations.
+Local Maven install completed 357 tests with 10 skipped and no failures,
+including all 1,826 days in the 2023–2027 fixture.

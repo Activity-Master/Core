@@ -120,7 +120,7 @@ remains in the consuming module. See the [wallet API contract](../../wallet/docs
 
 ## Schema and validation
 
-Apply `src/main/resources/db/transactions.sql` through managed migrations after
+Apply `src/main/resources/db/16.transactions.sql` through managed migrations after
 canonical FSDM. It creates only transaction-specific tables under the new
 `transactions` schema. It assumes lowercase canonical identifiers used by NE1.
 Focused PostgreSQL tests use minimal canonical FSDM fixtures and cover the

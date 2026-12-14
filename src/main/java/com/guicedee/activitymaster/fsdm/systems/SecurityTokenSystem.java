@@ -145,7 +145,14 @@ public class SecurityTokenSystem extends MasterDefaultSystem<SecurityTokenSystem
 
         return createSecurityClassifications(session, enterprise, system)
                 .chain(v -> createSecurityTokens(session, enterprise, system))
-                .chain(rootToken -> createGroupsAndFolders(session, enterprise, rootToken, system))
+                // Grant the identity link only once its group folders can be resolved.
+                .chain(rootToken -> createGroupsAndFolders(session, enterprise, rootToken, system)
+                        .chain(v -> enterprise.addOrUpdateClassification(
+                                session,
+                                EnterpriseClassifications.EnterpriseIdentity,
+                                (String) null,
+                                rootToken.getSecurityToken(),
+                                system)))
                 .chain(v -> applyDefaultsToNewEnterprise(session, enterprise, system))
                 .chain(v -> createActivityMasterInvolvedParty(session, enterprise, system))
                 .chain(v -> applyDefaultsToNewEnterpriseAfterActivityMaster(session, enterprise, system))
@@ -252,12 +259,6 @@ public class SecurityTokenSystem extends MasterDefaultSystem<SecurityTokenSystem
                 .create(session, enterprise.getName(), enterprise.getName(), description, system)
                 .chain(rootToken -> securityTokenService
                         .grantAccessToToken(session, rootToken, rootToken, false, false, false, false, system)
-                        .chain(v -> enterprise.addOrUpdateClassification(
-                                session,
-                                EnterpriseClassifications.EnterpriseIdentity,
-                                (String) null,
-                                rootToken.getSecurityToken(),
-                                system))
                         .invoke(() -> {
                             logProgress("Security Token Service", "Enterprise Security Validated", 3);
                             log.info(
@@ -368,12 +369,7 @@ public class SecurityTokenSystem extends MasterDefaultSystem<SecurityTokenSystem
 
                     logProgress("Security Token Service", "Base Security Tokens", 11);
 
-                    return system.addOrReuseClassification(
-                                    session,
-                                    SystemsClassifications.SystemIdentity,
-                                    activityMasterToken.getSecurityToken(),
-                                    system)
-                            .chain(v -> classificationService
+                    return classificationService
                                     .find(session, SecurityTokenClassifications.UserGroup, system)
                                     .chain(userGroupClass -> classificationService
                                             .find(session, SecurityTokenClassifications.Application, system)
@@ -388,7 +384,7 @@ public class SecurityTokenSystem extends MasterDefaultSystem<SecurityTokenSystem
                                             .map(pluginClass -> new IClassification<?, ?>[] {
                                                 classes[0], classes[1], classes[2], pluginClass
                                             }))
-                                    .chain(classes -> {
+                            .chain(classes -> {
                                         IClassification<?, ?> userGroupClass = classes[0];
                                         IClassification<?, ?> applicationClass = classes[1];
                                         IClassification<?, ?> systemClass = classes[2];
@@ -440,6 +436,11 @@ public class SecurityTokenSystem extends MasterDefaultSystem<SecurityTokenSystem
                                                                 pluginToken,
                                                                 rootToken,
                                                                 system)
+                                                        .chain(() -> system.addOrReuseClassification(
+                                                                session,
+                                                                SystemsClassifications.SystemIdentity,
+                                                                activityMasterToken.getSecurityToken(),
+                                                                system))
                                                         .invoke(() -> {
                                                             log.info(
                                                                     "✅ (stateless) All groups and folders created successfully");
@@ -448,7 +449,7 @@ public class SecurityTokenSystem extends MasterDefaultSystem<SecurityTokenSystem
                                                                     "Default Security Confirmed",
                                                                     37);
                                                         }));
-                                    }));
+                                    });
                 });
     }
 

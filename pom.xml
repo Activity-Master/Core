@@ -277,6 +277,9 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <systemPropertyVariables>
+                        <RESOURCE_ITEM_JSON_STORE>true</RESOURCE_ITEM_JSON_STORE>
+                    </systemPropertyVariables>
                     <argLine>
                         --add-reads org.jboss.logging=org.hibernate.reactive
                         --add-reads org.hibernate.orm.core=com.guicedee.activitymaster.fsdm,com.entityassist

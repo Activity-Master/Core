@@ -80,7 +80,7 @@ class TransactionServiceTest {
                 CREATE TABLE geography.geography(geographyid uuid PRIMARY KEY, enterpriseid uuid NOT NULL);
                 CREATE TABLE rules.rules(rulesid uuid PRIMARY KEY, enterpriseid uuid NOT NULL);
                 """);
-        sql(Files.readString(Path.of("src/main/resources/db/transactions.sql")));
+        sql(Files.readString(Path.of("src/main/resources/db/16.transactions.sql")));
     }
 
     @AfterAll
@@ -92,7 +92,7 @@ class TransactionServiceTest {
 
     @BeforeEach
     void seed() {
-        sql("TRUNCATE event.event,arrangement.arrangement,transactions.transaction_type CASCADE");
+        sql("TRUNCATE transactions.entry,event.event,arrangement.arrangement,transactions.transaction_type CASCADE");
         sql("TRUNCATE event.eventtype,arrangement.arrangementtype CASCADE");
         party = UUID.randomUUID();
         enterprise = UUID.randomUUID();
@@ -305,7 +305,7 @@ class TransactionServiceTest {
             query(
                     "INSERT INTO transactions." + table + " (" + table + "_id,entry_id," + target
                             + "_id,classificationid,"
-                            + "enterprise_id,activeflagid,systemid) VALUES ($1,$2,$3,$4,$5,$6,$7)",
+                            + "enterprise_id,activeflagid,systemid,value) VALUES ($1,$2,$3,$4,$5,$6,$7,'fixture')",
                     link,
                     entry,
                     related,
@@ -331,8 +331,8 @@ class TransactionServiceTest {
         query("INSERT INTO classification.classification VALUES ($1,$2)", cashierRole, enterprise);
         query(
                 "INSERT INTO transactions.transaction_x_involved_party "
-                        + "(transaction_x_involved_party_id,entry_id,involved_party_id,classificationid,enterprise_id,activeflagid,systemid)"
-                        + " VALUES ($1,$2,$3,$4,$5,$6,$7)",
+                        + "(transaction_x_involved_party_id,entry_id,involved_party_id,classificationid,enterprise_id,activeflagid,systemid,value)"
+                        + " VALUES ($1,$2,$3,$4,$5,$6,$7,'fixture')",
                 UUID.randomUUID(),
                 entry,
                 party,
@@ -348,8 +348,8 @@ class TransactionServiceTest {
                 RuntimeException.class,
                 () -> query(
                         "INSERT INTO transactions.transaction_x_resource_item "
-                                + "(transaction_x_resource_item_id,entry_id,resource_item_id,classificationid,enterprise_id,activeflagid,systemid)"
-                                + " VALUES ($1,$2,$3,$4,$5,$6,$7)",
+                                + "(transaction_x_resource_item_id,entry_id,resource_item_id,classificationid,enterprise_id,activeflagid,systemid,value)"
+                                + " VALUES ($1,$2,$3,$4,$5,$6,$7,'fixture')",
                         UUID.randomUUID(),
                         entry,
                         foreignDevice,

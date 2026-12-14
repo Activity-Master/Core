@@ -191,7 +191,9 @@ public class TestActivityMasterRelationshipSecurity {
                                                     secondary.getName(),
                                                     "link-value",
                                                     ctx.system,
-                                                    ctx.systemToken)))
+                                                    ctx.systemToken)
+                                            .chain(() -> ((Classification) primary).findClassification(
+                                                    session, secondary.getName(), ctx.system, ctx.systemToken))))
                             .invoke(link -> linkHolder[0] = link)
                             .replaceWithVoid();
                 })

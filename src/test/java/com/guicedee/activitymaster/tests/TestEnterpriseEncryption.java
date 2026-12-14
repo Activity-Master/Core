@@ -76,7 +76,7 @@ public class TestEnterpriseEncryption {
             var wrapped = new CompletableFuture<byte[]>();
             var unwrapped = new CompletableFuture<byte[]>();
             var finished = new CompletableFuture<Void>();
-            Mutiny.Session session = session(enterprise, row(enterprise, OLD, true));
+            Mutiny.StatelessSession session = session(enterprise, row(enterprise, OLD, true));
             when(wrapper.wrap(any(byte[].class))).thenAnswer(call -> {
                 wrappingStarted.complete(null);
                 return Uni.createFrom().completionStage(wrapped);
@@ -117,8 +117,8 @@ public class TestEnterpriseEncryption {
         return row;
     }
 
-    private Mutiny.Session session(UUID tenant, EnterpriseDataKey... rows) {
-        Mutiny.Session session = mock(Mutiny.Session.class);
+    private Mutiny.StatelessSession session(UUID tenant, EnterpriseDataKey... rows) {
+        Mutiny.StatelessSession session = mock(Mutiny.StatelessSession.class);
         when(store.load(session, tenant)).thenReturn(Uni.createFrom().item(List.of(rows)));
         return session;
     }
@@ -194,7 +194,7 @@ public class TestEnterpriseEncryption {
             liveBuffers.add(key);
             return Uni.createFrom().item(wrapped.clone());
         });
-        Mutiny.Session session = mock(Mutiny.Session.class);
+        Mutiny.StatelessSession session = mock(Mutiny.StatelessSession.class);
         when(store.insert(eq(session), any(EnterpriseDataKey.class)))
                 .thenReturn(Uni.createFrom().voidItem());
         service.provision(session, enterprise).await().atMost(Duration.ofSeconds(5));
@@ -216,7 +216,7 @@ public class TestEnterpriseEncryption {
     @Test
     void rotationDoesNotDeactivateOnWrapFailureOrPublishBeforeCommit() {
         prepare(enterprise, row(enterprise, OLD, true));
-        Mutiny.Session session = mock(Mutiny.Session.class);
+        Mutiny.StatelessSession session = mock(Mutiny.StatelessSession.class);
         when(wrapper.wrap(any(byte[].class)))
                 .thenReturn(Uni.createFrom().failure(new IllegalStateException("KMS unavailable")));
         assertThrows(
@@ -236,7 +236,7 @@ public class TestEnterpriseEncryption {
 
     @Test
     void preparedRingAvoidsRepeatedKmsCallsAndRejectsForeignMetadata() {
-        Mutiny.Session session = session(enterprise, row(enterprise, OLD, true));
+        Mutiny.StatelessSession session = session(enterprise, row(enterprise, OLD, true));
         service.ensurePrepared(session, enterprise).await().atMost(Duration.ofSeconds(5));
         service.ensurePrepared(session, enterprise).await().atMost(Duration.ofSeconds(5));
         verify(store, times(1)).load(session, enterprise);

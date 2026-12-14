@@ -170,7 +170,9 @@ public class AddressService implements IAddressService<AddressService> {
                                             .getActiveFlag(session, enterprise, identifyingToken)
                                             .chain(activeFlag -> {
                                                 addy.setActiveFlagID(activeFlag);
-                                                return session.insert(addy)
+                                                return structuredAddresses.addressType(session, addressClassification, system, identifyingToken)
+                                                    .invoke(type -> addy.setAddressTypeID(type))
+                                                    .chain(() -> session.insert(addy))
                                                         .replaceWith(
                                                                 Uni.createFrom().item(addy));
                                             })
@@ -506,7 +508,9 @@ public class AddressService implements IAddressService<AddressService> {
                                                                             .warehouse.base.IWarehouseCoreTable<
                                                                     ?, ?, ?, ?>)
                                                             addy;
-                                            return session.insert(addy)
+                                            return structuredAddresses.addressType(session, addressClassification, system, identifyingToken)
+                                                    .invoke(type -> addy.setAddressTypeID(type))
+                                                    .chain(() -> session.insert(addy))
                                                     .chain(() -> sts.resolveDefaultGroupFolderTokens(
                                                                     session, system, identifyingToken)
                                                             .chain(tokens -> scopeRestricted

@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.xml.bind.annotation.XmlRootElement;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -18,8 +17,6 @@ import java.util.Set;
 @Entity
 @Table(name = "DayParts", schema = "Time")
 @XmlRootElement
-@Cacheable
-@org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
 public class DayParts extends BaseEntity<DayParts, DayPartsQueryBuilder, Integer> implements Serializable {
 
     @Serial

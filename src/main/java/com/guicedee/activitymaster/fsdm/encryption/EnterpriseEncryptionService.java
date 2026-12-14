@@ -23,16 +23,16 @@ public final class EnterpriseEncryptionService {
     }
 
     /** Requires a transaction; duplicate provisioning fails at the unique active-key index. */
-    public Uni<String> provision(Mutiny.Session session, UUID enterprise) {
+    public Uni<String> provision(Mutiny.StatelessSession session, UUID enterprise) {
         return create(session, Objects.requireNonNull(enterprise), false);
     }
 
     /** Drain writers first; after commit invalidate/prepare the ring on every node. */
-    public Uni<String> rotate(Mutiny.Session session, UUID enterprise) {
+    public Uni<String> rotate(Mutiny.StatelessSession session, UUID enterprise) {
         return create(session, Objects.requireNonNull(enterprise), true);
     }
 
-    private Uni<String> create(Mutiny.Session session, UUID enterprise, boolean rotate) {
+    private Uni<String> create(Mutiny.StatelessSession session, UUID enterprise, boolean rotate) {
         return Uni.createFrom().deferred(() -> {
             byte[] dek = new byte[32];
             RANDOM.nextBytes(dek);
@@ -54,7 +54,7 @@ public final class EnterpriseEncryptionService {
     }
 
     /** Normal entry-point preparation; administrative refreshes must use prepare explicitly. */
-    public Uni<Void> ensurePrepared(Mutiny.Session session, UUID enterprise) {
+    public Uni<Void> ensurePrepared(Mutiny.StatelessSession session, UUID enterprise) {
         Objects.requireNonNull(enterprise);
         return Uni.createFrom()
                 .deferred(() -> EnterpriseKeyCache.contains(enterprise)
@@ -63,7 +63,7 @@ public final class EnterpriseEncryptionService {
     }
 
     /** Use a fresh session after provisioning commits. No cache publication on partial failure. */
-    public Uni<Void> prepare(Mutiny.Session session, UUID enterprise) {
+    public Uni<Void> prepare(Mutiny.StatelessSession session, UUID enterprise) {
         Objects.requireNonNull(enterprise);
         return Uni.createFrom().deferred(() -> {
             Map<String, byte[]> decoded = new LinkedHashMap<>();

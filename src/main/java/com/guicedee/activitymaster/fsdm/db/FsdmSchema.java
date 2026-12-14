@@ -67,7 +67,8 @@ public final class FsdmSchema {
             "26.rules-type-security-table.sql",
             "27.transaction-unit-varchar.sql",
             "28.transaction-type-code-varchar.sql",
-            "29.transaction-type-description-varchar.sql");
+            "29.transaction-type-description-varchar.sql",
+            "30.party-classification-value.sql");
 
     // Historical SQL compatibility: setup index reset and conflict-safe time reference seeds.
     // Its existing history remains truthful; update 26 performs the reset and rebuild atomically.

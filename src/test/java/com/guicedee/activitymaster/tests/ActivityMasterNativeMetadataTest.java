@@ -198,7 +198,7 @@ class ActivityMasterNativeMetadataTest {
         } else {
             try (var packaged = OWNER.getResourceAsStream(resource)) {
                 assertNotNull(packaged, resource);
-                assertEquals(json, new String(packaged.readAllBytes(), StandardCharsets.UTF_8), resource);
+                assertEquals(json, new String(packaged.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n"), resource);
             }
         }
     }

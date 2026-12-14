@@ -309,35 +309,8 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
     public Uni<Years> getYear(Mutiny.StatelessSession session, Date date) {
         log.debug("🔍 Getting year for date: {}", date);
 
-        return getYearFromDatabase(session, date)
-                .onItem()
-                .invoke(year -> {
-                    log.debug("✅ Retrieved year for date: {}", date);
-                })
-                .onFailure()
-                .recoverWithUni(error -> {
-                    log.debug("📋 Year not found for date: {}, creating new year", date);
-                    return loadTimeRange(date.getYear(), date.getYear()).chain(a -> {
-                        return getYearFromDatabase(session, date);
-                    });
-                });
-    }
-
-    /**
-     * Retrieves a Year entity from the database
-     *
-     * @param session
-     * @param date    The date to get the year for
-     * @return A Uni containing the Year entity
-     */
-    private Uni<Years> getYearFromDatabase(Mutiny.StatelessSession session, Date date) {
-        Short yearId = Short.parseShort(YearIDFormat.getSimpleDateFormat().format(date));
-        return new Years()
-                .builder(session)
-                .find(yearId)
-                .get()
-                .onFailure(NoResultException.class)
-                .recoverWithUni(createYear(session, date));
+        short yearId = Short.parseShort(YearIDFormat.getSimpleDateFormat().format(date));
+        return session.find(Years.class, yearId).onItem().ifNull().switchTo(() -> createYear(session, date));
     }
 
     /**
@@ -406,12 +379,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
         log.debug("🔍 Getting quarter for date: {}", date);
 
         return getQuarterFromDatabase(session, date)
-                .onItem()
-                .invoke(quarter -> {
-                    log.debug("✅ Retrieved quarter for date: {}", date);
-                })
-                .onFailure()
-                .recoverWithUni(error -> {
+                .onItem().ifNull().switchTo(() -> {
                     log.debug("📋 Quarter not found for date: {}, creating new quarter", date);
                     return createQuarter(session, date);
                 });
@@ -426,15 +394,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
      */
     private Uni<Quarters> getQuarterFromDatabase(Mutiny.StatelessSession session, Date date) {
         int quarterId = getQuarterID(date);
-        return new Quarters().builder(session).find(quarterId).get().onItem().transform(optional -> {
-            if (optional != null) {
-                log.debug("✅ Found quarter with ID: {}", quarterId);
-                return (Quarters) optional;
-            } else {
-                log.debug("📋 Quarter not found with ID: {}", quarterId);
-                throw new NoSuchElementException("Quarter not found for date: " + date);
-            }
-        });
+        return session.find(Quarters.class, quarterId);
     }
 
     /**
@@ -585,12 +545,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
         log.debug("🔍 Getting month for date: {}", date);
 
         return getMonthFromDatabase(session, date)
-                .onItem()
-                .invoke(month -> {
-                    log.debug("✅ Retrieved month for date: {}", date);
-                })
-                .onFailure()
-                .recoverWithUni(error -> {
+                .onItem().ifNull().switchTo(() -> {
                     log.debug("📋 Month not found for date: {}, creating new month", date);
                     return createMonth(session, date);
                 });
@@ -605,15 +560,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
      */
     private Uni<Months> getMonthFromDatabase(Mutiny.StatelessSession session, Date date) {
         int monthId = Integer.parseInt(MonthIDFormat.getSimpleDateFormat().format(date));
-        return new Months().builder(session).find(monthId).get().onItem().transform(optional -> {
-            if (optional != null) {
-                log.debug("✅ Found month with ID: {}", monthId);
-                return (Months) optional;
-            } else {
-                log.debug("📋 Month not found with ID: {}", monthId);
-                throw new jakarta.persistence.NoResultException("Month not found for date: " + date);
-            }
-        });
+        return session.find(Months.class, monthId);
     }
 
     /**
@@ -714,10 +661,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
      * @return A Uni containing the MonthOfYear entity
      */
     private Uni<MonthOfYear> getMonthOfYear(Mutiny.StatelessSession session, Integer monthNumber) {
-        return new MonthOfYear()
-                .builder(session)
-                .find(monthNumber)
-                .get()
+        return session.find(MonthOfYear.class, monthNumber)
                 .onItem()
                 .transform(optional -> {
                     if (optional != null) {
@@ -756,12 +700,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
         log.debug("🔍 Getting week for date: {}", date);
 
         return getWeekFromDatabase(session, date)
-                .onItem()
-                .invoke(week -> {
-                    log.debug("✅ Retrieved week for date: {}", date);
-                })
-                .onFailure()
-                .recoverWithUni(error -> {
+                .onItem().ifNull().switchTo(() -> {
                     log.debug("📋 Week not found for date: {}, creating new week", date);
                     return createWeek(session, date);
                 });
@@ -776,15 +715,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
      */
     private Uni<Weeks> getWeekFromDatabase(Mutiny.StatelessSession session, Date date) {
         int weekId = getWeekID(date);
-        return new Weeks().builder(session).find(weekId).get().onItem().transform(optional -> {
-            if (optional != null) {
-                log.debug("✅ Found week with ID: {}", weekId);
-                return (Weeks) optional;
-            } else {
-                log.debug("📋 Week not found with ID: {}", weekId);
-                throw new jakarta.persistence.NoResultException("Week not found for date: " + date);
-            }
-        });
+        return session.find(Weeks.class, weekId);
     }
 
     /**
@@ -873,12 +804,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
         log.debug("🔍 Getting day for date: {}", date);
 
         return getDayFromDatabase(session, date)
-                .onItem()
-                .invoke(day -> {
-                    log.debug("✅ Retrieved day for date: {}", date);
-                })
-                .onFailure()
-                .recoverWithUni(error -> {
+                .onItem().ifNull().switchTo(() -> {
                     log.debug("📋 Day not found for date: {}, creating new day", date);
                     return createDay(session, date).chain(days -> {
                         return populateTransformationTables(session, date, -3)
@@ -892,15 +818,7 @@ public class TimeSystem extends MasterDefaultSystem<TimeSystem>
 
     private Uni<Days> getDayFromDatabase(Mutiny.StatelessSession session, Date date) {
         int dayId = Integer.parseInt(DayIDFormat.getSimpleDateFormat().format(date));
-        return new Days().builder(session).find(dayId).get().onItem().transform(optional -> {
-            if (optional != null) {
-                log.debug("Found day with ID: " + dayId);
-                return (Days) optional;
-            } else {
-                log.debug("Day not found with ID: " + dayId);
-                throw new NoSuchElementException("Day not found for date: " + date);
-            }
-        });
+        return session.find(Days.class, dayId);
     }
 
     private Uni<Days> createDay(Mutiny.StatelessSession session, Date date) {
