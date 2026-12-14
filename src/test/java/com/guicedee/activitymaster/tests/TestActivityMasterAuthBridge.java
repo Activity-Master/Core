@@ -56,7 +56,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TestActivityMasterAuthBridge {
 
     private static final String ADMIN_USER = "admin";
-    private static final String ADMIN_PASSWORD = "!@adminadmin";
+    private static final String ADMIN_PASSWORD = TestDatabaseSetup.ADMIN_PASSWORD;
 
     protected Mutiny.SessionFactory sessionFactory;
 

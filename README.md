@@ -203,3 +203,8 @@ The API audit reads Core classes from the current checkout. Sibling modules
 are optional when building Core alone. The calendar tests register teardown
 on the JUnit root context so other fixtures can still use the shared factory
 regardless of class order. Run the full Maven suite on Linux as well as Windows.
+
+All fixtures starting the shared test enterprise use the same test-only
+administrator password from TestDatabaseSetup. This prevents Linux and
+Windows class ordering from changing the login fixture. All 28 focused
+authentication, lifecycle and involved-party checks passed locally.

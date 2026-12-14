@@ -63,7 +63,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestActivityMasterAdminLifecycle {
 
     private static final String ADMIN_USER = "admin";
-    private static final String ADMIN_PASSWORD = "!@adminadmin";
+    private static final String ADMIN_PASSWORD = TestDatabaseSetup.ADMIN_PASSWORD;
     // Secure-by-default (post-install, security flag ENABLED) per-row matrix for a single-entity create with
     // no explicit scope token: Administrators=CRUD plus Systems/Applications/Plugins=create/update/read, and
     // NO Everyone/Everywhere/Guests grants (→ not world-readable). Records created in these admin-lifecycle

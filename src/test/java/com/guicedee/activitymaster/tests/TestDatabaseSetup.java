@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @Log4j2
 public abstract class TestDatabaseSetup {
+    static final String ADMIN_PASSWORD = "!@adminadmin";
 
     public static void runScript(Mutiny.SessionFactory sessionFactory, String resourcePath) {
         String sql;

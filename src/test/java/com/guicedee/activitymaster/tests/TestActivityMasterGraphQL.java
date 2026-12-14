@@ -97,7 +97,7 @@ public class TestActivityMasterGraphQL extends TestDatabaseSetup {
                             ent.setDescription("Enterprise for GraphQL tests");
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
-                        .chain(ent -> enterpriseService.startNewEnterprise(ss, ENTERPRISE, "admin", "adminadmin!@"))
+                        .chain(ent -> enterpriseService.startNewEnterprise(ss, ENTERPRISE, "admin", TestDatabaseSetup.ADMIN_PASSWORD))
                         .onFailure()
                         .recoverWithItem(e -> null)
                         .eventually(ss::close))

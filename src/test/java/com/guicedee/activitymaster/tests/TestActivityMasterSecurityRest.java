@@ -66,7 +66,7 @@ public class TestActivityMasterSecurityRest {
                             return enterpriseService.createNewEnterprise(ss, ent);
                         })
                         .chain(ent -> enterpriseService.startNewEnterprise(
-                                ss, TestEnterprise.name(), "admin", "adminadmin!@"))
+                                ss, TestEnterprise.name(), "admin", TestDatabaseSetup.ADMIN_PASSWORD))
                         .onFailure()
                         .recoverWithItem(e -> null)
                         .eventually(ss::close))

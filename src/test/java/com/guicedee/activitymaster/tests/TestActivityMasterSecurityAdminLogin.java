@@ -57,7 +57,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TestActivityMasterSecurityAdminLogin {
 
     private static final String ADMIN_USER = "admin";
-    private static final String ADMIN_PASSWORD = "!@adminadmin";
+    private static final String ADMIN_PASSWORD = TestDatabaseSetup.ADMIN_PASSWORD;
     private static final int SECURITY_ROWS_PER_RECORD = 7;
 
     protected Mutiny.SessionFactory sessionFactory;

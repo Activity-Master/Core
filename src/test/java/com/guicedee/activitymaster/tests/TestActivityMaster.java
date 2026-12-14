@@ -127,7 +127,7 @@ public class TestActivityMaster extends TestDatabaseSetup {
                         .chain(ss -> enterpriseService
                                 .getEnterprise(ss, TestEnterprise.name())
                                 .chain(enterprise -> enterpriseService
-                                        .startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin")
+                                        .startNewEnterprise(ss, TestEnterprise.name(), "admin", TestDatabaseSetup.ADMIN_PASSWORD)
                                         .onFailure()
                                         .invoke(a -> log.fatal("Cannot load updates", a)))
                                 .eventually(ss::close));

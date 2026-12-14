@@ -110,7 +110,7 @@ public class TestActivityMasterStatelessEnterprise {
                 .chain(ss -> enterpriseService
                         .createNewEnterprise(ss, newEnt)
                         .chain(e -> enterpriseService.startNewEnterprise(
-                                ss, TestEnterprise.name(), "admin", "!@adminadmin"))
+                                ss, TestEnterprise.name(), "admin", TestDatabaseSetup.ADMIN_PASSWORD))
                         .eventually(ss::close))
                 .await()
                 .atMost(Duration.ofMinutes(5));
@@ -257,7 +257,7 @@ public class TestActivityMasterStatelessEnterprise {
 
         IEnterprise<?, ?> result = sessionFactory
                 .openStatelessSession()
-                .chain(ss -> es.startNewEnterprise(ss, TestEnterprise.name(), "admin", "!@adminadmin")
+                .chain(ss -> es.startNewEnterprise(ss, TestEnterprise.name(), "admin", TestDatabaseSetup.ADMIN_PASSWORD)
                         .eventually(ss::close))
                 .await()
                 .atMost(Duration.ofMinutes(3));
