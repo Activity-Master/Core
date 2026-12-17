@@ -27,12 +27,12 @@
 
     <dependencies>
         <dependency>
-            <groupId>guiced.net</groupId>
+            <groupId>com.guicedee</groupId>
             <artifactId>native-image</artifactId>
             <optional>true</optional>
         </dependency>
         <dependency>
-            <groupId>guiced.net.representations</groupId>
+            <groupId>com.guicedee.representations</groupId>
             <artifactId>json-representation</artifactId>
         </dependency>
         <dependency>
@@ -59,12 +59,12 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>guiced.net.services</groupId>
+            <groupId>com.guicedee.services</groupId>
             <artifactId>jna-platform</artifactId>
             <optional>true</optional>
         </dependency>
         <dependency>
-            <groupId>guiced.net.services</groupId>
+            <groupId>com.guicedee.services</groupId>
             <artifactId>jna-platform-bridge</artifactId>
             <optional>true</optional>
         </dependency>
@@ -106,7 +106,7 @@
         </dependency>
 
         <dependency>
-            <groupId>guiced.net.services</groupId>
+            <groupId>com.guicedee.services</groupId>
             <artifactId>hibernate-jcache</artifactId>
         </dependency>
 
@@ -142,7 +142,7 @@
         </dependency>
 
         <dependency>
-            <groupId>guiced.net.representations</groupId>
+            <groupId>com.guicedee.representations</groupId>
             <artifactId>xml-representation</artifactId>
         </dependency>
 
@@ -152,38 +152,38 @@
             <artifactId>vertx-mongo-client</artifactId>
         </dependency>
         <dependency>
-            <groupId>guiced.net.services</groupId>
+            <groupId>com.guicedee.services</groupId>
             <artifactId>mongodb-driver-reactivestreams</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>guiced.net.services</groupId>
+            <groupId>com.guicedee.services</groupId>
             <artifactId>ehcache</artifactId>
         </dependency>
 
         <dependency>
             <artifactId>rest</artifactId>
-            <groupId>guiced.net</groupId>
+            <groupId>com.guicedee</groupId>
         </dependency>
 
         <!-- OpenAPI 3.1 spec generation + browsable Swagger UI -->
         <dependency>
-            <groupId>guiced.net</groupId>
+            <groupId>com.guicedee</groupId>
             <artifactId>openapi</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>guiced.net</groupId>
+            <groupId>com.guicedee</groupId>
             <artifactId>swagger-ui</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>guiced.net</groupId>
+            <groupId>com.guicedee</groupId>
             <artifactId>graphql</artifactId>
         </dependency>
 
         <dependency>
-            <groupId>guiced.net</groupId>
+            <groupId>com.guicedee</groupId>
             <artifactId>service-registry</artifactId>
         </dependency>
 
@@ -195,7 +195,7 @@
 
 
         <dependency>
-            <groupId>guiced.net.services</groupId>
+            <groupId>com.guicedee.services</groupId>
             <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
